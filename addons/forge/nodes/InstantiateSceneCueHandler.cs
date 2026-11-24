@@ -24,9 +24,9 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 public partial class InstantiateSceneCueHandler : ForgeCueHandler
 {
 	/// <summary>
-	/// The custom cue parameter naming where the instance goes. Read as either a Godot or a <c>System.Numerics</c>
-	/// vector of either dimension, since a provider written in scene code and one authored in a graph reach for
-	/// different ones.
+	/// The custom cue parameter naming where the instance goes, when the cue has no
+	/// <see cref="CueParameters.Position"/>. Read as either a Godot or a <c>System.Numerics</c> vector of either
+	/// dimension, since a provider written in scene code and one authored in a graph reach for different ones.
 	/// </summary>
 	public const string PositionParameter = "position";
 
@@ -110,6 +110,13 @@ public partial class InstantiateSceneCueHandler : ForgeCueHandler
 		position3D = Vector3.Zero;
 		position2D = Vector2.Zero;
 
+		if (parameters?.Position is NumericsVector3 position)
+		{
+			position3D = new Vector3(position.X, position.Y, position.Z);
+			position2D = new Vector2(position.X, position.Y);
+			return true;
+		}
+
 		if (parameters?.CustomParameters is null
 			|| !parameters.Value.CustomParameters.TryGetValue(PositionParameter, out object? value))
 		{
@@ -153,9 +160,11 @@ public partial class InstantiateSceneCueHandler : ForgeCueHandler
 	// to write, so the world position is put through the parent's and written as a local one.
 	private static void Place(Node instance, Node parent, Node anchor, bool placeAtAnchor, CueParameters? parameters)
 	{
+		Face(instance, parent, parameters);
 		bool authored = TryReadPosition(parameters, out Vector3 position3D, out Vector2 position2D);
 
-		if (!authored && !placeAtAnchor)
+		// A top-level instance doesn't follow its parent, so even one attached to the target has to be put there.
+		if (!authored && !placeAtAnchor && instance is not (Node3D { TopLevel: true } or Node2D { TopLevel: true }))
 		{
 			return;
 		}
@@ -171,13 +180,7 @@ public partial class InstantiateSceneCueHandler : ForgeCueHandler
 				return;
 			}
 
-			// A non-spatial parent breaks the transform chain, which makes the instance its own spatial root and its
-			// local transform the global one.
-			Transform3D parentTransform = parent is Node3D spatialParent
-				? spatialParent.GlobalTransform
-				: Transform3D.Identity;
-
-			instance3D.Position = parentTransform.AffineInverse() * position3D;
+			instance3D.Position = ParentTransform(instance3D, parent).AffineInverse() * position3D;
 			return;
 		}
 
@@ -195,11 +198,56 @@ public partial class InstantiateSceneCueHandler : ForgeCueHandler
 			return;
 		}
 
-		Transform2D parentTransform2D = parent is Node2D spatialParent2D
-			? spatialParent2D.GlobalTransform
-			: Transform2D.Identity;
+		instance2D.Position = ParentTransform(instance2D, parent).AffineInverse() * position2D;
+	}
 
-		instance2D.Position = parentTransform2D.AffineInverse() * position2D;
+	// A top-level instance or a non-spatial parent breaks the transform chain, which makes the instance its own spatial
+	// root and its local transform the global one.
+	private static Transform3D ParentTransform(Node3D instance, Node parent)
+	{
+		return !instance.TopLevel && parent is Node3D spatialParent
+			? spatialParent.GlobalTransform
+			: Transform3D.Identity;
+	}
+
+	private static Transform2D ParentTransform(Node2D instance, Node parent)
+	{
+		return !instance.TopLevel && parent is Node2D spatialParent
+			? spatialParent.GlobalTransform
+			: Transform2D.Identity;
+	}
+
+	// A cue's normal turns the instance so its Y axis points along it, as a spark or a decal on the surface a shot hit
+	// needs, over the rotation the scene was authored with.
+	private static void Face(Node instance, Node parent, CueParameters? parameters)
+	{
+		if (parameters?.Normal is not NumericsVector3 normal || normal == NumericsVector3.Zero)
+		{
+			return;
+		}
+
+		if (instance is Node3D instance3D)
+		{
+			Vector3 up = new Vector3(normal.X, normal.Y, normal.Z).Normalized();
+			Vector3 side = Mathf.Abs(up.Dot(Vector3.Forward)) < 0.99f ? Vector3.Forward : Vector3.Right;
+			Vector3 x = side.Cross(up).Normalized();
+			Basis facing = new(x, up, x.Cross(up));
+			instance3D.Basis = ParentTransform(instance3D, parent).Basis.Inverse() * facing * instance3D.Basis;
+			return;
+		}
+
+		// The normal is put through the parent's whole basis, not only its rotation, since a parent scaled unevenly
+		// bends the direction its child's Y axis ends up pointing.
+		if (instance is Node2D instance2D)
+		{
+			Vector2 local = ParentTransform(instance2D, parent).AffineInverse()
+				.BasisXform(new Vector2(normal.X, normal.Y));
+
+			if (local != Vector2.Zero)
+			{
+				instance2D.Rotation += local.Angle() - (Mathf.Pi / 2);
+			}
+		}
 	}
 
 	private Node? Instantiate(IForgeEntity forgeEntity, CueParameters? parameters)
@@ -239,8 +287,10 @@ public partial class InstantiateSceneCueHandler : ForgeCueHandler
 
 		Node instance = Scene.Instantiate();
 
-		Place(instance, parent, anchor, Attach == CueAttachMode.World, parameters);
+		// Scaled first: setting a 3D scale rebuilds the basis from rotation and scale, which would drop the shear a
+		// facing under an unevenly scaled parent needs.
 		Scale(instance, parameters);
+		Place(instance, parent, anchor, Attach == CueAttachMode.World, parameters);
 
 		parent.AddChild(instance);
 

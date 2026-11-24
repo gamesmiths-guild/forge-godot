@@ -93,6 +93,100 @@ public partial class ForgeCueHandlerTests
 		}
 	}
 
+	[TestCase]
+	[RequireGodotRuntime]
+	public void An_executed_scene_plays_at_the_cue_s_position_facing_its_normal()
+	{
+		Window root = ((SceneTree)Engine.GetMainLoop()).Root;
+		var spark = new Node3D { Name = "PlacedSpark" };
+		var scene = new PackedScene();
+		scene.Pack(spark);
+		spark.Free();
+
+		var handler = new InstantiateSceneCueHandler { Scene = scene, Attach = CueAttachMode.World };
+		var entity = new ForgeEntity();
+		root.AddChild(entity);
+		Node? parent = entity.GetTree().CurrentScene ?? root;
+
+		try
+		{
+			handler.OnExecute(
+				entity,
+				new CueParameters(0, 0, null, new System.Numerics.Vector3(1, 2, 3), System.Numerics.Vector3.UnitX));
+			Node3D instance = parent.GetNode<Node3D>("PlacedSpark");
+
+			instance.GlobalPosition.Should().Be(new Vector3(1, 2, 3));
+			instance.GlobalBasis.Y.IsEqualApprox(Vector3.Right).Should().BeTrue("its up points along the normal");
+			instance.Free();
+		}
+		finally
+		{
+			entity.Free();
+			handler.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void A_scene_under_an_unevenly_scaled_parent_faces_the_cue_s_normal_2D()
+	{
+		Window root = ((SceneTree)Engine.GetMainLoop()).Root;
+		var spark = new Node2D { Name = "ScaledSpark" };
+		var scene = new PackedScene();
+		scene.Pack(spark);
+		spark.Free();
+
+		var handler = new InstantiateSceneCueHandler { Scene = scene, Attach = CueAttachMode.TargetEntity };
+		var owner = new Node2D { Scale = new Vector2(2, 1) };
+		var entity = new ForgeEntity();
+		owner.AddChild(entity);
+		root.AddChild(owner);
+
+		try
+		{
+			handler.OnExecute(entity, new CueParameters(0, 0, null, null, new System.Numerics.Vector3(1, 1, 0)));
+			Node2D instance = owner.GetNode<Node2D>("ScaledSpark");
+
+			instance.GlobalTransform.Y.Normalized().IsEqualApprox(new Vector2(1, 1).Normalized())
+				.Should().BeTrue("its up points along the normal");
+		}
+		finally
+		{
+			owner.Free();
+			handler.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void A_top_level_scene_faces_the_cue_s_normal_whatever_its_parent_s_turn()
+	{
+		Window root = ((SceneTree)Engine.GetMainLoop()).Root;
+		var spark = new Node3D { Name = "TopLevelSpark", TopLevel = true };
+		var scene = new PackedScene();
+		scene.Pack(spark);
+		spark.Free();
+
+		var handler = new InstantiateSceneCueHandler { Scene = scene, Attach = CueAttachMode.TargetEntity };
+		var owner = new Node3D { Rotation = new Vector3(0, 0, Mathf.Pi / 2) };
+		var entity = new ForgeEntity();
+		owner.AddChild(entity);
+		root.AddChild(owner);
+
+		try
+		{
+			handler.OnExecute(entity, new CueParameters(0, 0, null, null, System.Numerics.Vector3.UnitY));
+			Node3D instance = owner.GetNode<Node3D>("TopLevelSpark");
+
+			instance.GlobalBasis.Y.IsEqualApprox(Vector3.Up).Should().BeTrue("a top-level scene ignores its parent");
+		}
+		finally
+		{
+			owner.Free();
+			handler.Free();
+		}
+	}
+
 	private sealed partial class RecordingCueHandler : ForgeCueHandler
 	{
 		public int TargetCalls { get; private set; }
