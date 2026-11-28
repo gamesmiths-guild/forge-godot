@@ -79,7 +79,7 @@ public partial class TracerCueHandler3D : ForgeCueHandler
 			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 		};
 
-		GetTree().CurrentScene.AddChild(tracer);
+		(GetTree().CurrentScene ?? GetTree().Root).AddChild(tracer);
 
 		Vector3 along = (to - from) / length;
 		Vector3 side = Mathf.Abs(along.Dot(Vector3.Up)) < 0.99f ? Vector3.Up : Vector3.Right;
