@@ -276,9 +276,12 @@ public partial class ArenaGame : Node
 
 	private void ReloadLevel()
 	{
-		if (GetParent() is Main main)
+		// The game is a child of the level, so the level is what Main reloads.
+		Node level = GetParent();
+
+		if (level.GetParent() is Main main)
 		{
-			main.ChangeScene(SceneFilePath);
+			main.ChangeScene(level.SceneFilePath);
 		}
 		else
 		{
