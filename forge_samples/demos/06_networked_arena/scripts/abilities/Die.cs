@@ -53,10 +53,10 @@ public partial class Die : ForgeAbilityBehavior
 	public ForgeTag? FragCue { get; set; }
 
 	/// <summary>
-	/// Gets or sets the weapons' abilities, whose order numbers the weapon the cue names.
+	/// Gets or sets the weapon, counted from 1, each damage effect belongs to, which numbers the weapon the cue names.
 	/// </summary>
 	[Export]
-	public Array<ForgeAbilityData> Weapons { get; set; } = [];
+	public Dictionary<ForgeEffectData, int> WeaponOfDamage { get; set; } = [];
 
 	/// <summary>
 	/// Gets or sets the effect that counts a death on the fragged entity.
@@ -115,16 +115,9 @@ public partial class Die : ForgeAbilityBehavior
 
 			IForgeEntity owner = context.Owner;
 			var body = (CharacterBody3D)((Node)owner).GetParent();
-			int weapon = 0;
-
-			for (int i = 0; data.Fragger is not null && i < die.Weapons.Count; i++)
-			{
-				if (data.Fragger.Abilities.TryGetAbility(die.Weapons[i].GetAbilityData(), out AbilityHandle? handle)
-					&& handle.IsActive)
-				{
-					weapon = i + 1;
-				}
-			}
+			int weapon = die.WeaponOfDamage
+				.FirstOrDefault(x => x.Key.GetEffectData() == data.Damage)
+				.Value;
 
 			Vector3 fell = body.GlobalPosition + Vector3.Up;
 

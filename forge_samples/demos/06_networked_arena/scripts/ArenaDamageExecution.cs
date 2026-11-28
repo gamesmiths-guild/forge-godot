@@ -72,7 +72,7 @@ public class ArenaDamageExecution : CustomExecution
 					Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag").GetSingleTagContainer()!,
 				Source = effect.Ownership.Owner,
 				Target = target,
-				Payload = new Frag(effect.Ownership.Owner),
+				Payload = new Frag(effect.Ownership.Owner, effect.EffectData),
 			});
 		}
 
