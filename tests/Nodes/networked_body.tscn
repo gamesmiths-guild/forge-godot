@@ -8,6 +8,12 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 
+[sub_resource type="Resource" id="Resource_attr_Speed"]
+script = ExtResource("3_values")
+Default = 500
+Min = 0
+Max = 2000
+
 [node name="Networked Body" type="CharacterBody3D"]
 collision_layer = 0
 collision_mask = 0
@@ -22,7 +28,7 @@ metadata/_custom_type_script = "uid://8uj04dfe8oql"
 script = ExtResource("2_attrset")
 AttributeSetClass = "MovementAttributes"
 InitialAttributeValues = Dictionary[String, ExtResource("3_values")]({
-"Speed": Object(RefCounted,"script":ExtResource("3_values"),"Default":500,"Min":0,"Max":2000)
+"Speed": SubResource("Resource_attr_Speed")
 })
 metadata/_custom_type_script = "uid://cxihb42t2mfqi"
 

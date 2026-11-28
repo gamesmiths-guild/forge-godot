@@ -34,6 +34,18 @@ bg_color = Color(1, 0.0364741, 0.0496456, 1)
 [sub_resource type="ViewportTexture" id="ViewportTexture_bars"]
 viewport_path = NodePath("SubViewport")
 
+[sub_resource type="Resource" id="Resource_attr_Health"]
+script = ExtResource("5_values")
+Default = 100
+Min = 0
+Max = 100
+
+[sub_resource type="Resource" id="Resource_attr_Speed"]
+script = ExtResource("5_values")
+Default = 180
+Min = 0
+Max = 2000
+
 [node name="Enemy" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4
 collision_mask = 7
@@ -49,7 +61,7 @@ metadata/_custom_type_script = "uid://8uj04dfe8oql"
 script = ExtResource("4_attrset")
 AttributeSetClass = "CharacterAttributes"
 InitialAttributeValues = Dictionary[String, ExtResource("5_values")]({
-"Health": Object(RefCounted,"script":ExtResource("5_values"),"Default":100,"Min":0,"Max":100)
+"Health": SubResource("Resource_attr_Health")
 
 })
 metadata/_custom_type_script = "uid://cxihb42t2mfqi"
@@ -58,7 +70,7 @@ metadata/_custom_type_script = "uid://cxihb42t2mfqi"
 script = ExtResource("4_attrset")
 AttributeSetClass = "MovementAttributes"
 InitialAttributeValues = Dictionary[String, ExtResource("5_values")]({
-"Speed": Object(RefCounted,"script":ExtResource("5_values"),"Default":180,"Min":0,"Max":2000)
+"Speed": SubResource("Resource_attr_Speed")
 
 })
 metadata/_custom_type_script = "uid://cxihb42t2mfqi"
