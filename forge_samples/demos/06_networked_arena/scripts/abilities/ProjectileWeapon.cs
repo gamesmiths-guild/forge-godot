@@ -60,13 +60,18 @@ public partial class ProjectileWeapon : WeaponFire
 		Vector3 start = eye - (aim * back) + (aim * (back + LaunchAhead) * space.CastMotion(query)[0]);
 
 		// A wall the sweep started inside, beside the eye at a shallow aim, is still overlapped there, and the flight
-		// would leave it out too. The launch backs out of it along the wall's normal.
-		query.Transform = new Transform3D(Basis.Identity, start);
-		query.Motion = Vector3.Zero;
-		Dictionary rest = space.GetRestInfo(query);
-
-		if (rest.Count > 0)
+		// would leave it out too. The launch backs out of it along the wall's normal, twice for a corner's two walls.
+		for (int i = 0; i < 2; i++)
 		{
+			query.Transform = new Transform3D(Basis.Identity, start);
+			query.Motion = Vector3.Zero;
+			Dictionary rest = space.GetRestInfo(query);
+
+			if (rest.Count == 0)
+			{
+				break;
+			}
+
 			Vector3 outside = start + (rest["normal"].AsVector3() * back * 2);
 			query.Transform = new Transform3D(Basis.Identity, outside);
 			query.Motion = start - outside;
