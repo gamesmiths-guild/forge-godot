@@ -70,7 +70,7 @@ The files in `shared/audio/` are based on the [Freesound](https://freesound.org)
 | `shield-hit.ogg` | [Iron Hits.wav](https://freesound.org/people/Mrthenoronha/sounds/371353/) | Mrthenoronha |
 | `shield-loop.ogg` | [EnergyShield.mp3](https://freesound.org/people/Beussa/sounds/659967/) | Beussa |
 | `shot.ogg` | [ToyGun 007.MP3](https://freesound.org/people/VKProduktion/sounds/215848/) | VKProduktion |
-| `shotgun.ogg` | [Doom Shotgun 2017.wav](https://freesound.org/people/morganpurkis/sounds/380886/) | morganpurkis |
+| `shotgun.ogg` | [shotgun.wav](https://freesound.org/people/Marregheriti/sounds/266105/) | Marregheriti |
 | `swing.ogg` | [Swinging axe.mp3](https://freesound.org/people/ZHR%C3%98/sounds/514162/) | ZHRØ |
 | `water-dripping-loop.ogg` | [water dripping.mp3](https://freesound.org/people/sonscharcruterie/sounds/536188/) | sonscharcruterie |
 | `woosh.ogg` | [Woosh_2](https://freesound.org/people/gulfstreamav/sounds/842511/) | gulfstreamav |
