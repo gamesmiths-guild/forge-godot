@@ -27,7 +27,7 @@ public partial class HitscanWeapon : WeaponFire
 	/// <summary>
 	/// Gets or sets how many pellets a shot fires.
 	/// </summary>
-	[Export]
+	[Export(PropertyHint.Range, "1,64,1")]
 	public int Pellets { get; set; } = 1;
 
 	/// <summary>
@@ -56,7 +56,7 @@ public partial class HitscanWeapon : WeaponFire
 			return;
 		}
 
-		Span<System.Numerics.Vector3> directions = stackalloc System.Numerics.Vector3[Math.Max(1, Pellets)];
+		Span<System.Numerics.Vector3> directions = stackalloc System.Numerics.Vector3[Math.Clamp(Pellets, 1, 64)];
 		ForgeShots3D.Spread(owner, aim, SpreadDegrees, directions);
 
 		foreach (System.Numerics.Vector3 pellet in directions)
