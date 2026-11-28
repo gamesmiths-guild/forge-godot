@@ -45,16 +45,18 @@ public partial class ProjectileWeapon : WeaponFire
 		}
 
 		// A sweep leaves out what it starts inside or touching, so the projectile starts only as far as its sphere is
-		// clear, with a skin to spare.
+		// clear, with a skin to spare. The sweep starts a sphere behind the eye, so a ball wider than the gap between
+		// the eye and a wall still meets the wall instead of starting inside it.
+		float back = Projectile.Radius + Skin;
 		var query = new PhysicsShapeQueryParameters3D
 		{
-			Shape = new SphereShape3D { Radius = Projectile.Radius + Skin },
-			Transform = new Transform3D(Basis.Identity, eye),
-			Motion = aim * LaunchAhead,
+			Shape = new SphereShape3D { Radius = back },
+			Transform = new Transform3D(Basis.Identity, eye - (aim * back)),
+			Motion = aim * (back + LaunchAhead),
 			CollisionMask = WallMask,
 		};
 		float[] clear = ((Node3D)owner.GetParent()).GetWorld3D().DirectSpaceState.CastMotion(query);
 
-		ForgeShots3D.Launch(owner, Projectile, eye + (aim * LaunchAhead * clear[0]), aim);
+		ForgeShots3D.Launch(owner, Projectile, eye - (aim * back) + (aim * (back + LaunchAhead) * clear[0]), aim);
 	}
 }

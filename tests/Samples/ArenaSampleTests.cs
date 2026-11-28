@@ -311,6 +311,37 @@ public class ArenaSampleTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_shock_ball_fired_touching_a_wall_doesn_t_go_through()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
+			ForgeEntity behind = Dummy(world, new Vector3(0, 0, -8));
+
+			// Its face closer to the eye than the ball's radius.
+			AddWall(world, new Vector3(0, 1.5f, -0.67f));
+			Driver driver = Drive(player);
+			await driver.Run(4);
+			await driver.Press("weapon_5");
+
+			driver.Aim = new Vector3(0, 1.6f, -8);
+			driver.Hold("alt_fire", 1);
+			await driver.Run(120);
+
+			Health(behind).Should().Be(1000, "the wall stopped the ball");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_frag_counts_for_both_and_the_fragged_respawns_where_the_fragger_isn_t()
 	{
 		var world = new Node3D();
