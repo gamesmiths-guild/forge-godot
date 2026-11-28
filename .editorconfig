@@ -413,6 +413,10 @@ dotnet_diagnostic.S1075.severity = none
 
 ### Sonar Analyzer ###
 
+# T0003: Internal Styling Rule (Do not use ValueTuple)
+# Guards Sonar's .NET Framework builds; net8.0 has ValueTuple built in.
+dotnet_diagnostic.T0003.severity = none
+
 # T0004: Internal Stylyng Rule (Use SafeRegex)
 dotnet_diagnostic.T0004.severity = none
 

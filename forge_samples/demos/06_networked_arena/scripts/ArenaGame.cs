@@ -39,10 +39,6 @@ public partial class ArenaGame : Node
 	// Below the limbo the dead wait in, so only a player who left the arena, by a rocket jump over a wall, gets there.
 	private const float FallLimit = -60;
 
-	private static string? _lastAddress;
-	private static string _lastStatus = string.Empty;
-	private static bool _argumentsRead;
-
 	private readonly Dictionary<long, Node3D> _players = [];
 
 	/// <summary>
@@ -81,6 +77,12 @@ public partial class ArenaGame : Node
 	[Export]
 	public required Label Status { get; set; }
 
+	private static string? LastAddress { get; set; }
+
+	private static string LastStatus { get; set; } = string.Empty;
+
+	private static bool ArgumentsRead { get; set; }
+
 	/// <inheritdoc/>
 	public override void _Ready()
 	{
@@ -92,16 +94,16 @@ public partial class ArenaGame : Node
 		Session.Refused += OnRefused;
 		Session.Disconnected += OnDisconnected;
 		Session.SpawnParent = Spawned;
-		Address.Text = _lastAddress ?? Address.Text;
-		Status.Text = _lastStatus;
-		_lastStatus = string.Empty;
+		Address.Text = LastAddress ?? Address.Text;
+		Status.Text = LastStatus;
+		LastStatus = string.Empty;
 
-		if (_argumentsRead)
+		if (ArgumentsRead)
 		{
 			return;
 		}
 
-		_argumentsRead = true;
+		ArgumentsRead = true;
 
 		if (ForgeNetworkSession.DedicatedRequested)
 		{
@@ -283,8 +285,8 @@ public partial class ArenaGame : Node
 	// Joining made mirrors of the level's dummies for good, so the menu comes back on a fresh level.
 	private void OnDisconnected()
 	{
-		_lastAddress = Address.Text;
-		_lastStatus = Status.Text switch
+		LastAddress = Address.Text;
+		LastStatus = Status.Text switch
 		{
 			"Joining..." => "Couldn't reach the server.",
 			"" => "The connection to the server ended.",

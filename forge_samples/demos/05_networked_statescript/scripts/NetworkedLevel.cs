@@ -27,10 +27,6 @@ public partial class NetworkedLevel : Node
 	// The first player stands where the Statescript demo's does, and the others beside it.
 	private static readonly float[] _spawnOffsets = [0, 2, -2, 4];
 
-	private static string? _lastAddress;
-	private static string _lastStatus = string.Empty;
-	private static bool _argumentsRead;
-
 	private readonly Dictionary<long, Node3D> _players = [];
 
 	/// <summary>
@@ -75,6 +71,12 @@ public partial class NetworkedLevel : Node
 	[Export]
 	public required Label Status { get; set; }
 
+	private static string? LastAddress { get; set; }
+
+	private static string LastStatus { get; set; } = string.Empty;
+
+	private static bool ArgumentsRead { get; set; }
+
 	/// <inheritdoc/>
 	public override void _Ready()
 	{
@@ -87,16 +89,16 @@ public partial class NetworkedLevel : Node
 		Session.Disconnected += OnDisconnected;
 		Session.LocalPlayerChanged += OnLocalPlayerChanged;
 		Session.SpawnParent = Spawned;
-		Address.Text = _lastAddress ?? Address.Text;
-		Status.Text = _lastStatus;
-		_lastStatus = string.Empty;
+		Address.Text = LastAddress ?? Address.Text;
+		Status.Text = LastStatus;
+		LastStatus = string.Empty;
 
-		if (_argumentsRead)
+		if (ArgumentsRead)
 		{
 			return;
 		}
 
-		_argumentsRead = true;
+		ArgumentsRead = true;
 
 		if (ForgeNetworkSession.DedicatedRequested)
 		{
@@ -211,8 +213,8 @@ public partial class NetworkedLevel : Node
 	// Joining made mirrors of the level's dummies for good, so the menu comes back on a fresh level.
 	private void OnDisconnected()
 	{
-		_lastAddress = Address.Text;
-		_lastStatus = Status.Text switch
+		LastAddress = Address.Text;
+		LastStatus = Status.Text switch
 		{
 			"Joining..." => "Couldn't reach the server.",
 			"" => "The connection to the server ended.",
