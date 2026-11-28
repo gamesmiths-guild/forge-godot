@@ -448,6 +448,46 @@ public class ArenaSampleTests
 		}
 	}
 
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_hosted_player_who_falls_out_of_the_arena_dies_once_and_respawns()
+	{
+		Node level = GD.Load<PackedScene>(Arena + "scenes/networked_arena.tscn").Instantiate();
+		Root.AddChild(level);
+
+		try
+		{
+			ArenaGame game = level.GetNode<ArenaGame>("Game");
+			game.Session.Port = 20000 + (int)(GD.Randi() % 12000);
+			game.Host();
+			var player = (Node3D)game.Spawned.GetChild(0);
+			ForgeEntity entity = Entity(player);
+
+			player.GlobalPosition = new Vector3(30, -70, 0);
+			await Ticks(player, 10);
+
+			Read(entity, "ArenaAttributes.Deaths").Should().Be(1);
+			player.GlobalPosition.Y.Should().BeInRange(-45, -35, "it waits in limbo");
+
+			await Ticks(player, 200);
+
+			Read(entity, "ArenaAttributes.Deaths").Should().Be(1, "it died once");
+			player.GlobalPosition.Y.Should().BeGreaterThan(-1, "it respawned in the arena");
+		}
+		finally
+		{
+			level.Free();
+		}
+	}
+
+	private static async Task Ticks(Node node, int count)
+	{
+		for (int i = 0; i < count; i++)
+		{
+			await node.ToSignal(Tree, SceneTree.SignalName.PhysicsFrame);
+		}
+	}
+
 	private static string Uid(string file)
 	{
 		return ResourceUid.IdToText(ResourceLoader.GetResourceUid(Arena + file));
