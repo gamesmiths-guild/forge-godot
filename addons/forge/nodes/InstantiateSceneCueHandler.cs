@@ -212,8 +212,9 @@ public partial class InstantiateSceneCueHandler : ForgeCueHandler
 
 	private static Transform2D ParentTransform(Node2D instance, Node parent)
 	{
-		return !instance.TopLevel && parent is Node2D spatialParent
-			? spatialParent.GlobalTransform
+		// A Control parent moves its Node2D children too, so any canvas item counts.
+		return !instance.TopLevel && parent is CanvasItem canvasParent
+			? canvasParent.GetGlobalTransform()
 			: Transform2D.Identity;
 	}
 
