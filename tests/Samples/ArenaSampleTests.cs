@@ -355,6 +355,33 @@ public class ArenaSampleTests
 		}
 	}
 
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_fall_out_of_the_arena_is_a_frag_by_nobody()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
+			Driver driver = Drive(player);
+			await driver.Run(4);
+
+			ForgeEntity entity = Entity(player);
+			Frag.Raise(entity, new Frag(null, null));
+
+			Read(entity, "ArenaAttributes.Deaths").Should().Be(1);
+			entity.Tags.AllTags.HasTag(TagOf("state.dead")).Should().BeTrue();
+			player.GlobalPosition.Y.Should().BeLessThan(-30, "it waits out of the fight");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
 	private static string Uid(string file)
 	{
 		return ResourceUid.IdToText(ResourceLoader.GetResourceUid(Arena + file));

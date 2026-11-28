@@ -6,9 +6,6 @@ using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Calculator;
 using Gamesmiths.Forge.Effects.Magnitudes;
 using Gamesmiths.Forge.Effects.Modifiers;
-using Gamesmiths.Forge.Events;
-using Gamesmiths.Forge.Godot.Core;
-using Gamesmiths.Forge.Tags;
 
 namespace Gamesmiths.Forge.Example;
 
@@ -66,14 +63,7 @@ public class ArenaDamageExecution : CustomExecution
 
 		if (health.CurrentValue > health.Min && health.CurrentValue - damage <= health.Min)
 		{
-			target.Events.Raise(new EventData<Frag>
-			{
-				EventTags =
-					Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag").GetSingleTagContainer()!,
-				Source = effect.Ownership.Owner,
-				Target = target,
-				Payload = new Frag(effect.Ownership.Owner, effect.EffectData),
-			});
+			Frag.Raise(target, new Frag(effect.Ownership.Owner, effect.EffectData));
 		}
 
 		return [new ModifierEvaluatedData(health, ModifierOperation.FlatBonus, -damage)];

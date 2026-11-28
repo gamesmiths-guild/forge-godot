@@ -36,6 +36,9 @@ public partial class ArenaGame : Node
 
 	private const string NumberMeta = "arena_number";
 
+	// Below the limbo the dead wait in, so only a player who left the arena, by a rocket jump over a wall, gets there.
+	private const float FallLimit = -60;
+
 	private static string? _lastAddress;
 	private static string _lastStatus = string.Empty;
 	private static bool _argumentsRead;
@@ -126,6 +129,21 @@ public partial class ArenaGame : Node
 	{
 		base._ExitTree();
 		Input.MouseMode = Input.MouseModeEnum.Visible;
+	}
+
+	/// <inheritdoc/>
+	public override void _PhysicsProcess(double delta)
+	{
+		base._PhysicsProcess(delta);
+
+		// Only the server has players here, and a fall is a frag it calls like any other.
+		foreach (Node3D player in _players.Values)
+		{
+			if (player.GlobalPosition.Y < FallLimit)
+			{
+				Frag.Raise(player.GetNode<ForgeEntity>("Forge Entity"), new Frag(null, null));
+			}
+		}
 	}
 
 	/// <inheritdoc/>
