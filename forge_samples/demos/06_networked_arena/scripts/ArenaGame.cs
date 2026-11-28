@@ -246,10 +246,12 @@ public partial class ArenaGame : Node
 		player.SetMeta(NumberMeta, number);
 
 		// The spawn point furthest from everyone already in, so a peer doesn't spawn inside someone.
-		player.Position = GetTree().GetNodesInGroup(SpawnsGroup)
+		Vector3 spawn = GetTree().GetNodesInGroup(SpawnsGroup)
 			.OfType<Node3D>()
 			.Select(x => x.GlobalPosition)
-			.MaxBy(x => _players.Values.Select(p => p.Position.DistanceTo(x)).DefaultIfEmpty(float.MaxValue).Min());
+			.MaxBy(x => _players.Values
+				.Select(p => p.GlobalPosition.DistanceTo(x)).DefaultIfEmpty(float.MaxValue).Min());
+		player.Position = Spawned.ToLocal(spawn);
 		_players[peer] = player;
 		Spawned.AddChild(player);
 	}
