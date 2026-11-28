@@ -342,6 +342,41 @@ public class ArenaSampleTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_shock_ball_fired_along_a_wall_beside_the_player_doesn_t_go_through()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
+			ForgeEntity behind = Dummy(world, new Vector3(-3, 0, -30));
+
+			// A long wall on the left, its face just clear of the player's capsule and closer than the ball's radius.
+			var wall = new StaticBody3D { Position = new Vector3(-0.66f, 1.5f, -20) };
+			wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.5f, 3, 44) } });
+			world.AddChild(wall);
+
+			Driver driver = Drive(player);
+			await driver.Run(4);
+			await driver.Press("weapon_5");
+
+			// A shallow aim into the wall.
+			driver.Aim = new Vector3(-3, 1.6f, -30);
+			driver.Hold("alt_fire", 1);
+			await driver.Run(200);
+
+			Health(behind).Should().Be(1000, "the wall stopped the ball");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_frag_counts_for_both_and_the_fragged_respawns_where_the_fragger_isn_t()
 	{
 		var world = new Node3D();
