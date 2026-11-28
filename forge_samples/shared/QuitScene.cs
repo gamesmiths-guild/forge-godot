@@ -48,9 +48,33 @@ public partial class QuitScene : Node
 			new InputEventMouseButton { ButtonIndex = MouseButton.Right, Device = -1 });
 		AddMissingAction("replay", KeyEvent(Key.R));
 		AddMissingAction("prediction_check", KeyEvent(Key.P));
+		AddMissingAction("fire", MouseEvent(MouseButton.Left));
+		AddMissingAction("alt_fire", MouseEvent(MouseButton.Right));
+		AddMissingAction("jump", KeyEvent(Key.Space));
+		AddMissingAction("weapon_1", KeyEvent(Key.Key1));
+		AddMissingAction("weapon_2", KeyEvent(Key.Key2));
+		AddMissingAction("weapon_3", KeyEvent(Key.Key3));
+		AddMissingAction("weapon_4", KeyEvent(Key.Key4));
+		AddMissingAction("weapon_5", KeyEvent(Key.Key5));
+		AddMissingAction("weapon_next", MouseEvent(MouseButton.WheelDown));
+		AddMissingAction("weapon_previous", MouseEvent(MouseButton.WheelUp));
+		AddMissingAction("scoreboard", KeyEvent(Key.Tab));
 
-		// The rewind demo's entities read their input through Forge's settings rather than the input map.
-		AddMissingSetting(ForgeSettings.InputActionsSetting, "skill_1", "skill_2");
+		// The rewind and arena demos' entities read their input through Forge's settings rather than the input map.
+		AddMissingSetting(
+			ForgeSettings.InputActionsSetting,
+			"skill_1",
+			"skill_2",
+			"fire",
+			"alt_fire",
+			"jump",
+			"weapon_1",
+			"weapon_2",
+			"weapon_3",
+			"weapon_4",
+			"weapon_5",
+			"weapon_next",
+			"weapon_previous");
 		AddMissingSetting(ForgeSettings.InputVectorsSetting, "move_left, move_right, move_up, move_down");
 	}
 
@@ -91,6 +115,11 @@ public partial class QuitScene : Node
 	private static InputEventKey KeyEvent(Key key)
 	{
 		return new InputEventKey { PhysicalKeycode = key, Device = -1 };
+	}
+
+	private static InputEventMouseButton MouseEvent(MouseButton button)
+	{
+		return new InputEventMouseButton { ButtonIndex = button, Device = -1 };
 	}
 
 	private static InputEventJoypadButton ButtonEvent(JoyButton button)
