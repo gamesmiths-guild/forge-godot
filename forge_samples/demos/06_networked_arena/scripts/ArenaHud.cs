@@ -130,7 +130,12 @@ public partial class ArenaHud : CanvasLayer
 	{
 		if (fragged == Session.LocalPlayer)
 		{
-			_fraggedBy = fragger is null || fragger == fragged ? "yourself" : KillFeedCueHandler.NameOf(fragger);
+			_fraggedBy = fragger switch
+			{
+				null => "the fall",
+				_ when fragger == fragged => "yourself",
+				_ => KillFeedCueHandler.NameOf(fragger),
+			};
 		}
 	}
 

@@ -66,9 +66,14 @@ public partial class KillFeedCueHandler : ForgeCueHandler
 		IForgeEntity? fragger = parameters?.Source;
 		int weapon = parameters?.Magnitude ?? 0;
 		string with = weapon > 0 && weapon <= WeaponNames.Length ? $" [{WeaponNames[weapon - 1]}] " : " ";
-		string line = fragger is null || fragger == forgeEntity
-			? $"{NameOf(forgeEntity)} fragged themself"
-			: NameOf(fragger) + with + NameOf(forgeEntity);
+
+		// Only a fall out of the arena frags with nobody behind it.
+		string line = fragger switch
+		{
+			null => $"{NameOf(forgeEntity)} fell out of the arena",
+			_ when fragger == forgeEntity => $"{NameOf(forgeEntity)} fragged themself",
+			_ => NameOf(fragger) + with + NameOf(forgeEntity),
+		};
 
 		var label = new Label { Text = line, HorizontalAlignment = HorizontalAlignment.Right };
 		Feed.AddChild(label);
