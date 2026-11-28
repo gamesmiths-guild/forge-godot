@@ -138,9 +138,11 @@ public partial class ArenaGame : Node
 			return;
 		}
 
-		if (@event.IsActionPressed("ui_cancel"))
+		// Esc frees the mouse first; only a second one reaches the level's QuitScene and leaves the match.
+		if (@event.IsActionPressed("ui_cancel") && Input.MouseMode == Input.MouseModeEnum.Captured)
 		{
 			Input.MouseMode = Input.MouseModeEnum.Visible;
+			GetViewport().SetInputAsHandled();
 		}
 		else if (@event is InputEventMouseButton { Pressed: true } && Input.MouseMode != Input.MouseModeEnum.Captured)
 		{
