@@ -378,7 +378,8 @@ public partial class ArenaGame : Node
 		return false;
 	}
 
-	// The server checks the name again, since a client can't be trusted, and numbers one already taken.
+	// The server checks the name again, since a client can't be trusted, and numbers one already taken. A player not
+	// named yet goes by Player and its number, so that's taken too.
 	private void NamePlayer(Node3D player, string requested)
 	{
 		int number = NumberOf(player);
@@ -387,7 +388,9 @@ public partial class ArenaGame : Node
 		string unique = name;
 		int copy = 1;
 
-		while (_names.Any(x => x.Key != number && string.Equals(x.Value, unique, StringComparison.OrdinalIgnoreCase)))
+		while (_players.Values
+			.Select(NumberOf)
+			.Any(x => x != number && string.Equals(NameOf(x), unique, StringComparison.OrdinalIgnoreCase)))
 		{
 			string suffix = $" {++copy}";
 			unique = name[..Math.Min(name.Length, MaxNameLength - suffix.Length)] + suffix;
