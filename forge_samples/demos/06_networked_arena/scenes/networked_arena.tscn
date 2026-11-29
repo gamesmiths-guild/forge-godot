@@ -541,6 +541,7 @@ script = ExtResource("26_quitscene")
 [node name="Session" type="Node" parent="." unique_id=212297405]
 script = ExtResource("27_forgenetworksession")
 Manifest = ExtResource("7_network_manifest")
+Port = 7778
 InterpolationMode = 1
 metadata/_custom_type_script = "uid://q6o53xlqjkod"
 
@@ -581,6 +582,36 @@ text = "127.0.0.1"
 placeholder_text = "Server address"
 alignment = 1
 
+[node name="Name" type="LineEdit" parent="Menu/Panel/Box"]
+layout_mode = 2
+placeholder_text = "Your name"
+alignment = 1
+max_length = 16
+
+[node name="Settings" type="HBoxContainer" parent="Menu/Panel/Box"]
+layout_mode = 2
+alignment = 1
+
+[node name="PortLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+text = "Port"
+
+[node name="Port" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+min_value = 1.0
+max_value = 65535.0
+value = 7778.0
+
+[node name="PlayersLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+text = "Players"
+
+[node name="Players" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+min_value = 2.0
+max_value = 20.0
+value = 4.0
+
 [node name="Buttons" type="HBoxContainer" parent="Menu/Panel/Box" unique_id=1782651454]
 layout_mode = 2
 alignment = 1
@@ -603,7 +634,7 @@ text = "Host plays here and lets others join; Join connects to a host."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Game" type="Node" parent="." unique_id=1952632318 node_paths=PackedStringArray("Session", "Spawned", "Menu", "Address", "Status")]
+[node name="Game" type="Node" parent="." unique_id=1952632318 node_paths=PackedStringArray("Session", "Spawned", "Menu", "Address", "Status", "PortField", "PlayersField", "NameField")]
 script = ExtResource("29_arenagame")
 Session = NodePath("../Session")
 PlayerScene = ExtResource("6_player")
@@ -611,6 +642,9 @@ Spawned = NodePath("../Spawned")
 Menu = NodePath("../Menu/Panel")
 Address = NodePath("../Menu/Panel/Box/Address")
 Status = NodePath("../Menu/Panel/Box/Status")
+PortField = NodePath("../Menu/Panel/Box/Settings/Port")
+PlayersField = NodePath("../Menu/Panel/Box/Settings/Players")
+NameField = NodePath("../Menu/Panel/Box/Name")
 
 [connection signal="pressed" from="Menu/Panel/Box/Buttons/Host" to="Game" method="Host"]
 [connection signal="pressed" from="Menu/Panel/Box/Buttons/Join" to="Game" method="Join"]

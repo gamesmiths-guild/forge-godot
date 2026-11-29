@@ -1,5 +1,6 @@
 // Copyright © Gamesmiths Guild.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Gamesmiths.Forge.Godot.Editor.Attributes;
@@ -18,7 +19,10 @@ namespace Gamesmiths.Forge.Example;
 /// <para>Everything that changes the world happens on the server: it spawns the players as networked scenes, and the
 /// session replicates them. A client only picks what to join.</para>
 /// <para>Started with <c>-- --host</c>, <c>-- --dedicated</c> or <c>-- --join</c> (or <c>--join=address</c>), it skips
-/// the menu, which suits running several instances from the editor, each with its own arguments.</para>
+/// the menu, which suits running several instances from the editor, each with its own arguments.
+/// <c>--port=7778</c>, <c>--max-players=4</c> and <c>--name=Lex</c> fill in the menu's fields.</para>
+/// <para>Names aren't part of the simulation, so they travel apart from Forge, as Godot RPCs on the same
+/// multiplayer: each client sends the server its name, and the server sends everyone the names it took.</para>
 /// </remarks>
 public partial class ArenaGame : Node
 {
@@ -32,12 +36,21 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public const string SpawnsGroup = "arena_spawns";
 
-	private const int MaxPlayers = 4;
+	private const int MostPlayers = 20;
+
+	private const int MaxNameLength = 16;
 
 	private const string NumberMeta = "arena_number";
 
 	// Below the limbo the dead wait in, so only a player who left the arena, by a rocket jump over a wall, gets there.
 	private const float FallLimit = -60;
+
+	// Each spawn point and a spot on each side of it, so even the most players a game takes spawn apart.
+	private static readonly Vector3[] _spawnOffsets =
+		[Vector3.Zero, new(1.2f, 0, 0), new(-1.2f, 0, 0), new(0, 0, 1.2f), new(0, 0, -1.2f)];
+
+	// Every player's name by number, as the server last sent it.
+	private static readonly Dictionary<int, string> _names = [];
 
 	private readonly Dictionary<long, Node3D> _players = [];
 
@@ -77,11 +90,57 @@ public partial class ArenaGame : Node
 	[Export]
 	public required Label Status { get; set; }
 
+	/// <summary>
+	/// Gets or sets the field the port to host on or join is typed in.
+	/// </summary>
+	[Export]
+	public required SpinBox PortField { get; set; }
+
+	/// <summary>
+	/// Gets or sets the field that says how many players a hosted game takes.
+	/// </summary>
+	[Export]
+	public required SpinBox PlayersField { get; set; }
+
+	/// <summary>
+	/// Gets or sets the field this machine's player's name is typed in.
+	/// </summary>
+	[Export]
+	public required LineEdit NameField { get; set; }
+
 	private static string? LastAddress { get; set; }
+
+	private static double? LastPort { get; set; }
+
+	private static double? LastPlayers { get; set; }
+
+	private static string? LastName { get; set; }
 
 	private static string LastStatus { get; set; } = string.Empty;
 
 	private static bool ArgumentsRead { get; set; }
+
+	/// <summary>
+	/// Gives the spots a player spawns or respawns at.
+	/// </summary>
+	/// <param name="tree">The tree the arena is in.</param>
+	/// <returns>Each spawn point and a spot on each side of it.</returns>
+	public static IEnumerable<Vector3> SpawnSpots(SceneTree tree)
+	{
+		return tree.GetNodesInGroup(SpawnsGroup)
+			.OfType<Node3D>()
+			.SelectMany(x => _spawnOffsets.Select(o => x.GlobalPosition + o));
+	}
+
+	/// <summary>
+	/// Gives the name a numbered player goes by.
+	/// </summary>
+	/// <param name="number">The player's number.</param>
+	/// <returns>The name its player typed, or <c>Player</c> and the number when there's none.</returns>
+	public static string NameOf(int number)
+	{
+		return _names.TryGetValue(number, out string? name) ? name : $"Player {number}";
+	}
 
 	/// <inheritdoc/>
 	public override void _Ready()
@@ -95,8 +154,13 @@ public partial class ArenaGame : Node
 		Session.Disconnected += OnDisconnected;
 		Session.SpawnParent = Spawned;
 		Address.Text = LastAddress ?? Address.Text;
+		PortField.Value = LastPort ?? Session.Port;
+		PlayersField.Value = LastPlayers ?? PlayersField.Value;
+		NameField.Text = LastName ?? NameField.Text;
+		NameField.MaxLength = MaxNameLength;
 		Status.Text = LastStatus;
 		LastStatus = string.Empty;
+		_names.Clear();
 
 		if (ArgumentsRead)
 		{
@@ -104,6 +168,18 @@ public partial class ArenaGame : Node
 		}
 
 		ArgumentsRead = true;
+
+		if (int.TryParse(UserArguments.Value("--port"), out int port))
+		{
+			PortField.Value = port;
+		}
+
+		if (int.TryParse(UserArguments.Value("--max-players"), out int players))
+		{
+			PlayersField.Value = players;
+		}
+
+		NameField.Text = UserArguments.Value("--name") ?? NameField.Text;
 
 		if (ForgeNetworkSession.DedicatedRequested)
 		{
@@ -117,7 +193,7 @@ public partial class ArenaGame : Node
 			{
 				CallDeferred(MethodName.Host);
 			}
-			else if (argument.StartsWith("--join", System.StringComparison.Ordinal))
+			else if (argument.StartsWith("--join", StringComparison.Ordinal))
 			{
 				int equals = argument.IndexOf('=');
 				Address.Text = equals < 0 ? Address.Text : argument[(equals + 1)..];
@@ -176,8 +252,14 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public void Host()
 	{
-		// This machine's player is one of the four.
-		Session.MaxClients = MaxPlayers - 1;
+		if (!CheckName())
+		{
+			return;
+		}
+
+		// This machine's player is one of them.
+		Session.Port = (int)PortField.Value;
+		Session.MaxClients = (int)PlayersField.Value - 1;
 
 		if (Session.Host() != Error.Ok)
 		{
@@ -187,6 +269,7 @@ public partial class ArenaGame : Node
 
 		Play();
 		SpawnPlayer(PeerId.Server.Value);
+		NamePlayer(_players[PeerId.Server.Value], NameField.Text);
 	}
 
 	/// <summary>
@@ -195,7 +278,8 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public void HostDedicated()
 	{
-		Session.MaxClients = MaxPlayers;
+		Session.Port = (int)PortField.Value;
+		Session.MaxClients = (int)PlayersField.Value;
 
 		if (Session.Host(dedicated: true) != Error.Ok)
 		{
@@ -211,7 +295,13 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public void Join()
 	{
+		if (!CheckName())
+		{
+			return;
+		}
+
 		string address = Address.Text.Trim();
+		Session.Port = (int)PortField.Value;
 
 		if (Session.Join(address.Length > 0 ? address : "127.0.0.1") != Error.Ok)
 		{
@@ -227,6 +317,73 @@ public partial class ArenaGame : Node
 		return player.GetMeta(NumberMeta).AsInt32();
 	}
 
+	private static bool IsValidName(string name)
+	{
+		return name.Length is > 0 and <= MaxNameLength
+			&& name.All(x => char.IsAsciiLetterOrDigit(x) || x is ' ' or '_' or '-');
+	}
+
+	// An empty name is fine, and goes by its number; anything else typed has to be a name the server takes.
+	private bool CheckName()
+	{
+		string name = NameField.Text.Trim();
+
+		if (name.Length == 0 || IsValidName(name))
+		{
+			return true;
+		}
+
+		Status.Text = "A name takes letters, digits, spaces, _ and -.";
+		return false;
+	}
+
+	// The server checks the name again, since a client can't be trusted, and numbers one already taken.
+	private void NamePlayer(Node3D player, string requested)
+	{
+		int number = NumberOf(player);
+		string name = requested.Trim();
+		name = IsValidName(name) ? name : $"Player {number}";
+		string unique = name;
+		int copy = 1;
+
+		while (_names.Any(x => x.Key != number && string.Equals(x.Value, unique, StringComparison.OrdinalIgnoreCase)))
+		{
+			string suffix = $" {++copy}";
+			unique = name[..Math.Min(name.Length, MaxNameLength - suffix.Length)] + suffix;
+		}
+
+		_names[number] = unique;
+		SendNames();
+	}
+
+	private void SendNames()
+	{
+		Rpc(MethodName.ReceiveNames, new global::Godot.Collections.Dictionary<int, string>(_names));
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void RequestName(string name)
+	{
+		if (Multiplayer.IsServer() && _players.TryGetValue(Multiplayer.GetRemoteSenderId(), out Node3D? player))
+		{
+			NamePlayer(player, name);
+		}
+	}
+
+	// An RPC has to be an instance method, though this one only fills the static names.
+#pragma warning disable CA1822, S2325
+	[Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void ReceiveNames(global::Godot.Collections.Dictionary<int, string> names)
+	{
+		_names.Clear();
+
+		foreach ((int number, string name) in names)
+		{
+			_names[number] = name;
+		}
+	}
+#pragma warning restore CA1822, S2325
+
 	private void Play()
 	{
 		Menu.Visible = false;
@@ -239,7 +396,7 @@ public partial class ArenaGame : Node
 
 	private void SpawnPlayer(int peer)
 	{
-		int number = Enumerable.Range(1, MaxPlayers).First(x => _players.Values.All(p => NumberOf(p) != x));
+		int number = Enumerable.Range(1, MostPlayers).First(x => _players.Values.All(p => NumberOf(p) != x));
 		Node3D player = PlayerScene.Instantiate<Node3D>();
 		player.GetNode<ForgeEntity>("Forge Entity").NetworkOwner = peer;
 		player.GetNode<ForgeAttributeSet>("Forge Entity/Arena Attributes").InitialAttributeValues!["Number"] =
@@ -247,10 +404,8 @@ public partial class ArenaGame : Node
 		player.Name = $"Player {number}";
 		player.SetMeta(NumberMeta, number);
 
-		// The spawn point furthest from everyone already in, so a peer doesn't spawn inside someone.
-		Vector3 spawn = GetTree().GetNodesInGroup(SpawnsGroup)
-			.OfType<Node3D>()
-			.Select(x => x.GlobalPosition)
+		// The spot furthest from everyone already in, so a peer doesn't spawn inside someone.
+		Vector3 spawn = SpawnSpots(GetTree())
 			.MaxBy(x => _players.Values
 				.Select(p => p.GlobalPosition.DistanceTo(x)).DefaultIfEmpty(float.MaxValue).Min());
 		player.Position = Spawned.ToLocal(spawn);
@@ -267,6 +422,8 @@ public partial class ArenaGame : Node
 	{
 		if (_players.Remove(peerId, out Node3D? player))
 		{
+			_names.Remove(NumberOf(player));
+			SendNames();
 			player.QueueFree();
 		}
 	}
@@ -275,6 +432,7 @@ public partial class ArenaGame : Node
 	{
 		Play();
 		Status.Text = string.Empty;
+		RpcId(PeerId.Server.Value, MethodName.RequestName, NameField.Text);
 	}
 
 	private void OnRefused(int reason)
@@ -286,6 +444,9 @@ public partial class ArenaGame : Node
 	private void OnDisconnected()
 	{
 		LastAddress = Address.Text;
+		LastPort = PortField.Value;
+		LastPlayers = PlayersField.Value;
+		LastName = NameField.Text;
 		LastStatus = Status.Text switch
 		{
 			"Joining..." => "Couldn't reach the server.",

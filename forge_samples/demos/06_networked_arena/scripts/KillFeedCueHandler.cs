@@ -40,7 +40,7 @@ public partial class KillFeedCueHandler : ForgeCueHandler
 	public float LineSeconds { get; set; } = 6f;
 
 	/// <summary>
-	/// Gives the name to show for an entity: a player's number, a dummy's node.
+	/// Gives the name to show for an entity: a player's name, a dummy's node.
 	/// </summary>
 	/// <param name="entity">The entity.</param>
 	/// <returns>Its name.</returns>
@@ -54,7 +54,7 @@ public partial class KillFeedCueHandler : ForgeCueHandler
 		if (entity.Attributes.TryGetAttribute("ArenaAttributes.Number", out EntityAttribute? number)
 			&& number.CurrentValue > 0)
 		{
-			return $"Player {number.CurrentValue}";
+			return ArenaGame.NameOf(number.CurrentValue);
 		}
 
 		return entity is Node node && node.IsInsideTree() ? node.GetParent().Name : "Someone";
