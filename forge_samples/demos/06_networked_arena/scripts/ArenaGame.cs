@@ -50,6 +50,11 @@ public partial class ArenaGame : Node
 	// Two bodies' width apart, and clear of the arena's walls, pillars and crates at every spawn point.
 	private const float SpotSpacing = 1.2f;
 
+	// A player's capsule from its feet, a little taller than it is.
+	private const float BodyWidth = 0.8f;
+
+	private const float BodyHeight = 2f;
+
 	// A spawn point and a spot on each side of it, so even the most players a game takes spawn apart.
 	private static readonly Vector3[] _spawnOffsets =
 	[
@@ -132,8 +137,8 @@ public partial class ArenaGame : Node
 	private static bool ArgumentsRead { get; set; }
 
 	/// <summary>
-	/// Gives the spawn point whose nearest player is furthest from it, or, when someone stands on even that one,
-	/// the spot beside it furthest from everyone.
+	/// Gives the spawn point whose nearest player is furthest from it. When someone stands on every point, it's the
+	/// spot beside one that's furthest from everyone, and when someone stands there too, on top of them.
 	/// </summary>
 	/// <param name="tree">The tree the arena is in.</param>
 	/// <param name="others">Where the other players are.</param>
@@ -145,13 +150,33 @@ public partial class ArenaGame : Node
 			return others.Select(x => x.DistanceTo(spot)).DefaultIfEmpty(float.MaxValue).Min();
 		}
 
-		Vector3 point = tree.GetNodesInGroup(SpawnsGroup)
+		// Bodies stand on their origin, so one overlaps another that's near it across and less than a body above or
+		// below.
+		bool Overlaps(Vector3 spot)
+		{
+			return others.Any(x => new Vector2(x.X - spot.X, x.Z - spot.Z).Length() < BodyWidth
+				&& Mathf.Abs(x.Y - spot.Y) < BodyHeight);
+		}
+
+		Vector3[] points = [.. tree.GetNodesInGroup(SpawnsGroup)
 			.OfType<Node3D>()
 			.Select(x => x.GlobalPosition)
-			.DefaultIfEmpty(Vector3.Zero)
-			.MaxBy(Clearance);
+			.DefaultIfEmpty(Vector3.Zero)];
 
-		return Clearance(point) >= SpotSpacing ? point : _spawnOffsets.Select(x => point + x).MaxBy(Clearance);
+		Vector3 spawn = points.MaxBy(Clearance);
+
+		if (Clearance(spawn) < SpotSpacing)
+		{
+			spawn = points.SelectMany(x => _spawnOffsets.Select(o => x + o)).MaxBy(Clearance);
+		}
+
+		// Inside someone, physics would throw both anywhere; on top, the new one only drops off.
+		while (Overlaps(spawn))
+		{
+			spawn += Vector3.Up * BodyHeight;
+		}
+
+		return spawn;
 	}
 
 	/// <summary>

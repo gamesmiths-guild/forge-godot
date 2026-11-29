@@ -450,6 +450,42 @@ public class ArenaSampleTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void Players_who_never_move_spawn_on_the_points_then_beside_them_then_on_top_and_never_inside()
+	{
+		Node level = GD.Load<PackedScene>(Arena + "scenes/networked_arena.tscn").Instantiate();
+		Root.AddChild(level);
+
+		try
+		{
+			Vector3[] points = [.. Tree.GetNodesInGroup(ArenaGame.SpawnsGroup).OfType<Node3D>()
+				.Select(x => x.GlobalPosition)];
+			var standing = new List<Vector3>();
+
+			for (int i = 0; i < 40; i++)
+			{
+				Vector3 spawn = ArenaGame.FurthestSpawn(Tree, standing);
+
+				standing.Should().NotContain(
+					x => new Vector2(x.X - spawn.X, x.Z - spawn.Z).Length() < 0.8f && Mathf.Abs(x.Y - spawn.Y) < 1.9f,
+					$"player {i + 1} spawns clear of everyone");
+
+				standing.Add(spawn);
+			}
+
+			standing.Take(points.Length).Should().BeEquivalentTo(points, "the first ones take a point each");
+			standing.Skip(points.Length).Take(points.Length * 4).Should().OnlyContain(
+				x => points.Any(p => Mathf.IsEqualApprox(x.Y, p.Y)), "the next ones stand beside the points");
+			standing.Skip(points.Length * 5).Should().OnlyContain(
+				x => points.Any(p => x.Y >= p.Y + 1.9f), "the rest stand on someone");
+		}
+		finally
+		{
+			level.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_hosted_player_who_falls_out_of_the_arena_dies_once_and_respawns()
 	{
 		Node level = GD.Load<PackedScene>(Arena + "scenes/networked_arena.tscn").Instantiate();

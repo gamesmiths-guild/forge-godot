@@ -14,7 +14,7 @@ The level opens on the same menu as [Demo 05](../05_networked_statescript/README
 | **Join** | Joins the address and port typed above it. When the connection fails or ends, the menu comes back on a fresh level. |
 | **Dedicated** | Hosts with nobody playing on this machine. |
 
-A hosted game takes 4 players unless the menu's Players field raises it, up to 20. The arena has six spawn points, and a player spawns at the one furthest from everyone else, or beside it when someone stands on it, so 20 still spawn apart.
+A hosted game takes 4 players unless the menu's Players field raises it, up to 20. The arena has six spawn points, and a player spawns at the one furthest from everyone else. When someone stands on every point, it spawns beside one, and when every spot beside them is taken too, on top of someone, never inside them.
 
 Your name is what the scoreboard and the kill feed show: up to 16 letters, digits, spaces, `_` and `-`. Leave it empty and you're Player and your number. The server checks it again and takes it, adding a number when someone already has it, so a second Lex is Lex 2.
 
