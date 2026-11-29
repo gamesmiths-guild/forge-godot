@@ -45,9 +45,18 @@ public partial class ArenaGame : Node
 	// Below the limbo the dead wait in, so only a player who left the arena, by a rocket jump over a wall, gets there.
 	private const float FallLimit = -60;
 
-	// Each spawn point and a spot on each side of it, so even the most players a game takes spawn apart.
+	// Two bodies' width apart, and clear of the arena's walls, pillars and crates at every spawn point.
+	private const float SpotSpacing = 1.2f;
+
+	// A spawn point and a spot on each side of it, so even the most players a game takes spawn apart.
 	private static readonly Vector3[] _spawnOffsets =
-		[Vector3.Zero, new(1.2f, 0, 0), new(-1.2f, 0, 0), new(0, 0, 1.2f), new(0, 0, -1.2f)];
+	[
+		Vector3.Zero,
+		new(SpotSpacing, 0, 0),
+		new(-SpotSpacing, 0, 0),
+		new(0, 0, SpotSpacing),
+		new(0, 0, -SpotSpacing),
+	];
 
 	// Every player's name by number, as the server last sent it.
 	private static readonly Dictionary<int, string> _names = [];
@@ -121,15 +130,26 @@ public partial class ArenaGame : Node
 	private static bool ArgumentsRead { get; set; }
 
 	/// <summary>
-	/// Gives the spots a player spawns or respawns at.
+	/// Gives the spawn point whose nearest player is furthest from it, or, when someone stands on even that one,
+	/// the spot beside it furthest from everyone.
 	/// </summary>
 	/// <param name="tree">The tree the arena is in.</param>
-	/// <returns>Each spawn point and a spot on each side of it.</returns>
-	public static IEnumerable<Vector3> SpawnSpots(SceneTree tree)
+	/// <param name="others">Where the other players are.</param>
+	/// <returns>Where to spawn.</returns>
+	public static Vector3 FurthestSpawn(SceneTree tree, IReadOnlyCollection<Vector3> others)
 	{
-		return tree.GetNodesInGroup(SpawnsGroup)
+		float Clearance(Vector3 spot)
+		{
+			return others.Select(x => x.DistanceTo(spot)).DefaultIfEmpty(float.MaxValue).Min();
+		}
+
+		Vector3 point = tree.GetNodesInGroup(SpawnsGroup)
 			.OfType<Node3D>()
-			.SelectMany(x => _spawnOffsets.Select(o => x.GlobalPosition + o));
+			.Select(x => x.GlobalPosition)
+			.DefaultIfEmpty(Vector3.Zero)
+			.MaxBy(Clearance);
+
+		return Clearance(point) >= SpotSpacing ? point : _spawnOffsets.Select(x => point + x).MaxBy(Clearance);
 	}
 
 	/// <summary>
@@ -404,10 +424,8 @@ public partial class ArenaGame : Node
 		player.Name = $"Player {number}";
 		player.SetMeta(NumberMeta, number);
 
-		// The spot furthest from everyone already in, so a peer doesn't spawn inside someone.
-		Vector3 spawn = SpawnSpots(GetTree())
-			.MaxBy(x => _players.Values
-				.Select(p => p.GlobalPosition.DistanceTo(x)).DefaultIfEmpty(float.MaxValue).Min());
+		// Furthest from everyone already in, so a peer doesn't spawn inside someone.
+		Vector3 spawn = FurthestSpawn(GetTree(), [.. _players.Values.Select(x => x.GlobalPosition)]);
 		player.Position = Spawned.ToLocal(spawn);
 		_players[peer] = player;
 		Spawned.AddChild(player);
