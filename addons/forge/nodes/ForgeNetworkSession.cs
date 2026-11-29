@@ -876,11 +876,11 @@ public partial class ForgeNetworkSession : Node
 			return false;
 		}
 
-		foreach (RewoundBody rewound in _rewound)
+		for (int i = 0; i < _rewound.Count; i++)
 		{
-			if (ReferenceEquals(rewound.Entity, entity))
+			if (ReferenceEquals(_rewound[i].Entity, entity))
 			{
-				body = rewound.Body;
+				body = _rewound[i].Body;
 				return true;
 			}
 		}
