@@ -42,6 +42,8 @@ public partial class ArenaGame : Node
 
 	private const string NumberMeta = "arena_number";
 
+	private const string ReplacedRootMeta = "arena_replaced_root";
+
 	// Below the limbo the dead wait in, so only a player who left the arena, by a rocket jump over a wall, gets there.
 	private const float FallLimit = -60;
 
@@ -173,6 +175,18 @@ public partial class ArenaGame : Node
 		Session.Refused += OnRefused;
 		Session.Disconnected += OnDisconnected;
 		Session.SpawnParent = Spawned;
+
+		// The names' RPCs address this node from the level, which has the same path on every machine whatever the
+		// level is called and wherever it was added. The root it replaces comes back when the arena leaves.
+		var multiplayer = (SceneMultiplayer)Multiplayer;
+
+		if (!multiplayer.HasMeta(ReplacedRootMeta))
+		{
+			multiplayer.SetMeta(ReplacedRootMeta, multiplayer.RootPath);
+		}
+
+		multiplayer.RootPath = GetParent().GetPath();
+
 		Address.Text = LastAddress ?? Address.Text;
 		PortField.Value = LastPort ?? Session.Port;
 		PlayersField.Value = LastPlayers ?? PlayersField.Value;
@@ -227,6 +241,15 @@ public partial class ArenaGame : Node
 	{
 		base._ExitTree();
 		Input.MouseMode = Input.MouseModeEnum.Visible;
+
+		// A level reloaded after a disconnect has already made itself the root.
+		var multiplayer = (SceneMultiplayer)Multiplayer;
+
+		if (multiplayer.RootPath == GetParent().GetPath())
+		{
+			multiplayer.RootPath = multiplayer.GetMeta(ReplacedRootMeta).AsNodePath();
+			multiplayer.RemoveMeta(ReplacedRootMeta);
+		}
 	}
 
 	/// <inheritdoc/>
@@ -384,7 +407,10 @@ public partial class ArenaGame : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void RequestName(string name)
 	{
-		if (Multiplayer.IsServer() && _players.TryGetValue(Multiplayer.GetRemoteSenderId(), out Node3D? player))
+		// One name a connection, so a client can't make the server send everyone the names again and again.
+		if (Multiplayer.IsServer()
+			&& _players.TryGetValue(Multiplayer.GetRemoteSenderId(), out Node3D? player)
+			&& !_names.ContainsKey(NumberOf(player)))
 		{
 			NamePlayer(player, name);
 		}
