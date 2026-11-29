@@ -188,6 +188,7 @@ public partial class ArenaGame : Node
 		multiplayer.RootPath = GetParent().GetPath();
 
 		Address.Text = LastAddress ?? Address.Text;
+		PortField.ValueChanged += OnPortChanged;
 		PortField.Value = LastPort ?? Session.Port;
 		PlayersField.Value = LastPlayers ?? PlayersField.Value;
 		NameField.Text = LastName ?? NameField.Text;
@@ -301,7 +302,6 @@ public partial class ArenaGame : Node
 		}
 
 		// This machine's player is one of them.
-		Session.Port = (int)PortField.Value;
 		Session.MaxClients = (int)PlayersField.Value - 1;
 
 		if (Session.Host() != Error.Ok)
@@ -321,7 +321,6 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public void HostDedicated()
 	{
-		Session.Port = (int)PortField.Value;
 		Session.MaxClients = (int)PlayersField.Value;
 
 		if (Session.Host(dedicated: true) != Error.Ok)
@@ -344,7 +343,6 @@ public partial class ArenaGame : Node
 		}
 
 		string address = Address.Text.Trim();
-		Session.Port = (int)PortField.Value;
 
 		if (Session.Join(address.Length > 0 ? address : "127.0.0.1") != Error.Ok)
 		{
@@ -455,6 +453,11 @@ public partial class ArenaGame : Node
 		player.Position = Spawned.ToLocal(spawn);
 		_players[peer] = player;
 		Spawned.AddChild(player);
+	}
+
+	private void OnPortChanged(double port)
+	{
+		Session.Port = (int)port;
 	}
 
 	private void OnPeerJoined(long peerId)

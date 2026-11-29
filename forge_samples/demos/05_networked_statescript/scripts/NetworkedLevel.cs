@@ -111,6 +111,7 @@ public partial class NetworkedLevel : Node
 		Session.LocalPlayerChanged += OnLocalPlayerChanged;
 		Session.SpawnParent = Spawned;
 		Address.Text = LastAddress ?? Address.Text;
+		PortField.ValueChanged += OnPortChanged;
 		PortField.Value = LastPort ?? Session.Port;
 		PlayersField.Value = LastPlayers ?? PlayersField.Value;
 		Status.Text = LastStatus;
@@ -160,7 +161,6 @@ public partial class NetworkedLevel : Node
 	public void Host()
 	{
 		// This machine's player is one of them.
-		Session.Port = (int)PortField.Value;
 		Session.MaxClients = (int)PlayersField.Value - 1;
 
 		if (Session.Host() != Error.Ok)
@@ -179,7 +179,6 @@ public partial class NetworkedLevel : Node
 	/// </summary>
 	public void HostDedicated()
 	{
-		Session.Port = (int)PortField.Value;
 		Session.MaxClients = (int)PlayersField.Value;
 
 		if (Session.Host(dedicated: true) != Error.Ok)
@@ -197,7 +196,6 @@ public partial class NetworkedLevel : Node
 	public void Join()
 	{
 		string address = Address.Text.Trim();
-		Session.Port = (int)PortField.Value;
 
 		if (Session.Join(address.Length > 0 ? address : "127.0.0.1") != Error.Ok)
 		{
@@ -219,6 +217,11 @@ public partial class NetworkedLevel : Node
 			.MaxBy(x => _players.Values.Select(p => p.Position.DistanceTo(x)).DefaultIfEmpty(float.MaxValue).Min());
 		_players[peer] = player;
 		Spawned.AddChild(player);
+	}
+
+	private void OnPortChanged(double port)
+	{
+		Session.Port = (int)port;
 	}
 
 	private void OnPeerJoined(long peerId)
