@@ -113,6 +113,8 @@ public partial class NetworkedLevel : Node
 		Address.Text = LastAddress ?? Address.Text;
 		PortField.ValueChanged += OnPortChanged;
 		PortField.Value = LastPort ?? Session.Port;
+
+		Session.Port = (int)PortField.Value;
 		PlayersField.Value = LastPlayers ?? PlayersField.Value;
 		Status.Text = LastStatus;
 		LastStatus = string.Empty;

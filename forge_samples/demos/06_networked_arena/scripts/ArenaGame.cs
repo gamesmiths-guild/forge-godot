@@ -215,6 +215,8 @@ public partial class ArenaGame : Node
 		Address.Text = LastAddress ?? Address.Text;
 		PortField.ValueChanged += OnPortChanged;
 		PortField.Value = LastPort ?? Session.Port;
+
+		Session.Port = (int)PortField.Value;
 		PlayersField.Value = LastPlayers ?? PlayersField.Value;
 		NameField.Text = LastName ?? NameField.Text;
 		NameField.MaxLength = MaxNameLength;
