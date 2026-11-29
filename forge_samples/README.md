@@ -21,6 +21,15 @@ Without this step the sample scenes will fail to resolve their tags at runtime.
 
 Open `forge_samples/Main.tscn` and run it. The hub scene lists every demo and loads the one you pick.
 
+`--demo=` and a demo's number, after Godot's own `--`, skips the hub and opens that demo, so `-- --demo=6` opens the Networked Arena. An exported game can't be given a scene path on the command line, since Godot's export templates are built without path overrides, so this is how an exported build runs a networked demo as a dedicated server:
+
+```powershell
+& ".\Forge Godot Plugin.exe" --headless -- --demo=5 --dedicated
+& ".\Forge Godot Plugin.exe" --headless -- --demo=6 --dedicated
+```
+
+The two networked demos listen on different ports, 7777 and 7778, so both servers can run on one machine. See each demo's README for the arguments it reads.
+
 ## Layout
 
 | Path | Contents |
@@ -32,7 +41,7 @@ Open `forge_samples/Main.tscn` and run it. The hub scene lists every demo and lo
 | `demos/03_statescript/` | The Real-Time 3D demo's abilities and enemy rebuilt as Statescript graphs, on a level shared with future demos. |
 | `demos/04_rewind/` | A small arena whose whole state lives in Forge, so a `ForgeWorldHistory` can pause it and roll it back up to five seconds, deaths and spawns included. |
 | `demos/05_networked_statescript/` | The Statescript demo over the network: host, join or run a dedicated server, with a predicted player per peer and the server's enemies, shots and dummies replicated to every client. |
-| `demos/06_networked_arena/` | A first-person deathmatch for up to four over the network, every ability a C# behavior: hitscans, projectiles and blasts, hitboxes, crates the shots go through, and strafing dummies. |
+| `demos/06_networked_arena/` | A first-person deathmatch for up to 20 over the network, every ability a C# behavior: hitscans, projectiles and blasts, hitboxes, crates the shots go through, and strafing dummies. |
 | `shared/` | Attribute sets, shared effect resources, custom executions and calculators, and the sound files under `audio/`. |
 
 Each demo folder has a README of its own that walks through what is in it.

@@ -1,20 +1,28 @@
 # Demo 06 — Networked Arena
 
-A first-person deathmatch for up to four players, built on Forge's [shots](../../../docs/shots.md), with every ability a C# behavior rather than a Statescript graph. Five weapons are out from the start: a pistol, a rifle, a shotgun, a rocket launcher and a shock rifle. Dummies strafe across a target range on the north side, so one player can try every weapon on moving targets.
+A first-person deathmatch for up to 20 players, built on Forge's [shots](../../../docs/shots.md), with every ability a C# behavior rather than a Statescript graph. Five weapons are out from the start: a pistol, a rifle, a shotgun, a rocket launcher and a shock rifle. Dummies strafe across a target range on the north side, so one player can try every weapon on moving targets.
 
 WASD moves, the mouse looks, Space jumps, left click fires, and right click fires the shock rifle's ball. 1 to 5 take out a weapon, and the mouse wheel goes through them. Tab shows the scoreboard. Click to capture the mouse, and Esc frees it. **F3** shows the session's numbers, and **F4** makes the link worse, from perfect to good, far and poor.
 
 ## Running it
 
-The level opens on the same menu as [Demo 05](../05_networked_statescript/README.md):
+The level opens on the same menu as [Demo 05](../05_networked_statescript/README.md), with a field for your name too. Its port is 7778, so a server of each demo can run on one machine:
 
 | Button | What it does |
 | --- | --- |
-| **Host** | Hosts on port 7777 with a player on this machine. Nobody has to join: alone, it's the target range. |
-| **Join** | Joins the address typed above it. When the connection fails or ends, the menu comes back on a fresh level. |
+| **Host** | Hosts on the port, 7778 unless you change it, with a player on this machine. Nobody has to join: alone, it's the target range. |
+| **Join** | Joins the address and port typed above it. When the connection fails or ends, the menu comes back on a fresh level. |
 | **Dedicated** | Hosts with nobody playing on this machine. |
 
-To try it on one computer, open **Debug, Customize Run Instances**, enable multiple instances, and run two or more. The level also reads `--host`, `--join` (or `--join=192.168.1.10`) and `--dedicated` after Godot's own `--`, so each instance can skip the menu.
+A hosted game takes 4 players unless the menu's Players field raises it, up to 20. The arena has six spawn points, and a player spawns at the one furthest from everyone else. When someone stands on every point, it spawns beside one, and when every spot beside them is taken too, on top of someone, never inside them.
+
+Your name is what the scoreboard and the kill feed show: up to 16 letters, digits, spaces, `_` and `-`. Leave it empty and you're Player and your number. The server checks it again and takes it, adding a number when someone already has it, so a second Lex is Lex 2.
+
+To try it on one computer, open **Debug, Customize Run Instances**, enable multiple instances, and run two or more. The level also reads `--host`, `--join` (or `--join=192.168.1.10`) and `--dedicated` after Godot's own `--`, so each instance can skip the menu, with `--port=7778`, `--max-players=8` and `--name=Lex` to fill in the menu's fields. `--demo=6` opens this demo without going through the hub, which is how an exported build runs it as a dedicated server:
+
+```powershell
+& ".\Forge Godot Plugin.exe" --headless -- --demo=6 --dedicated --max-players=8
+```
 
 ## The weapons
 
@@ -39,6 +47,7 @@ A hit on a head deals double. Health is 1000, and nothing regenerates: a player 
 - **The combo.** The shock ball can be shot: the beam tests it where your client showed it, and the ball bursts where they met, on every screen.
 - **Everyone else's shots show where they hit.** A tracer, a spark or a frag's burst is a cue the server executes with the point it happened at, which travels with the cue: every screen draws another player's beam to where the server's beam stopped.
 - **The score is the server's.** Kills and deaths are attributes of each player's entity, so every scoreboard reads the server's numbers. The kill feed is a cue on the fragged entity whose source is the fragger, and whose magnitude is the weapon.
+- **Names travel beside Forge.** A name isn't part of the simulation, and an attribute can't hold a string, so names are plain Godot RPCs on the same multiplayer Forge sends through: each client sends the server its name, and the server sends everyone the names it took, keyed by the player's number, which is an attribute.
 
 ## How it's built
 
@@ -69,7 +78,7 @@ The arena's damage is its own execution, `ArenaDamageExecution`: the effect's da
 | `effects/` | Each weapon's damage, the kill and death counts, and the respawn's heal. |
 | `shots/` | The hitscans, the projectiles, the blasts and the crates' wood. |
 | `scripts/abilities/` | The abilities' behaviors. |
-| `scripts/ArenaGame.cs` | The menu and the arguments, a numbered player per peer, and the mouse. |
+| `scripts/ArenaGame.cs` | The menu and the arguments, a numbered player per peer, the names, and the mouse. |
 | `scripts/ArenaHud.cs` | Health, the weapon held, who fragged you, and the scoreboard. |
 | `scripts/FirstPersonView.cs` | The mouse look, the recoil's kick and the camera on this machine's player, which the input aims from. |
 | `scripts/HeldWeaponModel.cs` | Shows the weapon an entity holds, from its tags. |

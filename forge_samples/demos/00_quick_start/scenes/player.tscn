@@ -146,6 +146,18 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="Resource" id="Resource_attr_Health"]
+script = ExtResource("4_vcjt7")
+Default = 100
+Min = 0
+Max = 100
+
+[sub_resource type="Resource" id="Resource_attr_Mana"]
+script = ExtResource("4_vcjt7")
+Default = 100
+Min = 0
+Max = 100
+
 [node name="Player" type="CharacterBody2D" unique_id=691527485]
 motion_mode = 1
 script = ExtResource("1_uyibm")
@@ -164,9 +176,9 @@ script = ExtResource("2_vcjt7")
 script = ExtResource("3_2pqgm")
 AttributeSetClass = "HeroAttributes"
 InitialAttributeValues = Dictionary[String, ExtResource("4_vcjt7")]({
-"Health": Object(RefCounted,"script":ExtResource("4_vcjt7"),"Default":100,"Min":0,"Max":100)
+"Health": SubResource("Resource_attr_Health")
 ,
-"Mana": Object(RefCounted,"script":ExtResource("4_vcjt7"),"Default":100,"Min":0,"Max":100)
+"Mana": SubResource("Resource_attr_Mana")
 
 })
 

@@ -5,7 +5,7 @@ using Godot;
 namespace Gamesmiths.Forge.Godot.Editor.Attributes;
 
 [Tool]
-public partial class AttributeValues : RefCounted
+public partial class AttributeValues : Resource
 {
 	[Export]
 	public int Default { get; set; }

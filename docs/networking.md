@@ -153,9 +153,17 @@ if (ForgeNetworkSession.DedicatedRequested)
 godot --headless --path . -- --dedicated
 ```
 
+That opens the project's main scene. Godot's editor binary also takes a scene's path before the `--`, but an exported game refuses one: Godot's export templates are built without path overrides. A game with more than one scene a server could run reads an argument of its own for it, and changes to that scene. The samples' `Main.tscn` reads `--demo=` and a demo's number:
+
+```powershell
+& ".\Forge Godot Plugin.exe" --headless -- --demo=6 --dedicated
+```
+
+To run two servers on one machine, give each its own `Port`. The two networked samples listen on 7777 and 7778, and read `--port=` to change it.
+
 ## Trying it on one machine
 
-Godot's **Debug, Customize Run Instances** runs the project several times at once. Enable multiple instances, give one instance an argument your menu reads to host, and have the others join `127.0.0.1`. The Networked Statescript sample reads `--host`, `--join` and `--dedicated`.
+Godot's **Debug, Customize Run Instances** runs the project several times at once. Enable multiple instances, give one instance an argument your menu reads to host, and have the others join `127.0.0.1`. The Networked Statescript sample reads `--host`, `--join` and `--dedicated`, and `--port=` and `--max-players=` for the menu's fields.
 
 Localhost has no latency, so the game feels nothing like a real connection. The session node's **Network Conditioner** group adds one: `Latency Ms`, `Jitter Ms` and `Loss Percent` are applied to this machine's outgoing packets, and can be changed while playing. Set them on the client instance, or on both, to try the game at 100 or 200 ms with some loss. `NetworkConditions.Poor` in the core is 200 ms with 50 ms of jitter and 5% loss.
 

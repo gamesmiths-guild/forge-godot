@@ -176,7 +176,7 @@ public partial class Die : ForgeAbilityBehavior
 			return entity is Node node && node.IsInsideTree() && node.GetParent().IsInGroup(ArenaGame.PlayersGroup);
 		}
 
-		// The spawn point whose nearest other player is furthest from it, so nobody respawns in someone's sights.
+		// Furthest from the other players, so nobody respawns in someone's sights.
 		private static Vector3 FurthestSpawn(Node3D body)
 		{
 			Vector3[] others = [.. body.GetTree().GetNodesInGroup(ArenaGame.PlayersGroup)
@@ -184,11 +184,7 @@ public partial class Die : ForgeAbilityBehavior
 				.Where(x => x != body)
 				.Select(x => x.GlobalPosition)];
 
-			return body.GetTree().GetNodesInGroup(ArenaGame.SpawnsGroup)
-				.OfType<Node3D>()
-				.Select(x => x.GlobalPosition)
-				.DefaultIfEmpty(Vector3.Zero)
-				.MaxBy(x => others.Select(y => y.DistanceTo(x)).DefaultIfEmpty(float.MaxValue).Min());
+			return ArenaGame.FurthestSpawn(body.GetTree(), others);
 		}
 	}
 }

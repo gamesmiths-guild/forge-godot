@@ -18,14 +18,19 @@ namespace Gamesmiths.Forge.Example;
 /// session replicates them. A client only picks what to join and follows its own player with the
 /// camera.</para>
 /// <para>Started with <c>-- --host</c>, <c>-- --dedicated</c> or <c>-- --join</c> (or <c>--join=address</c>), it skips
-/// the menu, which suits running several instances from the editor, each with its own arguments.</para>
+/// the menu, which suits running several instances from the editor, each with its own arguments.
+/// <c>--port=7777</c> and <c>--max-players=4</c> fill in the menu's fields.</para>
 /// </remarks>
 public partial class NetworkedLevel : Node
 {
-	private const int MaxPlayers = 4;
+	private const int MostPlayers = 20;
 
-	// The first player stands where the Statescript demo's does, and the others beside it.
-	private static readonly float[] _spawnOffsets = [0, 2, -2, 4];
+	// The first player stands where the Statescript demo's does, and the others beside it, in two rows of ten.
+	private static readonly Vector3[] _spawns =
+	[
+		.. Enumerable.Range(0, MostPlayers)
+			.Select(x => new Vector3((((x % 10) + 1) / 2) * (x % 2 == 0 ? -2 : 2), 0, 7 + (2 * (x / 10)))),
+	];
 
 	private readonly Dictionary<long, Node3D> _players = [];
 
@@ -71,7 +76,23 @@ public partial class NetworkedLevel : Node
 	[Export]
 	public required Label Status { get; set; }
 
+	/// <summary>
+	/// Gets or sets the field the port to host on or join is typed in.
+	/// </summary>
+	[Export]
+	public required SpinBox PortField { get; set; }
+
+	/// <summary>
+	/// Gets or sets the field that says how many players a hosted game takes.
+	/// </summary>
+	[Export]
+	public required SpinBox PlayersField { get; set; }
+
 	private static string? LastAddress { get; set; }
+
+	private static double? LastPort { get; set; }
+
+	private static double? LastPlayers { get; set; }
 
 	private static string LastStatus { get; set; } = string.Empty;
 
@@ -90,6 +111,11 @@ public partial class NetworkedLevel : Node
 		Session.LocalPlayerChanged += OnLocalPlayerChanged;
 		Session.SpawnParent = Spawned;
 		Address.Text = LastAddress ?? Address.Text;
+		PortField.ValueChanged += OnPortChanged;
+		PortField.Value = LastPort ?? Session.Port;
+
+		Session.Port = (int)PortField.Value;
+		PlayersField.Value = LastPlayers ?? PlayersField.Value;
 		Status.Text = LastStatus;
 		LastStatus = string.Empty;
 
@@ -99,6 +125,16 @@ public partial class NetworkedLevel : Node
 		}
 
 		ArgumentsRead = true;
+
+		if (int.TryParse(UserArguments.Value("--port"), out int port))
+		{
+			PortField.Value = port;
+		}
+
+		if (int.TryParse(UserArguments.Value("--max-players"), out int players))
+		{
+			PlayersField.Value = players;
+		}
 
 		if (ForgeNetworkSession.DedicatedRequested)
 		{
@@ -126,8 +162,8 @@ public partial class NetworkedLevel : Node
 	/// </summary>
 	public void Host()
 	{
-		// This machine's player is one of the four.
-		Session.MaxClients = MaxPlayers - 1;
+		// This machine's player is one of them.
+		Session.MaxClients = (int)PlayersField.Value - 1;
 
 		if (Session.Host() != Error.Ok)
 		{
@@ -145,7 +181,7 @@ public partial class NetworkedLevel : Node
 	/// </summary>
 	public void HostDedicated()
 	{
-		Session.MaxClients = MaxPlayers;
+		Session.MaxClients = (int)PlayersField.Value;
 
 		if (Session.Host(dedicated: true) != Error.Ok)
 		{
@@ -179,11 +215,15 @@ public partial class NetworkedLevel : Node
 		player.Name = $"Player {peer}";
 
 		// The spot furthest from everyone already in, wherever they walked to, so a peer doesn't spawn inside someone.
-		player.Position = _spawnOffsets
-			.Select(x => new Vector3(x, 0, 7))
+		player.Position = _spawns
 			.MaxBy(x => _players.Values.Select(p => p.Position.DistanceTo(x)).DefaultIfEmpty(float.MaxValue).Min());
 		_players[peer] = player;
 		Spawned.AddChild(player);
+	}
+
+	private void OnPortChanged(double port)
+	{
+		Session.Port = (int)port;
 	}
 
 	private void OnPeerJoined(long peerId)
@@ -214,6 +254,8 @@ public partial class NetworkedLevel : Node
 	private void OnDisconnected()
 	{
 		LastAddress = Address.Text;
+		LastPort = PortField.Value;
+		LastPlayers = PlayersField.Value;
 		LastStatus = Status.Text switch
 		{
 			"Joining..." => "Couldn't reach the server.",

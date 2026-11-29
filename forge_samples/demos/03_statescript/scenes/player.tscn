@@ -144,6 +144,12 @@ _data = {
 &"shoot": SubResource("Animation_shoot")
 }
 
+[sub_resource type="Resource" id="Resource_attr_Speed"]
+script = ExtResource("5_x6tl8")
+Default = 500
+Min = 0
+Max = 2000
+
 [node name="Player" type="CharacterBody3D" unique_id=708925511 node_paths=PackedStringArray("ActivationFailedSfx")]
 collision_layer = 2
 collision_mask = 5
@@ -177,7 +183,7 @@ metadata/_custom_type_script = "uid://cxihb42t2mfqi"
 script = ExtResource("5_attrset")
 AttributeSetClass = "MovementAttributes"
 InitialAttributeValues = Dictionary[String, ExtResource("5_x6tl8")]({
-"Speed": Object(RefCounted,"script":ExtResource("5_x6tl8"),"Default":500,"Min":0,"Max":2000)
+"Speed": SubResource("Resource_attr_Speed")
 
 })
 metadata/_custom_type_script = "uid://cxihb42t2mfqi"

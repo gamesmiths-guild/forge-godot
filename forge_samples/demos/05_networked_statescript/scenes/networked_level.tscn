@@ -571,6 +571,30 @@ text = "127.0.0.1"
 placeholder_text = "Server address"
 alignment = 1
 
+[node name="Settings" type="HBoxContainer" parent="Menu/Panel/Box"]
+layout_mode = 2
+alignment = 1
+
+[node name="PortLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+text = "Port"
+
+[node name="Port" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+min_value = 1.0
+max_value = 65535.0
+value = 7777.0
+
+[node name="PlayersLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+text = "Players"
+
+[node name="Players" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+layout_mode = 2
+min_value = 2.0
+max_value = 20.0
+value = 4.0
+
 [node name="Buttons" type="HBoxContainer" parent="Menu/Panel/Box" unique_id=884104899]
 layout_mode = 2
 alignment = 1
@@ -593,7 +617,7 @@ text = "Host plays here and lets others join; Join connects to a host."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Game" type="Node" parent="." unique_id=290019612 node_paths=PackedStringArray("Session", "Spawned", "Camera", "Menu", "Address", "Status")]
+[node name="Game" type="Node" parent="." unique_id=290019612 node_paths=PackedStringArray("Session", "Spawned", "Camera", "Menu", "Address", "Status", "PortField", "PlayersField")]
 script = ExtResource("55_game")
 Session = NodePath("../Session")
 PlayerScene = ExtResource("50_player")
@@ -602,6 +626,8 @@ Camera = NodePath("../CameraRig")
 Menu = NodePath("../Menu/Panel")
 Address = NodePath("../Menu/Panel/Box/Address")
 Status = NodePath("../Menu/Panel/Box/Status")
+PortField = NodePath("../Menu/Panel/Box/Settings/Port")
+PlayersField = NodePath("../Menu/Panel/Box/Settings/Players")
 
 [connection signal="pressed" from="Menu/Panel/Box/Buttons/Host" to="Game" method="Host"]
 [connection signal="pressed" from="Menu/Panel/Box/Buttons/Join" to="Game" method="Join"]

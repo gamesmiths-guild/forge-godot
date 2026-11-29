@@ -1,6 +1,6 @@
 # Demo 05 — Networked Statescript
 
-The Statescript demo, played over the network by up to four players: the same level, the same four player abilities, the same enemy and the same HUD, with every ability still a Statescript graph. One machine hosts, as a player or as a dedicated server, and the others join it by address. The server simulates every entity from each player's input and sends the world down; every other machine shows it as the server says it is, a moment behind, and runs its own player ahead, predicted.
+The Statescript demo, played over the network by up to 20 players: the same level, the same four player abilities, the same enemy and the same HUD, with every ability still a Statescript graph. One machine hosts, as a player or as a dedicated server, and the others join it by address. The server simulates every entity from each player's input and sends the world down; every other machine shows it as the server says it is, a moment behind, and runs its own player ahead, predicted.
 
 It plays as [Demo 03](../03_statescript/README.md) does, with two differences on purpose: a dashing player keeps colliding with enemies and other players, so two players can dash into each other, and shots hit other players too.
 
@@ -8,18 +8,20 @@ Movement is WASD or the arrow keys, and aim is the mouse. Left click shoots, Spa
 
 ## Running it
 
-The level opens on a menu:
+The level opens on a menu, with the server's address, the port, and how many players a hosted game takes, 4 unless you raise it, up to 20:
 
 | Button | What it does |
 | --- | --- |
-| **Host** | Hosts on port 7777 with a player on this machine. Nobody has to join: alone, it's the single-player game. |
-| **Join** | Joins the address typed above it. When the connection fails or ends, the menu comes back on a fresh level, since joining makes the level's dummies mirrors for good. |
+| **Host** | Hosts on the port, 7777 unless you change it, with a player on this machine. Nobody has to join: alone, it's the single-player game. |
+| **Join** | Joins the address and port typed above it. When the connection fails or ends, the menu comes back on a fresh level, since joining makes the level's dummies mirrors for good. |
 | **Dedicated** | Hosts with nobody playing on this machine, which shows the world and presents nothing. |
 
-To try it on one computer, open **Debug, Customize Run Instances**, enable multiple instances, and run two or more. The level also reads arguments after Godot's own `--`, so each instance can skip the menu: `--host`, `--join` (or `--join=192.168.1.10`) and `--dedicated`. A dedicated server runs headless too:
+To try it on one computer, open **Debug, Customize Run Instances**, enable multiple instances, and run two or more. The level also reads arguments after Godot's own `--`, so each instance can skip the menu: `--host`, `--join` (or `--join=192.168.1.10`) and `--dedicated`, with `--port=7777` and `--max-players=8` to fill in the menu's fields.
 
-```bash
-godot --headless --path . res://forge_samples/demos/05_networked_statescript/scenes/networked_level.tscn -- --dedicated
+A dedicated server runs headless too. `--demo=5` opens this demo without going through the hub:
+
+```powershell
+& ".\Forge Godot Plugin.exe" --headless -- --demo=5 --dedicated --port=7777 --max-players=8
 ```
 
 ## What to look for

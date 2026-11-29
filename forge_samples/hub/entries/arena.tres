@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_entry")
 Title = "Networked Arena"
-Tagline = "A first-person deathmatch for up to four, with every ability written in C#."
+Tagline = "A first-person deathmatch for up to 20, with every ability written in C#."
 Blurb = "An arena shooter on Forge's shots: a shock rifle whose beam detonates its own slow ball, a rocket launcher whose blasts throw you, the shooter included, and a shotgun. Heads take double, wooden crates let the beam and the pellets through weaker, and concrete stops everything. Dummies strafe across a target range, so one player can try every weapon on moving targets.
 
 WASD moves, the mouse looks, Space jumps, left click fires and right click fires the shock rifle's ball. 1, 2 and 3 or the wheel switch weapons, and Tab shows the scores. Click to capture the mouse, and Esc frees it. Host alone to play by yourself; to try it on one computer, use Debug, Customize Run Instances, and run two or more."
