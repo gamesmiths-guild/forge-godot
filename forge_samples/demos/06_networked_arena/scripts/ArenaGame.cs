@@ -55,10 +55,9 @@ public partial class ArenaGame : Node
 
 	private const float BodyHeight = 2f;
 
-	// A spawn point and a spot on each side of it, so even the most players a game takes spawn apart.
+	// A spot on each side of a spawn point, so even the most players a game takes spawn apart.
 	private static readonly Vector3[] _spawnOffsets =
 	[
-		Vector3.Zero,
 		new(SpotSpacing, 0, 0),
 		new(-SpotSpacing, 0, 0),
 		new(0, 0, SpotSpacing),
@@ -137,8 +136,8 @@ public partial class ArenaGame : Node
 	private static bool ArgumentsRead { get; set; }
 
 	/// <summary>
-	/// Gives the spawn point whose nearest player is furthest from it. When someone stands on every point, it's the
-	/// spot beside one that's furthest from everyone, and when someone stands there too, on top of them.
+	/// Gives the free spawn point furthest from everyone. When someone stands on every point, it's the free spot beside
+	/// one that's furthest from everyone, and when every spot is taken, on top of someone.
 	/// </summary>
 	/// <param name="tree">The tree the arena is in.</param>
 	/// <param name="others">Where the other players are.</param>
@@ -163,12 +162,15 @@ public partial class ArenaGame : Node
 			.Select(x => x.GlobalPosition)
 			.DefaultIfEmpty(Vector3.Zero)];
 
-		Vector3 spawn = points.MaxBy(Clearance);
+		Vector3[] beside = [.. points.SelectMany(x => _spawnOffsets.Select(o => x + o))];
+		Vector3[] free = [.. points.Where(x => !Overlaps(x))];
 
-		if (Clearance(spawn) < SpotSpacing)
+		if (free.Length == 0)
 		{
-			spawn = points.SelectMany(x => _spawnOffsets.Select(o => x + o)).MaxBy(Clearance);
+			free = [.. beside.Where(x => !Overlaps(x))];
 		}
+
+		Vector3 spawn = free.Length > 0 ? free.MaxBy(Clearance) : points.Concat(beside).MaxBy(Clearance);
 
 		// Inside someone, physics would throw both anywhere; on top, the new one only drops off.
 		while (Overlaps(spawn))

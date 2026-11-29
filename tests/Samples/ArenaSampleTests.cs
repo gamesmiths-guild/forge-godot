@@ -486,6 +486,30 @@ public class ArenaSampleTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void A_player_jumping_over_the_last_free_point_sends_the_next_beside_a_point_not_on_top()
+	{
+		Node level = GD.Load<PackedScene>(Arena + "scenes/networked_arena.tscn").Instantiate();
+		Root.AddChild(level);
+
+		try
+		{
+			Vector3[] points = [.. Tree.GetNodesInGroup(ArenaGame.SpawnsGroup).OfType<Node3D>()
+				.Select(x => x.GlobalPosition)];
+			Vector3[] standing = [.. points.SkipLast(1), points[^1] + (Vector3.Up * 1.5f)];
+
+			Vector3 spawn = ArenaGame.FurthestSpawn(Tree, standing);
+
+			points.Should().Contain(x => Mathf.IsEqualApprox(x.Y, spawn.Y), "it stands on the ground, beside a point");
+			points.Should().NotContain(spawn, "every point has someone on or over it");
+		}
+		finally
+		{
+			level.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_hosted_player_who_falls_out_of_the_arena_dies_once_and_respawns()
 	{
 		Node level = GD.Load<PackedScene>(Arena + "scenes/networked_arena.tscn").Instantiate();
