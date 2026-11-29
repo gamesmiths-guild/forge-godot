@@ -876,15 +876,16 @@ public partial class ForgeNetworkSession : Node
 			return false;
 		}
 
-		int index = _rewound.FindIndex(x => ReferenceEquals(x.Entity, entity));
-
-		if (index < 0)
+		for (int i = 0; i < _rewound.Count; i++)
 		{
-			return false;
+			if (ReferenceEquals(_rewound[i].Entity, entity))
+			{
+				body = _rewound[i].Body;
+				return true;
+			}
 		}
 
-		body = _rewound[index].Body;
-		return true;
+		return false;
 	}
 
 	internal void OnEntityFreed(ForgeEntity entity)
