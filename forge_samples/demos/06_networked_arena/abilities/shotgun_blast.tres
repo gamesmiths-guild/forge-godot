@@ -21,6 +21,11 @@ script = ExtResource("1_forgetag")
 Tag = "cue.arena.pellet"
 metadata/_custom_type_script = "uid://dpakv7agvir6y"
 
+[sub_resource type="Resource" id="Resource_draw"]
+script = ExtResource("1_forgetag")
+Tag = "cooldown.weapon"
+metadata/_custom_type_script = "uid://dpakv7agvir6y"
+
 [sub_resource type="Resource" id="Resource_4"]
 script = ExtResource("3_hitscanweapon")
 Shot = ExtResource("2_shotgun_pellet")
@@ -30,6 +35,7 @@ TracerCue = SubResource("Resource_2")
 ImpactCue = SubResource("Resource_3")
 RefireSeconds = 1.0
 ShotCue = SubResource("Resource_1")
+DrawTag = SubResource("Resource_draw")
 metadata/_custom_type_script = "uid://cts2t63ke50wi"
 
 [sub_resource type="Resource" id="Resource_5"]
@@ -39,7 +45,7 @@ metadata/_custom_type_script = "uid://cw525n4mjqgw0"
 
 [sub_resource type="Resource" id="Resource_7"]
 script = ExtResource("4_forgetagcontainer")
-ContainerTags = Array[String](["state.dead", "cooldown.weapon"])
+ContainerTags = Array[String](["state.dead"])
 metadata/_custom_type_script = "uid://cw525n4mjqgw0"
 
 [sub_resource type="Resource" id="Resource_6"]

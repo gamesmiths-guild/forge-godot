@@ -313,6 +313,36 @@ public class ArenaSampleTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_trigger_held_through_the_draw_fires_as_it_ends()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
+			ForgeEntity target = Dummy(world, new Vector3(0, 0, -6));
+			Driver driver = Drive(player);
+			await driver.Run(Driver.DrawTicks);
+
+			await driver.Press("weapon_3");
+			driver.Aim = new Vector3(0, 0.75f, -6);
+			driver.Hold("fire", Driver.DrawTicks);
+			await driver.Run(Driver.DrawTicks - 8);
+			Health(target).Should().Be(1000, "the draw holds the trigger");
+
+			await driver.Run(12);
+			Health(target).Should().BeLessThan(1000, "the trigger still held fires once the draw is over");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_dead_player_can_t_take_out_a_weapon()
 	{
 		var world = new Node3D();

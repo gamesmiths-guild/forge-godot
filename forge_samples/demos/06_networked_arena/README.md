@@ -34,7 +34,7 @@ To try it on one computer, open **Debug, Customize Run Instances**, enable multi
 | **Rocket launcher** (4) | A rocket whose blast deals up to 500 and pushes everyone in 4 units, its shooter included, at a third of the damage, so a rocket at your feet jumps you. | |
 | **Shock rifle** (5) | A hitscan beam, 340 damage, every 0.75 s. It goes through a crate. | A slow shock ball, 250 damage on a hit. Hit a ball with the beam and it bursts, 650 damage and a push across 4 units. |
 
-Taking out a weapon takes half a second, its draw: it doesn't fire before then, and no other weapon comes out meanwhile, so switching away and back is never quicker than holding the trigger. A dead player keeps the weapon it held.
+Taking out a weapon takes half a second, its draw: it doesn't fire before then, a trigger held through it fires as it ends, and no other weapon comes out meanwhile, so switching away and back is never quicker than holding the trigger. A dead player keeps the weapon it held.
 
 A hit on a head deals double. Health is 1000, and nothing regenerates: a player whose health runs out is fragged, waits 2.5 s out of the fight and respawns at the spawn point furthest from the other players, at full health. A dummy bursts and is back at full health half a second later.
 
@@ -57,7 +57,7 @@ Every ability is a C# `ForgeAbilityBehavior` resource with a `RollbackBehavior` 
 
 | Ability | Behavior | What it does |
 | --- | --- | --- |
-| Pistol, Rifle, Shotgun, Rocket Launcher, Shock Rifle | `HoldWeapon` | Runs until another weapon's ability cancels it, so its activation owned tag says which weapon is out. Each cancels the abilities tagged `weapon`, which puts the held weapon away and stops its fire. Taking one out commits the cooldown they share, the draw, whose tag blocks every fire ability, and `state.dead` blocks them all. |
+| Pistol, Rifle, Shotgun, Rocket Launcher, Shock Rifle | `HoldWeapon` | Runs until another weapon's ability cancels it, so its activation owned tag says which weapon is out. Each cancels the abilities tagged `weapon`, which puts the held weapon away and stops its fire. Taking one out commits the cooldown they share, the draw, whose tag holds every fire ability's trigger, and `state.dead` blocks them all. |
 | Next Weapon, Previous Weapon | `CycleWeapon` | Activates the weapon after or before the one held, and ends. |
 | Pistol Shot, Rifle Burst, Shotgun Blast, Shock Beam | `HitscanWeapon` | Fires a hitscan per pellet along directions spread from the entity's seeded random, and executes a tracer cue to where each stopped and an impact cue on the surface it hit. |
 | Rocket, Shock Ball | `ProjectileWeapon` | Launches a lightweight projectile, whose resource holds its damage, its blast and what shows it. It starts short of a wall in front of the eye, since a shot's sweep leaves out what it starts inside. |
