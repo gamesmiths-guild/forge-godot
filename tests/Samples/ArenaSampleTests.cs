@@ -50,7 +50,7 @@ public class ArenaSampleTests
 	[
 		"effects/beam_damage", "effects/ball_damage", "effects/combo_damage", "effects/rocket_damage",
 		"effects/pellet_damage", "effects/pistol_damage", "effects/rifle_damage", "effects/frag", "effects/death",
-		"effects/respawn", "abilities/player_grants", "abilities/dummy_grants",
+		"effects/respawn", "effects/weapon_draw", "abilities/player_grants", "abilities/dummy_grants",
 	];
 
 	private static Window Root => ((SceneTree)Engine.GetMainLoop()).Root;
@@ -178,9 +178,9 @@ public class ArenaSampleTests
 			AddWall(world, new Vector3(1, 1.5f, 4));
 			Driver driver = Drive(player);
 
-			await driver.Run(4);
+			await driver.Run(Driver.DrawTicks);
 			Holds(Entity(player)).Should().Equal(["weapon.pistol"], "the pistol is out from the start");
-			await driver.Press("weapon_5");
+			await driver.TakeOut("weapon_5");
 
 			await driver.Fire(new Vector3(-3, 0.75f, -8));
 			Health(body).Should().Be(660);
@@ -214,12 +214,12 @@ public class ArenaSampleTests
 			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
 			ForgeEntity target = Dummy(world, new Vector3(0, 0, -6));
 			Driver driver = Drive(player);
-			await driver.Run(4);
+			await driver.Run(Driver.DrawTicks);
 
 			await driver.Fire(new Vector3(0, 0.75f, -6));
 			Health(target).Should().Be(1000 - 120);
 
-			await driver.Press("weapon_2");
+			await driver.TakeOut("weapon_2");
 			await driver.Fire(new Vector3(0, 0.75f, -6));
 			Health(target).Should().Be(1000 - 120 - (3 * 100), "one press fires the whole burst");
 
@@ -247,24 +247,24 @@ public class ArenaSampleTests
 			ForgeEntity target = Dummy(world, new Vector3(0, 0, -3));
 			ForgeEntity entity = Entity(player);
 			Driver driver = Drive(player);
-			await driver.Run(4);
+			await driver.Run(Driver.DrawTicks);
 
 			for (int i = 0; i < _weapons.Length; i++)
 			{
-				await driver.Press($"weapon_{i + 1}");
+				await driver.TakeOut($"weapon_{i + 1}");
 				Holds(entity).Should().Equal(_weapons[i]);
 			}
 
-			await driver.Press("weapon_next");
+			await driver.TakeOut("weapon_next");
 			Holds(entity).Should().Equal(["weapon.pistol"], "the wheel goes round");
-			await driver.Press("weapon_previous");
+			await driver.TakeOut("weapon_previous");
 			Holds(entity).Should().Equal("weapon.shock_rifle");
-			await driver.Press("weapon_3");
+			await driver.TakeOut("weapon_3");
 
 			await driver.Fire(new Vector3(0, 0.75f, -3));
 			Health(target).Should().BeLessThanOrEqualTo(1000 - (4 * 70), "most of the pellets hit at three units");
 
-			await driver.Press("weapon_4");
+			await driver.TakeOut("weapon_4");
 			float highest = 0;
 			driver.Aim = new Vector3(0, -10, 0);
 			driver.Hold("fire", 1);
@@ -272,6 +272,126 @@ public class ArenaSampleTests
 
 			highest.Should().BeGreaterThan(1, "the rocket at its feet threw it up");
 			Health(entity).Should().BeInRange(750, 950, "it took the blast's instigator share");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_weapon_taken_out_neither_fires_nor_switches_until_its_draw_is_over()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
+			ForgeEntity target = Dummy(world, new Vector3(0, 0, -6));
+			ForgeEntity entity = Entity(player);
+			Driver driver = Drive(player);
+			await driver.Run(Driver.DrawTicks);
+
+			await driver.Press("weapon_3");
+			await driver.Press("weapon_1");
+			Holds(entity).Should().Equal(["weapon.shotgun"], "the shotgun's draw holds the switch back");
+
+			await driver.Fire(new Vector3(0, 0.75f, -6));
+			Health(target).Should().Be(1000, "a press during the draw doesn't fire");
+
+			await driver.Fire(new Vector3(0, 0.75f, -6));
+			Health(target).Should().BeLessThan(1000, "after the draw it fires");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_trigger_held_through_the_draw_fires_as_it_ends()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
+			ForgeEntity target = Dummy(world, new Vector3(0, 0, -6));
+			Driver driver = Drive(player);
+			await driver.Run(Driver.DrawTicks);
+
+			await driver.Press("weapon_3");
+			driver.Aim = new Vector3(0, 0.75f, -6);
+			driver.Hold("fire", Driver.DrawTicks);
+			await driver.Run(Driver.DrawTicks - 8);
+			Health(target).Should().Be(1000, "the draw holds the trigger");
+
+			await driver.Run(12);
+			Health(target).Should().BeLessThan(1000, "the trigger still held fires once the draw is over");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_dead_player_can_t_take_out_a_weapon()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
+			ForgeEntity entity = Entity(player);
+			Driver driver = Drive(player);
+			await driver.Run(Driver.DrawTicks);
+
+			Frag.Raise(entity, new Frag(null, null));
+			await driver.TakeOut("weapon_3");
+			await driver.TakeOut("weapon_next");
+
+			Holds(entity).Should().Equal("weapon.pistol");
+			GD.Load<ForgeAbilityData>(Arena + "abilities/shotgun.tres").GetAbilityData().ActivationBlockedTags!
+				.HasTag(TagOf("state.dead")).Should().BeTrue("a client, which doesn't run the death, reads the tag");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_player_standing_on_one_that_respawns_isn_t_thrown_with_it()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			AddFloor(world);
+			Node3D below = Add(world, "scenes/player.tscn", Vector3.Zero);
+			Node3D above = Add(world, "scenes/player.tscn", new Vector3(0, 2.1f, 0));
+			Driver driver = Drive(below);
+			Drive(above);
+			await driver.Run(30);
+			above.GlobalPosition.Y.Should().BeGreaterThan(1.5f, "it stands on the other's head");
+
+			below.GlobalPosition = new Vector3(10, 40, 0);
+			float highest = 0;
+			await driver.Run(30, () => highest = Math.Max(highest, above.GlobalPosition.Y));
+
+			highest.Should().BeLessThan(3, "a body teleported from under it isn't a platform that launches it");
 		}
 		finally
 		{
@@ -295,8 +415,8 @@ public class ArenaSampleTests
 			// Its face half a unit from the eye, closer than the rocket starts.
 			AddWall(world, new Vector3(0, 1.5f, -0.75f));
 			Driver driver = Drive(player);
-			await driver.Run(4);
-			await driver.Press("weapon_4");
+			await driver.Run(Driver.DrawTicks);
+			await driver.TakeOut("weapon_4");
 
 			await driver.Fire(new Vector3(0, 1.6f, -8));
 
@@ -325,8 +445,8 @@ public class ArenaSampleTests
 			// Its face closer to the eye than the ball's radius.
 			AddWall(world, new Vector3(0, 1.5f, -0.67f));
 			Driver driver = Drive(player);
-			await driver.Run(4);
-			await driver.Press("weapon_5");
+			await driver.Run(Driver.DrawTicks);
+			await driver.TakeOut("weapon_5");
 
 			driver.Aim = new Vector3(0, 1.6f, -8);
 			driver.Hold("alt_fire", 1);
@@ -359,8 +479,8 @@ public class ArenaSampleTests
 			world.AddChild(wall);
 
 			Driver driver = Drive(player);
-			await driver.Run(4);
-			await driver.Press("weapon_5");
+			await driver.Run(Driver.DrawTicks);
+			await driver.TakeOut("weapon_5");
 
 			// A shallow aim into the wall.
 			driver.Aim = new Vector3(-3, 1.6f, -30);
@@ -395,8 +515,8 @@ public class ArenaSampleTests
 			far.AddToGroup(ArenaGame.SpawnsGroup);
 			Driver driver = Drive(fragger);
 			Drive(fragged);
-			await driver.Run(4);
-			await driver.Press("weapon_5");
+			await driver.Run(Driver.DrawTicks);
+			await driver.TakeOut("weapon_5");
 
 			for (int i = 0; i < 3; i++)
 			{
@@ -433,7 +553,7 @@ public class ArenaSampleTests
 			AddFloor(world);
 			Node3D player = Add(world, "scenes/player.tscn", Vector3.Zero);
 			Driver driver = Drive(player);
-			await driver.Run(4);
+			await driver.Run(Driver.DrawTicks);
 
 			ForgeEntity entity = Entity(player);
 			Frag.Raise(entity, new Frag(null, null));
@@ -633,6 +753,9 @@ public class ArenaSampleTests
 	// Feeds a player's input a frame every physics tick, before the entities' ticks read it.
 	private sealed class Driver
 	{
+		// The draw's half a second, at the project's 64 ticks a second.
+		public const int DrawTicks = 32;
+
 		private readonly Node3D _player;
 		private readonly EntityInput _input;
 		private ulong _held;
@@ -660,6 +783,13 @@ public class ArenaSampleTests
 		{
 			Hold(action, 1);
 			await Run(3);
+		}
+
+		// Takes out a weapon, then waits out its draw, the weapons' shared cooldown.
+		public async Task TakeOut(string action)
+		{
+			await Press(action);
+			await Run(DrawTicks);
 		}
 
 		// Aims at a point and fires once, then waits for the trigger to be ready again.

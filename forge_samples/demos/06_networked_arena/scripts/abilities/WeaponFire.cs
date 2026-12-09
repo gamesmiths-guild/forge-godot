@@ -11,8 +11,9 @@ namespace Gamesmiths.Forge.Example;
 
 /// <summary>
 /// A weapon's trigger: it fires a burst of <see cref="Burst"/> shots as the ability starts, and another every
-/// <see cref="RefireSeconds"/> while its action is held or was pressed again, then ends. Its whole run lives in a
-/// <see cref="FireContext"/>, so a client predicts it and a correction runs it again exactly.
+/// <see cref="RefireSeconds"/> while its action is held or was pressed again, then ends. One pressed during the
+/// weapon's draw fires once the draw is over, if its action is still held or was pressed again. Its whole run lives in
+/// a <see cref="FireContext"/>, so a client predicts it and a correction runs it again exactly.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -69,6 +70,12 @@ public abstract partial class WeaponFire : ForgeAbilityBehavior
 	[Export]
 	public ForgeTag? RecoilCue { get; set; }
 
+	/// <summary>
+	/// Gets or sets the tag the weapon's draw gives the shooter, which holds the trigger until it goes.
+	/// </summary>
+	[Export]
+	public ForgeTag? DrawTag { get; set; }
+
 	/// <inheritdoc/>
 	public override IAbilityBehavior GetBehavior()
 	{
@@ -120,8 +127,12 @@ public abstract partial class WeaponFire : ForgeAbilityBehavior
 		public override void OnStarted(AbilityBehaviorContext context)
 		{
 			base.OnStarted(context);
-			Context.BurstLeft = weapon.Burst;
-			Shoot();
+
+			if (!Drawing((ForgeEntity)Context.Ability!.Owner))
+			{
+				Context.BurstLeft = weapon.Burst;
+				Shoot();
+			}
 		}
 
 		public override void OnFixedUpdate(double deltaTime)
@@ -134,6 +145,12 @@ public abstract partial class WeaponFire : ForgeAbilityBehavior
 			}
 
 			Context.Begun = true;
+
+			if (Drawing(owner))
+			{
+				return;
+			}
+
 			Context.Wait -= deltaTime;
 
 			if (Context.Wait > 1e-6)
@@ -160,6 +177,11 @@ public abstract partial class WeaponFire : ForgeAbilityBehavior
 
 		public override void OnEnded(AbilityBehaviorContext context)
 		{
+		}
+
+		private bool Drawing(ForgeEntity owner)
+		{
+			return weapon.DrawTag is not null && owner.Tags.AllTags.HasTag(weapon.DrawTag.GetTag());
 		}
 
 		private void Shoot()

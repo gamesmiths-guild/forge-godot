@@ -21,6 +21,11 @@ script = ExtResource("1_forgetag")
 Tag = "cue.arena.beam"
 metadata/_custom_type_script = "uid://dpakv7agvir6y"
 
+[sub_resource type="Resource" id="Resource_draw"]
+script = ExtResource("1_forgetag")
+Tag = "cooldown.weapon"
+metadata/_custom_type_script = "uid://dpakv7agvir6y"
+
 [sub_resource type="Resource" id="Resource_4"]
 script = ExtResource("3_hitscanweapon")
 Shot = ExtResource("2_shock_beam")
@@ -28,6 +33,7 @@ TracerCue = SubResource("Resource_2")
 ImpactCue = SubResource("Resource_3")
 RefireSeconds = 0.75
 ShotCue = SubResource("Resource_1")
+DrawTag = SubResource("Resource_draw")
 metadata/_custom_type_script = "uid://cts2t63ke50wi"
 
 [sub_resource type="Resource" id="Resource_5"]
