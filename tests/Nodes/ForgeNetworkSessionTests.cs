@@ -55,6 +55,8 @@ public class ForgeNetworkSessionTests
 
 	private const string HideAbility = "res://tests/Nodes/hide_ability.tres";
 
+	private const string PredictedScript = "res://tests/Scripting/predicted_ability.gd";
+
 	// How many ticks the test's client runs ahead of the test's server: enough to cover the bursts of physics steps a
 	// process frame can hold, since ENet only moves packets between process frames.
 	private const long Lead = 12;
@@ -637,6 +639,34 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_predicted_GDScript_ability_runs_on_the_client_ahead_of_the_server_with_the_input_s_aim()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, GrantScripted);
+
+		await Press("skill_1", () => Logged(player, "started"));
+
+		Logged(player, "started").Should().BeTrue("the client predicts its player's ability");
+		Logged(served, "started").Should().BeFalse("the client runs its player ahead of the server");
+
+		await Pair.RunUntil(() => Logged(served, "ended") && Logged(player, "ended"), frames: 300);
+
+		Log(served).Should().Equal("started", "ended");
+		Log(player).Should().Equal("started", "ended");
+		Vector3 aimed = player.GetMeta("data").AsGodotDictionary()["direction"].AsVector3();
+		aimed.Should().Be(Vector3.Forward, "with no aim source, the input aims along the body's forward");
+		served.GetMeta("data").AsGodotDictionary()["direction"].AsVector3().Should().Be(aimed);
+		pair.Client.Confirmations.Should().BeGreaterThan(pair.Client.Corrections);
+
+		await Press("skill_2", () => served.HasMeta("unpredicted"));
+
+		served.HasMeta("unpredicted").Should().BeTrue();
+		player.HasMeta("unpredicted").Should().BeFalse("a script that isn't predicted runs on the server alone");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void A_session_leaves_entities_of_another_multiplayer_branch_alone()
 	{
 		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
@@ -1040,10 +1070,19 @@ public class ForgeNetworkSessionTests
 
 	// The client's player, spawned by the server for its peer, both copies granted an ability that instantiates the
 	// scene under the player's body as skill_1 is pressed.
-	private static async Task<(ForgeEntity Served, ForgeEntity Predicted)> JoinShooter(
+	private static Task<(ForgeEntity Served, ForgeEntity Predicted)> JoinShooter(
 		Pair pair,
 		PackedScene shot,
 		string? blockedBy = null)
+	{
+		return JoinPlayer(pair, x => Grant(x, shot, blockedBy));
+	}
+
+	// Spawns a networked body for the client's peer, granting abilities to the server's copy and to the client's as it
+	// gets ready.
+	private static async Task<(ForgeEntity Served, ForgeEntity Predicted)> JoinPlayer(
+		Pair pair,
+		Action<ForgeEntity> grant)
 	{
 		CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
 		ForgeEntity served = body.GetNode<ForgeEntity>("Forge Entity");
@@ -1053,7 +1092,7 @@ public class ForgeNetworkSessionTests
 		{
 			if (node is ForgeEntity { IsPredicted: true } added)
 			{
-				added.Ready += () => Grant(added, shot, blockedBy);
+				added.Ready += () => grant(added);
 			}
 		}
 
@@ -1062,7 +1101,7 @@ public class ForgeNetworkSessionTests
 		try
 		{
 			pair.ServerBranch.AddChild(body);
-			Grant(served, shot, blockedBy);
+			grant(served);
 			await Pair.RunUntil(() => pair.Client.LocalPlayer is not null, frames: 300);
 		}
 		finally
@@ -1093,6 +1132,61 @@ public class ForgeNetworkSessionTests
 			behaviorFactory: () => new GraphAbilityBehavior(graph),
 			inputBinding: AbilityInputBinding.ForAction("skill_1"));
 		entity.Abilities.GrantAbilityPermanently(shoot, 1, LevelComparison.None, entity);
+	}
+
+	// A predicted GDScript ability on skill_1, aimed by the input, and one that isn't predicted on skill_2.
+	private static void GrantScripted(ForgeEntity entity)
+	{
+		var predicted = (Resource)GD.Load<GDScript>(PredictedScript).New().AsGodotObject();
+		var unpredicted = new GDScript
+		{
+			SourceCode = """
+				extends ForgeAbilityScript
+
+				func _on_started(context: ForgeAbilityContext) -> void:
+					var owner: ForgeEntity = context.Owner
+					owner.set_meta("unpredicted", true)
+					context.End()
+				""",
+		};
+		unpredicted.Reload();
+
+		ForgeAbilityData[] abilities =
+		[
+			new ForgeAbilityData
+			{
+				Name = "Predicted",
+				InputAction = "skill_1",
+				InputActivationData = new AimInputActivationData(),
+				AbilityBehavior = new GDScriptAbilityBehavior { Behavior = predicted },
+			},
+			new ForgeAbilityData
+			{
+				Name = "Unpredicted",
+				InputAction = "skill_2",
+				AbilityBehavior =
+					new GDScriptAbilityBehavior { Behavior = (Resource)unpredicted.New().AsGodotObject() },
+			},
+		];
+
+		foreach (ForgeAbilityData ability in abilities)
+		{
+			entity.Abilities.GrantAbilityPermanently(ability.GetAbilityData(), 1, LevelComparison.None, entity);
+		}
+	}
+
+	private static string[] Log(ForgeEntity entity)
+	{
+		return
+		[
+			..
+			entity.GetMeta("log", new global::Godot.Collections.Array()).AsGodotArray().Select(x => x.AsString()),
+		];
+	}
+
+	private static bool Logged(ForgeEntity entity, string entry)
+	{
+		return Log(entity).Contains(entry);
 	}
 
 	// A scene only this machine shows: a bare node, which nothing networks.
