@@ -205,6 +205,16 @@ public partial class StatescriptGraphEditorDock
 	}
 
 	/// <summary>
+	/// Presses the Add Node button, which opens the add-node dialog.
+	/// </summary>
+	/// <returns>The dialog it opened.</returns>
+	internal StatescriptAddNodeDialog TestOnlyOpenAddNodeDialog()
+	{
+		OnAddNodeButtonPressed();
+		return _addNodeDialog!;
+	}
+
+	/// <summary>
 	/// Returns the open graph whose node visuals the graph edit is showing, regardless of which tab is selected.
 	/// </summary>
 	/// <returns>The displayed graph, or <see langword="null"/> when nothing is shown.</returns>

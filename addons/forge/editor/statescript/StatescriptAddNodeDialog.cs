@@ -146,19 +146,6 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		};
 	}
 
-	// Whitespace is noise in a search box: someone typing "setvar" is looking for Set Variable, and the space is
-	// exactly the part they skipped. Squeezing both sides lets a query run across word boundaries, so "setvar",
-	// "set var" and "SetVariable" all find it.
-	private static bool Matches(string candidate, string squeezedFilter)
-	{
-		return SqueezeWhitespace(candidate).Contains(squeezedFilter, StringComparison.OrdinalIgnoreCase);
-	}
-
-	private static string SqueezeWhitespace(string value)
-	{
-		return string.Concat(value.Where(character => !char.IsWhiteSpace(character)));
-	}
-
 	private static void SetAllCollapsed(TreeItem root, bool collapsed)
 	{
 		TreeItem? child = root.GetFirstChild();
@@ -192,6 +179,7 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		};
 
 		searchHBox.AddChild(_searchBar);
+		RegisterTextEnter(_searchBar);
 
 		_expandCollapseButton = new MenuButton
 		{
@@ -248,13 +236,28 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		IReadOnlyList<StatescriptNodeDiscovery.NodeTypeInfo> discoveredTypes =
 			StatescriptNodeDiscovery.GetPaletteNodeTypes();
 
-		string squeezedFilter = SqueezeWhitespace(filter);
+		// The same matching as Godot's Quick Open dialog, so typos, word order and split words still find a node.
+		Dictionary<string, float> scores = [];
+		if (_isFiltering)
+		{
+			using var fuzzySearch = new FuzzySearch();
+			string[] names = [.. discoveredTypes.Select(typeInfo => typeInfo.DisplayName), "Exit", "Exit Node"];
+
+			foreach (FuzzySearchMatch match in fuzzySearch.SearchAll(filter, names))
+			{
+				scores[match.Target] = match.Score;
+			}
+		}
+
+		Dictionary<string, TreeItem> itemsByName = [];
 
 		foreach (StatescriptNodeType archetype in _archetypeOrder)
 		{
-			List<StatescriptNodeDiscovery.NodeTypeInfo> matches = [.. discoveredTypes.Where(
-				typeInfo => typeInfo.NodeType == archetype
-					&& (!_isFiltering || Matches(typeInfo.DisplayName, squeezedFilter)))];
+			// Best matches first within each group. OrderBy is stable, so the unfiltered order is kept.
+			List<StatescriptNodeDiscovery.NodeTypeInfo> matches = [.. discoveredTypes
+				.Where(typeInfo => typeInfo.NodeType == archetype
+					&& (!_isFiltering || scores.ContainsKey(typeInfo.DisplayName)))
+				.OrderByDescending(typeInfo => scores.GetValueOrDefault(typeInfo.DisplayName))];
 
 			if (matches.Count == 0)
 			{
@@ -268,7 +271,7 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 			foreach (StatescriptNodeDiscovery.NodeTypeInfo typeInfo in matches.Where(
 				typeInfo => typeInfo.Category.Length == 0))
 			{
-				CreateNodeItem(archetypeItem, typeInfo);
+				itemsByName.TryAdd(typeInfo.DisplayName, CreateNodeItem(archetypeItem, typeInfo));
 			}
 
 			IEnumerable<string> subgroupNames = matches
@@ -284,21 +287,36 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 				foreach (StatescriptNodeDiscovery.NodeTypeInfo typeInfo in matches.Where(
 					typeInfo => string.Equals(typeInfo.Category, subgroupName, StringComparison.OrdinalIgnoreCase)))
 				{
-					CreateNodeItem(subgroupItem, typeInfo);
+					itemsByName.TryAdd(typeInfo.DisplayName, CreateNodeItem(subgroupItem, typeInfo));
 				}
 			}
 		}
 
-		if (!_isFiltering || Matches("Exit", squeezedFilter) || Matches("Exit Node", squeezedFilter))
+		if (!_isFiltering || scores.ContainsKey("Exit") || scores.ContainsKey("Exit Node"))
 		{
 			TreeItem exitItem = _tree.CreateItem(root);
 			exitItem.SetText(0, "Exit");
 			exitItem.SetMetadata(0, "__exit__");
+			itemsByName.TryAdd("Exit", exitItem);
+			itemsByName.TryAdd("Exit Node", exitItem);
 		}
 
 		SetAllCollapsed(root, !_isFiltering);
 
 		UpdateDescription(null);
+
+		// Selecting the best match lets Enter in the search bar create it.
+		TreeItem? bestItem = itemsByName
+			.Where(pair => scores.ContainsKey(pair.Key))
+			.OrderByDescending(pair => scores[pair.Key])
+			.Select(pair => pair.Value)
+			.FirstOrDefault();
+
+		if (bestItem is not null)
+		{
+			bestItem.Select(0);
+			_tree.ScrollToItem(bestItem);
+		}
 	}
 
 	private TreeItem CreateCategoryItem(TreeItem parent, string name)
@@ -309,17 +327,18 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		return item;
 	}
 
-	private void CreateNodeItem(TreeItem parent, StatescriptNodeDiscovery.NodeTypeInfo typeInfo)
+	private TreeItem CreateNodeItem(TreeItem parent, StatescriptNodeDiscovery.NodeTypeInfo typeInfo)
 	{
 		TreeItem item = _tree!.CreateItem(parent);
 		item.SetText(0, typeInfo.DisplayName);
 		item.SetMetadata(0, typeInfo.RuntimeTypeName);
+		return item;
 	}
 
 	private void OnSearchTextChanged(string newText)
 	{
-		PopulateTree(newText);
 		GetOkButton().Disabled = true;
+		PopulateTree(newText);
 	}
 
 	private void OnExpandCollapseMenuPressed(long id)
@@ -441,15 +460,9 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		Confirmed -= OnConfirmed;
 		Canceled -= OnCanceled;
 
-		if (_searchBar is not null)
-		{
-			_searchBar.TextChanged -= OnSearchTextChanged;
-		}
+		_searchBar?.TextChanged -= OnSearchTextChanged;
 
-		if (_expandCollapsePopup is not null)
-		{
-			_expandCollapsePopup.IdPressed -= OnExpandCollapseMenuPressed;
-		}
+		_expandCollapsePopup?.IdPressed -= OnExpandCollapseMenuPressed;
 
 		if (_tree is not null)
 		{
@@ -470,15 +483,9 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		Confirmed += OnConfirmed;
 		Canceled += OnCanceled;
 
-		if (_searchBar is not null)
-		{
-			_searchBar.TextChanged += OnSearchTextChanged;
-		}
+		_searchBar?.TextChanged += OnSearchTextChanged;
 
-		if (_expandCollapsePopup is not null)
-		{
-			_expandCollapsePopup.IdPressed += OnExpandCollapseMenuPressed;
-		}
+		_expandCollapsePopup?.IdPressed += OnExpandCollapseMenuPressed;
 
 		if (_tree is not null)
 		{
