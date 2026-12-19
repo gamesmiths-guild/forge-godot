@@ -15,7 +15,7 @@ Create `.runsettings` (gitignored, it pins your own Godot binary) by copying `.r
 ```xml
 <RunConfiguration>
   <EnvironmentVariables>
-    <GODOT_BIN>C:\path\to\Godot_v4.7-stable_mono_win64_console.exe</GODOT_BIN>
+    <GODOT_BIN>C:\path\to\Godot_v4.8-stable_mono_win64_console.exe</GODOT_BIN>
   </EnvironmentVariables>
 </RunConfiguration>
 ```
@@ -31,7 +31,7 @@ The first run takes ~30s longer while gdUnit4 installs its runner into `gdunit4_
 The editor tests are a separate command, because they need a real editor session rather than gdUnit4's runtime process:
 
 ```powershell
-& "C:\path\to\Godot_v4.7-stable_mono_win64_console.exe" --path . --editor --headless --forge-editor-tests
+& "C:\path\to\Godot_v4.8-stable_mono_win64_console.exe" --path . --editor --headless --forge-editor-tests
 ```
 
 PowerShell needs the leading `&` to run a quoted path as a command; from a POSIX shell, drop it. Use the `_console.exe` build on Windows - the plain one does not attach stdout. The run exits 0 or 1 and writes a JUnit report to `TestResults/editor-tests.xml`.
