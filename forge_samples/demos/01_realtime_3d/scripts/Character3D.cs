@@ -9,7 +9,6 @@ using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
 using Gamesmiths.Forge.Tags;
 using Godot;
-using Godot.Collections;
 
 namespace Gamesmiths.Forge.Example;
 
@@ -20,6 +19,7 @@ public partial class Character3D : CharacterBody3D
 	private const int SkillCount = 4;
 
 	private readonly SkillSlot[] _skillSlots = new SkillSlot[SkillCount];
+	private readonly PhysicsIntersectRayResult3D _floorHit = new();
 	private TagContainer? _entityTags;
 	private Tag _movementBlockTag;
 	private Vector3 _previousVelocity = Vector3.Forward;
@@ -213,13 +213,12 @@ public partial class Character3D : CharacterBody3D
 		query.CollisionMask = FloorLayer;
 		query.CollideWithAreas = false;
 
-		Dictionary? result = spaceState.IntersectRay(query);
-		if (result.Count == 0)
+		if (!spaceState.IntersectRayInto(query, _floorHit))
 		{
 			return Vector3.Zero;
 		}
 
-		var mouseWorldPos = (Vector3)result["position"];
+		Vector3 mouseWorldPos = _floorHit.Position;
 
 		Vector3 sourcePos = GlobalTransform.Origin;
 		return (mouseWorldPos - sourcePos).Normalized();

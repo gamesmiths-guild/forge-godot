@@ -8,8 +8,6 @@ using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Shots;
 using Godot;
-using GodotDictionary = Godot.Collections.Dictionary;
-using GodotOverlaps = Godot.Collections.Array<Godot.Collections.Dictionary>;
 using GodotRidArray = Godot.Collections.Array<Godot.Rid>;
 using NumericsVector2 = System.Numerics.Vector2;
 using NumericsVector3 = System.Numerics.Vector3;
@@ -31,6 +29,11 @@ namespace Gamesmiths.Forge.Godot.Core.Shots;
 public static class ForgeShots2D
 {
 	private static readonly CircleShape2D _splashCircle = new();
+
+	private static readonly PhysicsIntersectShapeResult2D _splashOverlaps = new()
+	{
+		MaxIntersections = ShotCommon.MaxSplashResults,
+	};
 
 	/// <summary>
 	/// Fires a 2D hitscan from an entity: its pellets spread from the entity's seeded random, each hitting what is on
@@ -225,9 +228,9 @@ public static class ForgeShots2D
 			var reached = new HashSet<IForgeEntity>(ReferenceEqualityComparer.Instance);
 			var exclusions = new GodotRidArray();
 
-			foreach (GodotDictionary overlap in Overlaps(world, query))
+			foreach (Node collider in Overlaps(world, query))
 			{
-				if (!ForgeEntityBridge.TryGetEntityInHierarchy(overlap["collider"].As<Node>(), out IForgeEntity? entity)
+				if (!ForgeEntityBridge.TryGetEntityInHierarchy(collider, out IForgeEntity? entity)
 					|| !reached.Add(entity)
 					|| (entity == instigator && !data.AffectsInstigator)
 					|| !ForgeEntityBridge.TryGetSpatialNode2D(entity, out Node2D? body))
@@ -276,18 +279,24 @@ public static class ForgeShots2D
 		return ForgeEntityBridge.TryGetSpatialNode2D(entity, out Node2D? node) ? node.GetWorld2D() : null;
 	}
 
-	private static GodotOverlaps Overlaps(World2D world, PhysicsShapeQueryParameters2D query)
+	private static List<Node> Overlaps(World2D world, PhysicsShapeQueryParameters2D query)
 	{
-		int max = ShotCommon.MaxSplashResults;
-		GodotOverlaps overlaps = world.DirectSpaceState.IntersectShape(query, max);
+		world.DirectSpaceState.IntersectShapeInto(query, _splashOverlaps);
 
-		while (overlaps.Count == max)
+		while (_splashOverlaps.GetIntersectionCount() == _splashOverlaps.MaxIntersections)
 		{
-			max *= 2;
-			overlaps = world.DirectSpaceState.IntersectShape(query, max);
+			_splashOverlaps.MaxIntersections *= 2;
+			world.DirectSpaceState.IntersectShapeInto(query, _splashOverlaps);
 		}
 
-		return overlaps;
+		var colliders = new List<Node>(_splashOverlaps.GetIntersectionCount());
+
+		for (int i = 0; i < _splashOverlaps.GetIntersectionCount(); i++)
+		{
+			colliders.Add((Node)_splashOverlaps.GetCollider(i));
+		}
+
+		return colliders;
 	}
 
 	private static ShotHit2D? Fire(

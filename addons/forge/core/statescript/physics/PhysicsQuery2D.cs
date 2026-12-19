@@ -6,7 +6,6 @@ using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Statescript;
 using Godot;
-using GodotDictionary = Godot.Collections.Dictionary;
 using GodotRidArray = Godot.Collections.Array<Godot.Rid>;
 using Node = Godot.Node;
 
@@ -28,6 +27,13 @@ internal static class PhysicsQuery2D
 	// sweep stops the shape exactly touching, and an exact touch is the one distance floating point cannot be trusted
 	// to report as a contact. Larger than the 3D margin because a 2D world measures distance in pixels.
 	private const float ContactMargin = 1.0f;
+
+	// Shared by every query, so a query allocates nothing. Each result is read before the next query runs.
+	private static readonly PhysicsIntersectRayResult2D _rayResult = new();
+	private static readonly PhysicsIntersectShapeResult2D _shapeResult = new() { MaxIntersections = MaxResults };
+	private static readonly PhysicsIntersectPointResult2D _pointResult = new() { MaxIntersections = MaxResults };
+	private static readonly PhysicsCastMotionResult2D _motionResult = new();
+	private static readonly PhysicsGetRestInfoResult2D _restResult = new();
 
 	/// <summary>
 	/// Turns an authored mask into the one the physics server is given.
@@ -143,23 +149,23 @@ internal static class PhysicsQuery2D
 		}
 
 		LagCompensationProxies.Refresh();
-		GodotDictionary hit = world.DirectSpaceState.IntersectRay(query);
+		PhysicsIntersectRayResult2D hit = _rayResult;
 
-		if (hit.Count == 0)
+		if (!world.DirectSpaceState.IntersectRayInto(query, hit))
 		{
 			return false;
 		}
 
-		Vector2 position = hit["position"].AsVector2();
-		Node2D collider = hit["collider"].As<Node2D>();
+		Vector2 position = hit.Position;
+		var collider = (Node2D)hit.Collider;
 
 		result = new RaycastResult2D(
 			position,
-			hit["normal"].AsVector2(),
+			hit.Normal,
 			collider,
 			ForgeEntityBridge.TryGetEntityInHierarchy(collider, out IForgeEntity? entity) ? entity : null,
 			origin.DistanceTo(position),
-			hit["rid"].AsRid());
+			hit.ColliderRid);
 
 		return true;
 	}
@@ -279,9 +285,14 @@ internal static class PhysicsQuery2D
 
 		LagCompensationProxies.Refresh();
 
-		foreach (GodotDictionary hit in world.DirectSpaceState.IntersectShape(query, MaxResults))
+		PhysicsIntersectShapeResult2D hits = _shapeResult;
+
+		if (world.DirectSpaceState.IntersectShapeInto(query, hits))
 		{
-			colliders.Add(hit["collider"].As<Node>());
+			for (int i = 0; i < hits.GetIntersectionCount(); i++)
+			{
+				colliders.Add((Node)hits.GetCollider(i));
+			}
 		}
 
 		AddNearestFirst(colliders, transform.Origin, excluded, into);
@@ -322,9 +333,14 @@ internal static class PhysicsQuery2D
 
 		LagCompensationProxies.Refresh();
 
-		foreach (GodotDictionary hit in world.DirectSpaceState.IntersectPoint(query, MaxResults))
+		PhysicsIntersectPointResult2D hits = _pointResult;
+
+		if (world.DirectSpaceState.IntersectPointInto(query, hits))
 		{
-			colliders.Add(hit["collider"].As<Node>());
+			for (int i = 0; i < hits.GetIntersectionCount(); i++)
+			{
+				colliders.Add((Node)hits.GetCollider(i));
+			}
 		}
 
 		AddNearestFirst(colliders, position, excluded, into);
@@ -442,11 +458,11 @@ internal static class PhysicsQuery2D
 		query.Motion = Vector2.Zero;
 
 		LagCompensationProxies.Refresh();
-		GodotDictionary resting = world.DirectSpaceState.GetRestInfo(query);
+		PhysicsGetRestInfoResult2D rest = _restResult;
 
-		if (resting.Count > 0)
+		if (world.DirectSpaceState.GetRestInfoInto(query, rest))
 		{
-			result = ReadResult(resting, 0.0f);
+			result = ReadResult(rest, 0.0f);
 			return true;
 		}
 
@@ -455,43 +471,42 @@ internal static class PhysicsQuery2D
 		// Two fractions come back: the last one that is definitely clear, and the first one that is not. A sweep that
 		// meets nothing reports both as the whole motion.
 		LagCompensationProxies.Refresh();
-		float[] fractions = world.DirectSpaceState.CastMotion(query);
+		PhysicsCastMotionResult2D fractions = _motionResult;
 
-		if (fractions.Length < 2 || fractions[1] >= 1.0f)
+		if (!world.DirectSpaceState.CastMotionInto(query, fractions) || fractions.UnsafeFraction >= 1.0f)
 		{
 			hitTransform = transform.Translated(motion);
 			return false;
 		}
 
-		hitTransform = transform.Translated(motion * fractions[1]);
+		float unsafeFraction = fractions.UnsafeFraction;
+		hitTransform = transform.Translated(motion * unsafeFraction);
 
 		query.Transform = hitTransform;
 		query.Motion = Vector2.Zero;
 		query.Margin = ContactMargin;
 
-		GodotDictionary rest = world.DirectSpaceState.GetRestInfo(query);
-
-		if (rest.Count == 0)
+		if (!world.DirectSpaceState.GetRestInfoInto(query, rest))
 		{
 			return false;
 		}
 
-		result = ReadResult(rest, motion.Length() * fractions[1]);
+		result = ReadResult(rest, motion.Length() * unsafeFraction);
 
 		return true;
 	}
 
-	private static RaycastResult2D ReadResult(GodotDictionary rest, float distance)
+	private static RaycastResult2D ReadResult(PhysicsGetRestInfoResult2D rest, float distance)
 	{
-		var collider = GodotObject.InstanceFromId((ulong)rest["collider_id"]) as Node2D;
+		var collider = GodotObject.InstanceFromId(rest.ColliderId) as Node2D;
 
 		return new RaycastResult2D(
-			rest["point"].AsVector2(),
-			rest["normal"].AsVector2(),
+			rest.Point,
+			rest.Normal,
 			collider,
 			ForgeEntityBridge.TryGetEntityInHierarchy(collider, out IForgeEntity? entity) ? entity : null,
 			distance,
-			rest["rid"].AsRid());
+			rest.ColliderRid);
 	}
 
 	private static void CollectCollisionObjects(Node node, GodotRidArray into)
