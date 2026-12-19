@@ -209,6 +209,7 @@ public partial class StatescriptGraphNode
 		container.AddChild(editorContainer);
 
 		_inputPropertyContexts[key] = new InputPropertyContext(resolverFactories, propInfo, editorContainer);
+		AddInputPropertyContextMenu(propertyFoldable, index);
 
 		if (factoryIndex >= 0)
 		{
