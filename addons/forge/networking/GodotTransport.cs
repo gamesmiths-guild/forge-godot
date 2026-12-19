@@ -100,13 +100,6 @@ public sealed class GodotTransport : INetworkTransport, IDisposable
 	/// <summary>
 	/// Creates the ENet peer for a server, the way Forge needs it: with no bandwidth limit.
 	/// </summary>
-	/// <remarks>
-	/// Godot 4.7's <c>ENetMultiplayerPeer.create_server</c> passes its arguments to the host in the wrong order when
-	/// <c>max_channels</c> is above zero: the channel count lands in the host's incoming bandwidth limit, in bytes per
-	/// second, and the client's ENet then throttles nearly every unreliable packet it sends the server. The server is
-	/// therefore created with the default channel count, which is plenty, and its bandwidth limits are set to unlimited
-	/// explicitly, which also tells every client so.
-	/// </remarks>
 	/// <param name="port">The port to listen on.</param>
 	/// <param name="maxClients">How many clients to accept.</param>
 	/// <param name="peer">The peer, when created.</param>
