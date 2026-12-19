@@ -142,6 +142,8 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 			StatescriptNodeType.Condition => "Condition",
 			StatescriptNodeType.State => "State",
 			StatescriptNodeType.Flow => "Flow",
+			StatescriptNodeType.Entry => "Entry",
+			StatescriptNodeType.Exit => "Exit",
 			_ => archetype.ToString(),
 		};
 	}

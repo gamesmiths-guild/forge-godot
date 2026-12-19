@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
@@ -106,7 +107,6 @@ public partial class ForgeNetworkSession : Node
 	private InterpolationClock? _shown;
 	private bool _compensating;
 	private double _shownDelayTicks;
-	private SimulationClock? _clock;
 	private double _lastStatsAt;
 	private long _lastBytesSent;
 	private long _lastBytesReceived;
@@ -326,7 +326,8 @@ public partial class ForgeNetworkSession : Node
 	/// <summary>
 	/// Gets the session clock: a client's own, which runs ahead of the server's, or the clock every entity runs on.
 	/// </summary>
-	public SimulationClock Clock => ClockOverride ?? _clock ?? ForgeManagers.Instance.Clock;
+	[AllowNull]
+	public SimulationClock Clock { get => ClockOverride ?? field ?? ForgeManagers.Instance.Clock; private set; }
 
 	/// <summary>
 	/// Gets a value indicating whether this machine is the server, listen or dedicated.
@@ -557,7 +558,7 @@ public partial class ForgeNetworkSession : Node
 		SceneMultiplayer multiplayer = SceneMultiplayerOf(this);
 		multiplayer.MultiplayerPeer = peer;
 		_transport = new GodotTransport(multiplayer, isServer: false);
-		_clock = new SimulationClock(ForgeManagers.Instance.Clock.TickRate);
+		Clock = new SimulationClock(ForgeManagers.Instance.Clock.TickRate);
 		Session = new NetworkSession(
 			Conditioned(_transport),
 			Clock,
@@ -640,7 +641,7 @@ public partial class ForgeNetworkSession : Node
 		_transport = null;
 		_conditioned = null;
 		_shown = null;
-		_clock = null;
+		Clock = null;
 		_cosmetics.Clear();
 		_firstCompensatedTicks.Clear();
 		_limbo.Clear();
