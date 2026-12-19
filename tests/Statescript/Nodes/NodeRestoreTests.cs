@@ -206,7 +206,7 @@ public class NodeRestoreTests
 
 			behavior = new GraphAbilityBehavior(graph);
 			AbilityHandle ability = entity.Abilities.GrantAbilityPermanently(
-				new AbilityData("Push", behaviorFactory: () => behavior!),
+				new AbilityData("Push", behaviorFactory: () => behavior),
 				1,
 				LevelComparison.None,
 				sourceEntity: null);

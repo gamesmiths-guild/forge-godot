@@ -527,7 +527,7 @@ public partial class ForgeNetworkSession : Node
 			}
 
 			placed[i].NetworkId = new NetworkEntityId((uint)i + 1);
-			placed[i].SeedFor(Session!.SessionSeed);
+			placed[i].SeedFor(Session.SessionSeed);
 			Register(placed[i], -1);
 		}
 
@@ -1305,7 +1305,7 @@ public partial class ForgeNetworkSession : Node
 				break;
 		}
 
-		return Mode == NetworkMode.Client && Session!.State == SessionState.Ready;
+		return Mode == NetworkMode.Client && Session.State == SessionState.Ready;
 	}
 
 	// Simulates the ticks the clock's steering gives this step, predicting this client's own entities through each and

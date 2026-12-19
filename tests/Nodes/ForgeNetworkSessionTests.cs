@@ -431,7 +431,7 @@ public class ForgeNetworkSessionTests
 		await Pair.RunUntil(() => pair.Client.LocalPlayer is null, frames: 300);
 
 		pair.Client.LocalPlayer.Should().BeNull("freed on the server, it goes from the client");
-		pair.Client.Session!.Mirror!.Entities.Should().BeEmpty();
+		pair.Client.Session.Mirror.Entities.Should().BeEmpty();
 		GodotObject.IsInstanceValid(predictedBody).Should().BeFalse();
 	}
 

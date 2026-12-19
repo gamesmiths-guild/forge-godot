@@ -54,7 +54,9 @@ internal sealed partial class TagTreeSearchBar : HBoxContainer, ISerializationLi
 	/// Hosts that render sources themselves - the dock's By Source view - need this rather than
 	/// <see cref="ResolveTags"/>, which merges the selection away.
 	/// </remarks>
+#pragma warning disable S4275 // Reads the field through NormalizedSelectedReference.
 	public string? SelectedReference => FixedTags is null && SourcePickerEnabled ? NormalizedSelectedReference : null;
+#pragma warning restore S4275
 
 	/// <summary>
 	/// Gets or sets a value indicating whether the source picker can be used.

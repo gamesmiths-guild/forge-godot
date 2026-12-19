@@ -253,10 +253,7 @@ public partial class StatescriptGraphNode
 		var oldResolver = FindBinding(StatescriptPropertyDirection.Input, index)?.Resolver?.Duplicate()
 			as StatescriptResolverResource;
 
-		if (_activeResolverEditors.TryGetValue(key, out NodeEditorProperty? old))
-		{
-			_activeResolverEditors.Remove(key);
-		}
+		_activeResolverEditors.Remove(key);
 
 		ClearContainer(ctx.EditorContainer);
 

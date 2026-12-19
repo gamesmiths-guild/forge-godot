@@ -110,7 +110,7 @@ internal static class ButtonHandlerTests
 			context.Dock.TestOnlyPressFileMenu(1);
 			ChooseFile(context.Dock, path);
 
-			context.Dock.CurrentGraph!.ResourcePath.Should().Be(path, "Load opens the chosen file");
+			context.Dock.CurrentGraph.ResourcePath.Should().Be(path, "Load opens the chosen file");
 			context.Dock.CloseCurrentTab();
 		}
 		finally
