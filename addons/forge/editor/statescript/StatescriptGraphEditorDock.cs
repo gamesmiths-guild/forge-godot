@@ -77,7 +77,20 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 		DefaultSlot = DockSlot.Bottom;
 		DockIcon = GD.Load<Texture2D>("uid://b6yrjb46fluw3");
 
-		AvailableLayouts = DockLayout.Horizontal | DockLayout.Floating;
+		AvailableLayouts = DockLayout.Horizontal | DockLayout.Floating | DockLayout.MainScreen;
+	}
+
+	public override void _UpdateLayoutAndSlot(int layout, int slot)
+	{
+		// Cancels the bottom panel's padding so the graph reaches its edges. The main screen adds no padding.
+		int scale = (DockLayout)layout == DockLayout.MainScreen ? 0 : -1;
+
+		StyleBox bottomPanelStyleBox = EditorInterface.Singleton.GetBaseControl()
+			.GetThemeStylebox("BottomPanel", "EditorStyles");
+
+		AddThemeConstantOverride("margin_top", scale * (int)bottomPanelStyleBox.ContentMarginTop);
+		AddThemeConstantOverride("margin_left", scale * (int)bottomPanelStyleBox.ContentMarginLeft);
+		AddThemeConstantOverride("margin_right", scale * (int)bottomPanelStyleBox.ContentMarginRight);
 	}
 
 	public override void _EnterTree()
@@ -99,13 +112,6 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	public override void _Ready()
 	{
 		base._Ready();
-
-		StyleBox bottomPanelStyleBox = EditorInterface.Singleton.GetBaseControl()
-			.GetThemeStylebox("BottomPanel", "EditorStyles");
-
-		AddThemeConstantOverride("margin_top", -(int)bottomPanelStyleBox.ContentMarginTop);
-		AddThemeConstantOverride("margin_left", -(int)bottomPanelStyleBox.ContentMarginLeft);
-		AddThemeConstantOverride("margin_right", -(int)bottomPanelStyleBox.ContentMarginRight);
 
 		BuildUI();
 		UpdateVisibility();
@@ -650,10 +656,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	{
 		GraphTab? tab = FindTab(graph);
 
-		if (tab is not null)
-		{
-			tab.Unsaved = false;
-		}
+		tab?.Unsaved = false;
 	}
 
 	private void ReleaseEditorRuntimeState()
@@ -1030,27 +1033,15 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	{
 		bool hasOpenGraph = _openTabs.Count > 0;
 
-		if (_splitContainer is not null)
-		{
-			_splitContainer.Visible = hasOpenGraph;
-		}
+		_splitContainer?.Visible = hasOpenGraph;
 
-		if (_tabBarBackground is not null)
-		{
-			_tabBarBackground.Visible = hasOpenGraph;
-		}
+		_tabBarBackground?.Visible = hasOpenGraph;
 
-		if (_emptyLabel is not null)
-		{
-			_emptyLabel.Visible = !hasOpenGraph;
-		}
+		_emptyLabel?.Visible = !hasOpenGraph;
 
 		if (!hasOpenGraph)
 		{
-			if (_variablePanel is not null)
-			{
-				_variablePanel.Visible = false;
-			}
+			_variablePanel?.Visible = false;
 
 			_variablesToggleButton?.SetPressedNoSignal(false);
 		}
@@ -1117,10 +1108,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	{
 		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
-		if (_graphEdit is not null)
-		{
-			_graphEdit.ScrollOffset = offset;
-		}
+		_graphEdit?.ScrollOffset = offset;
 	}
 
 	private void ClearGraphEditor()
@@ -1842,30 +1830,15 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 			_graphEdit.GraphElementsLinkedToFrameRequest -= OnGraphElementsLinkedToFrameRequest;
 		}
 
-		if (_fileMenuPopup is not null)
-		{
-			_fileMenuPopup.IdPressed -= OnFileMenuIdPressed;
-		}
+		_fileMenuPopup?.IdPressed -= OnFileMenuIdPressed;
 
-		if (_regionMenuPopup is not null)
-		{
-			_regionMenuPopup.IdPressed -= OnRegionMenuIdPressed;
-		}
+		_regionMenuPopup?.IdPressed -= OnRegionMenuIdPressed;
 
-		if (_addNodeButton is not null)
-		{
-			_addNodeButton.Pressed -= OnAddNodeButtonPressed;
-		}
+		_addNodeButton?.Pressed -= OnAddNodeButtonPressed;
 
-		if (_variablesToggleButton is not null)
-		{
-			_variablesToggleButton.Toggled -= OnVariablesToggled;
-		}
+		_variablesToggleButton?.Toggled -= OnVariablesToggled;
 
-		if (_onlineDocsButton is not null)
-		{
-			_onlineDocsButton.Pressed -= OnOnlineDocsPressed;
-		}
+		_onlineDocsButton?.Pressed -= OnOnlineDocsPressed;
 
 		if (_addNodeDialog is not null)
 		{
@@ -1904,30 +1877,15 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 		_graphEdit.GuiInput += OnGraphEditGuiInput;
 		_graphEdit.GraphElementsLinkedToFrameRequest += OnGraphElementsLinkedToFrameRequest;
 
-		if (_fileMenuPopup is not null)
-		{
-			_fileMenuPopup.IdPressed += OnFileMenuIdPressed;
-		}
+		_fileMenuPopup?.IdPressed += OnFileMenuIdPressed;
 
-		if (_regionMenuPopup is not null)
-		{
-			_regionMenuPopup.IdPressed += OnRegionMenuIdPressed;
-		}
+		_regionMenuPopup?.IdPressed += OnRegionMenuIdPressed;
 
-		if (_addNodeButton is not null)
-		{
-			_addNodeButton.Pressed += OnAddNodeButtonPressed;
-		}
+		_addNodeButton?.Pressed += OnAddNodeButtonPressed;
 
-		if (_variablesToggleButton is not null)
-		{
-			_variablesToggleButton.Toggled += OnVariablesToggled;
-		}
+		_variablesToggleButton?.Toggled += OnVariablesToggled;
 
-		if (_onlineDocsButton is not null)
-		{
-			_onlineDocsButton.Pressed += OnOnlineDocsPressed;
-		}
+		_onlineDocsButton?.Pressed += OnOnlineDocsPressed;
 
 		if (_addNodeDialog is not null)
 		{
@@ -2013,15 +1971,16 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 	private sealed class GraphTab
 	{
-		private string _cachedPath;
-
 		public StatescriptGraph GraphResource { get; }
 
 		public List<StatescriptGraphNode> CachedGraphNodes { get; } = [];
 
-		public string ResourcePath => !string.IsNullOrEmpty(GraphResource?.ResourcePath)
-			? GraphResource.ResourcePath
-			: _cachedPath;
+		public string ResourcePath
+		{
+			get => !string.IsNullOrEmpty(GraphResource?.ResourcePath)
+				? GraphResource.ResourcePath
+				: field; private set;
+		}
 
 		public bool VariablesPanelOpen { get; set; }
 
@@ -2032,7 +1991,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 		public GraphTab(StatescriptGraph graphResource)
 		{
 			GraphResource = graphResource;
-			_cachedPath = graphResource?.ResourcePath ?? string.Empty;
+			ResourcePath = graphResource?.ResourcePath ?? string.Empty;
 		}
 
 		public void UpdateCachedPathIfMissing()
@@ -2044,7 +2003,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 			if (!string.IsNullOrEmpty(GraphResource.ResourcePath))
 			{
-				_cachedPath = GraphResource.ResourcePath;
+				ResourcePath = GraphResource.ResourcePath;
 			}
 		}
 	}
