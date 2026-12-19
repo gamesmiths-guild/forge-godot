@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://db2rt0n3jtytf" path="res://addons/forge/resources/statescript/resolvers/VariantResolverResource.cs" id="7_variant"]
 [ext_resource type="Script" uid="uid://1b7hhmtgee63" path="res://addons/forge/resources/statescript/resolvers/EntityRotation3DResolverResource.cs" id="8_rotation"]
 [ext_resource type="Script" uid="uid://dka5mdnsvc3ou" path="res://addons/forge/resources/statescript/resolvers/NodePathResolverResource.cs" id="9_node_path"]
+[ext_resource type="Script" uid="uid://cqh4gqydenqoe" path="res://addons/forge/resources/statescript/StatescriptRegion.cs" id="10_01ju1"]
 [ext_resource type="Script" uid="uid://doh71xlxr3vqs" path="res://addons/forge/resources/statescript/StatescriptGraphVariable.cs" id="10_mtd1b"]
 [ext_resource type="PackedScene" uid="uid://c5net12projs" path="res://forge_samples/demos/05_networked_statescript/scenes/projectile.tscn" id="10_projectile"]
 

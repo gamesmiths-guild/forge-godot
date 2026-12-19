@@ -25,6 +25,11 @@ script = ExtResource("6_tags")
 ContainerTags = Array[String](["trait.damageable", "trait.flammable", "trait.healable", "trait.wettable"])
 metadata/_custom_type_script = "uid://cw525n4mjqgw0"
 
+[sub_resource type="Resource" id="Resource_attr_Speed"]
+script = ExtResource("5_x6tl8")
+Default = 500
+Max = 2000
+
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 radius = 0.4
 height = 1.6
@@ -144,12 +149,6 @@ _data = {
 &"shoot": SubResource("Animation_shoot")
 }
 
-[sub_resource type="Resource" id="Resource_attr_Speed"]
-script = ExtResource("5_x6tl8")
-Default = 500
-Min = 0
-Max = 2000
-
 [node name="Player" type="CharacterBody3D" unique_id=708925511 node_paths=PackedStringArray("ActivationFailedSfx")]
 collision_layer = 2
 collision_mask = 5
@@ -184,7 +183,6 @@ script = ExtResource("5_attrset")
 AttributeSetClass = "MovementAttributes"
 InitialAttributeValues = Dictionary[String, ExtResource("5_x6tl8")]({
 "Speed": SubResource("Resource_attr_Speed")
-
 })
 metadata/_custom_type_script = "uid://cxihb42t2mfqi"
 

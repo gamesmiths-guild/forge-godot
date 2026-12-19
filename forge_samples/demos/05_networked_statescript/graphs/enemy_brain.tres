@@ -12,7 +12,6 @@
 [ext_resource type="Script" uid="uid://d3udnarp22cdm" path="res://addons/forge/resources/statescript/resolvers/TagQueryResolverResource.cs" id="8_tag_query"]
 [ext_resource type="Script" uid="uid://joc0y7m5hjss" path="res://addons/forge/resources/statescript/resolvers/EntityPosition3DResolverResource.cs" id="9_position"]
 [ext_resource type="Script" uid="uid://cwtgkb6d43idp" path="res://addons/forge/resources/statescript/resolvers/ClosestEntity3DResolverResource.cs" id="10_closest"]
-[ext_resource type="Script" uid="uid://i0dsn4ts4wdg" path="res://addons/forge/resources/statescript/resolvers/EntitiesInNodeGroupResolverResource.cs" id="29_group"]
 [ext_resource type="Script" uid="uid://dchlcihlglcdc" path="res://addons/forge/resources/statescript/resolvers/DivideResolverResource.cs" id="11_divide"]
 [ext_resource type="Script" uid="uid://cyiritjnyt65r" path="res://addons/forge/resources/statescript/resolvers/AttributeResolverResource.cs" id="12_attribute"]
 [ext_resource type="Script" uid="uid://db2rt0n3jtytf" path="res://addons/forge/resources/statescript/resolvers/VariantResolverResource.cs" id="13_variant"]
@@ -27,6 +26,7 @@
 [ext_resource type="Script" uid="uid://dka5mdnsvc3ou" path="res://addons/forge/resources/statescript/resolvers/NodePathResolverResource.cs" id="22_node_path"]
 [ext_resource type="PackedScene" uid="uid://y6dw4xnr8s7x" path="res://forge_samples/demos/03_statescript/scenes/vfx/death_burst.tscn" id="23_death_burst"]
 [ext_resource type="Script" uid="uid://cqh4gqydenqoe" path="res://addons/forge/resources/statescript/StatescriptRegion.cs" id="24_ssbih"]
+[ext_resource type="Script" uid="uid://i0dsn4ts4wdg" path="res://addons/forge/resources/statescript/resolvers/EntitiesInNodeGroupResolverResource.cs" id="29_group"]
 
 [sub_resource type="Resource" id="Resource_iht5q"]
 script = ExtResource("4_connection")

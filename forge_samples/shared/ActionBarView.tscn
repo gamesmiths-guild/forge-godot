@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://f0cdtm7kc3qx"]
+[gd_scene format=3 uid="uid://f0cdtm7kc3qx"]
 
 [ext_resource type="Script" uid="uid://bqotneekxchg7" path="res://forge_samples/demos/01_realtime_3d/scripts/ActionBarView.cs" id="1_s6ll1"]
 
@@ -19,7 +19,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 1)
 
-[node name="ActionBarView" type="Control" node_paths=PackedStringArray("CooldownProgressBar", "CooldownLabel", "CostLabel", "KeyLabel")]
+[node name="ActionBarView" type="Control" unique_id=405410872 node_paths=PackedStringArray("CooldownProgressBar", "CooldownLabel", "CostLabel", "KeyLabel")]
 custom_minimum_size = Vector2(50, 90)
 layout_mode = 3
 anchors_preset = 15
@@ -33,7 +33,7 @@ CooldownLabel = NodePath("Label")
 CostLabel = NodePath("CostLabel")
 KeyLabel = NodePath("Label2")
 
-[node name="CostLabel" type="Label" parent="."]
+[node name="CostLabel" type="Label" parent="." unique_id=3480081]
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0
@@ -41,7 +41,7 @@ theme_override_colors/font_color = Color(0.49070764, 0.122526966, 0.08136558, 1)
 text = "0"
 horizontal_alignment = 1
 
-[node name="TextureProgressBar" type="TextureProgressBar" parent="."]
+[node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=370557243]
 layout_mode = 0
 offset_top = 23.0
 offset_right = 40.0
@@ -52,7 +52,7 @@ texture_under = SubResource("GradientTexture2D_2sihs")
 texture_progress = SubResource("GradientTexture2D_7x5di")
 tint_progress = Color(0.39688927, 0.39688927, 0.39688924, 1)
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1327653121]
 layout_mode = 0
 offset_top = 30.0
 offset_right = 40.0
@@ -61,7 +61,7 @@ theme_override_colors/font_color = Color(0.07763139, 0.09801621, 0.30679765, 1)
 text = "0s"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="."]
+[node name="Label2" type="Label" parent="." unique_id=158634012]
 layout_mode = 0
 offset_top = 63.0
 offset_right = 40.0

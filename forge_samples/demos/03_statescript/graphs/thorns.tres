@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://joc0y7m5hjss" path="res://addons/forge/resources/statescript/resolvers/EntityPosition3DResolverResource.cs" id="18_position"]
 [ext_resource type="Script" uid="uid://dhce7g73rk5vm" path="res://addons/forge/resources/statescript/resolvers/AbilityOwnerResolverResource.cs" id="19_owner"]
 [ext_resource type="Resource" uid="uid://8jtvacvtea03" path="res://forge_samples/demos/03_statescript/abilities/player/reflect_damage.tres" id="20_reflect_damage"]
+[ext_resource type="Script" uid="uid://cqh4gqydenqoe" path="res://addons/forge/resources/statescript/StatescriptRegion.cs" id="21_0oltv"]
 [ext_resource type="Script" uid="uid://bmlwmm5o5prqv" path="res://addons/forge/resources/statescript/StatescriptResolverResource.cs" id="21_resolver"]
 
 [sub_resource type="Resource" id="Resource_4b4sd"]

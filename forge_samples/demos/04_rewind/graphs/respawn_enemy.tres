@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://iov02vf0vcss" path="res://forge_samples/demos/03_statescript/scenes/vfx/spawn_burst.tscn" id="13_burst"]
 [ext_resource type="Script" uid="uid://db2rt0n3jtytf" path="res://addons/forge/resources/statescript/resolvers/VariantResolverResource.cs" id="14_variant"]
 [ext_resource type="Script" uid="uid://4uf5harwfpcw" path="res://addons/forge/resources/statescript/resolvers/RandomResolverResource.cs" id="15_random"]
+[ext_resource type="Script" uid="uid://cqh4gqydenqoe" path="res://addons/forge/resources/statescript/StatescriptRegion.cs" id="16_5kl2m"]
 [ext_resource type="Script" uid="uid://bgtre1fm0y3p5" path="res://addons/forge/resources/statescript/resolvers/VectorFromValuesResolverResource.cs" id="16_vector"]
 [ext_resource type="Script" uid="uid://cm23kjjecsqkk" path="res://addons/forge/resources/statescript/resolvers/AddResolverResource.cs" id="17_add"]
 

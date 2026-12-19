@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="DemoEntry" format=3 uid="uid://5oi1rh0ujc2s"]
 
 [ext_resource type="Script" uid="uid://dyn6clb7o4uop" path="res://forge_samples/hub/DemoEntry.cs" id="1_entry"]
-[ext_resource type="PackedScene" uid="uid://m6dhggzk8l2g" path="res://forge_samples/demos/04_rewind/scenes/rewind_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" uid="uid://m6dhgg0k8l2g" path="res://forge_samples/demos/04_rewind/scenes/rewind_level.tscn" id="2_level"]
 
 [resource]
 script = ExtResource("1_entry")

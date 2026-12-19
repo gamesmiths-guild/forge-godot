@@ -540,8 +540,8 @@ script = ExtResource("26_quitscene")
 
 [node name="Session" type="Node" parent="." unique_id=212297405]
 script = ExtResource("27_forgenetworksession")
-Manifest = ExtResource("7_network_manifest")
 Port = 7778
+Manifest = ExtResource("7_network_manifest")
 InterpolationMode = 1
 metadata/_custom_type_script = "uid://q6o53xlqjkod"
 
@@ -582,31 +582,31 @@ text = "127.0.0.1"
 placeholder_text = "Server address"
 alignment = 1
 
-[node name="Name" type="LineEdit" parent="Menu/Panel/Box"]
+[node name="Name" type="LineEdit" parent="Menu/Panel/Box" unique_id=1821821836]
 layout_mode = 2
 placeholder_text = "Your name"
 alignment = 1
 max_length = 16
 
-[node name="Settings" type="HBoxContainer" parent="Menu/Panel/Box"]
+[node name="Settings" type="HBoxContainer" parent="Menu/Panel/Box" unique_id=1734517464]
 layout_mode = 2
 alignment = 1
 
-[node name="PortLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+[node name="PortLabel" type="Label" parent="Menu/Panel/Box/Settings" unique_id=1950098570]
 layout_mode = 2
 text = "Port"
 
-[node name="Port" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+[node name="Port" type="SpinBox" parent="Menu/Panel/Box/Settings" unique_id=473621127]
 layout_mode = 2
 min_value = 1.0
 max_value = 65535.0
 value = 7778.0
 
-[node name="PlayersLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+[node name="PlayersLabel" type="Label" parent="Menu/Panel/Box/Settings" unique_id=1978942170]
 layout_mode = 2
 text = "Players"
 
-[node name="Players" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+[node name="Players" type="SpinBox" parent="Menu/Panel/Box/Settings" unique_id=377976370]
 layout_mode = 2
 min_value = 2.0
 max_value = 20.0
