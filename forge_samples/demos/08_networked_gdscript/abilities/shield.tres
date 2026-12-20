@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ForgeAbilityData" format=3 uid="uid://c8gdshldab"]
+
+[ext_resource type="Resource" uid="uid://qnx6oeajc5ws" path="res://forge_samples/demos/03_statescript/abilities/player/shield_cost.tres" id="1_cost"]
+[ext_resource type="Script" uid="uid://fq818pb4f37" path="res://addons/forge/resources/abilities/GDScriptAbilityBehavior.cs" id="2_behavior"]
+[ext_resource type="Script" uid="uid://c8gdshldsc" path="res://forge_samples/demos/08_networked_gdscript/scripts/abilities/shield_ability.gd" id="3_script"]
+[ext_resource type="Resource" uid="uid://c8gdshldpro" path="res://forge_samples/demos/08_networked_gdscript/effects/shield_protection.tres" id="4_protection"]
+[ext_resource type="Script" uid="uid://cw525n4mjqgw0" path="res://addons/forge/resources/ForgeTagContainer.cs" id="5_tags"]
+[ext_resource type="Script" uid="uid://dhxfbxh54pyxp" path="res://addons/forge/resources/abilities/ForgeAbilityData.cs" id="6_ability"]
+
+[sub_resource type="Resource" id="Resource_script"]
+script = ExtResource("3_script")
+protection_effect = ExtResource("4_protection")
+
+[sub_resource type="Resource" id="Resource_behavior"]
+script = ExtResource("2_behavior")
+Behavior = SubResource("Resource_script")
+metadata/_custom_type_script = "uid://fq818pb4f37"
+
+[sub_resource type="Resource" id="Resource_owned_tags"]
+script = ExtResource("5_tags")
+ContainerTags = Array[String](["effect.mana_shield"])
+metadata/_custom_type_script = "uid://cw525n4mjqgw0"
+
+[resource]
+script = ExtResource("6_ability")
+Name = "Shield"
+CooldownEffects = []
+CostEffect = ExtResource("1_cost")
+AbilityBehavior = SubResource("Resource_behavior")
+InputAction = "skill_3"
+ActivationOwnedTags = SubResource("Resource_owned_tags")
+metadata/_custom_type_script = "uid://dhxfbxh54pyxp"

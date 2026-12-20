@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ForgeAbilityData" format=3 uid="uid://c8gdthrnab"]
+
+[ext_resource type="Resource" uid="uid://g5vobs76j1ou" path="res://forge_samples/demos/03_statescript/abilities/player/reflect_cooldown.tres" id="1_cooldown"]
+[ext_resource type="Resource" uid="uid://eaearcr3toht" path="res://forge_samples/demos/03_statescript/abilities/player/reflect_cost.tres" id="2_cost"]
+[ext_resource type="Script" uid="uid://fq818pb4f37" path="res://addons/forge/resources/abilities/GDScriptAbilityBehavior.cs" id="3_behavior"]
+[ext_resource type="Script" uid="uid://c8gdthrnsc" path="res://forge_samples/demos/08_networked_gdscript/scripts/abilities/thorns_ability.gd" id="4_script"]
+[ext_resource type="Resource" uid="uid://cenjvv8vxogba" path="res://forge_samples/demos/07_gdscript_3d/effects/reflect_damage.tres" id="5_damage"]
+[ext_resource type="Script" uid="uid://dhxfbxh54pyxp" path="res://addons/forge/resources/abilities/ForgeAbilityData.cs" id="6_ability"]
+
+[sub_resource type="Resource" id="Resource_script"]
+script = ExtResource("4_script")
+damage_effect = ExtResource("5_damage")
+
+[sub_resource type="Resource" id="Resource_behavior"]
+script = ExtResource("3_behavior")
+Behavior = SubResource("Resource_script")
+metadata/_custom_type_script = "uid://fq818pb4f37"
+
+[resource]
+script = ExtResource("6_ability")
+Name = "Thorns"
+RetriggerInstancedAbility = true
+CooldownEffects = [ExtResource("1_cooldown")]
+CostEffect = ExtResource("2_cost")
+AbilityBehavior = SubResource("Resource_behavior")
+ServerOnly = true
+metadata/_custom_type_script = "uid://dhxfbxh54pyxp"
