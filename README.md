@@ -1,7 +1,7 @@
 # Forge for Godot
 
 [![CI](https://github.com/gamesmiths-guild/forge-godot/actions/workflows/validate-project.yml/badge.svg)](https://github.com/gamesmiths-guild/forge-godot/actions/workflows/validate-project.yml)
-[![Godot .NET](https://img.shields.io/badge/Godot-4.7%2B%20.NET-478cbf)](https://godotengine.org/download/)
+[![Godot .NET](https://img.shields.io/badge/Godot-4.8%2B%20.NET-478cbf)](https://godotengine.org/download/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **A gameplay framework for Godot, bringing Unreal’s Gameplay Ability System concepts to Godot.** Attributes, effects, abilities, gameplay tags, events and cues, configured in the Inspector and scripted visually with Statescript graphs.
@@ -55,7 +55,7 @@ Hierarchical gameplay tags (`cue.burn`, `cooldown.skill.dash`) drive requirement
 
 [![The Quick Start result](docs/images/quick-start/quick-start.gif)](docs/quick-start.md)
 
-Requires **Godot 4.7+ .NET** and the **.NET 8 SDK** or later. Forge is C# only.
+Requires **Godot 4.8+ .NET** and the **.NET 10 SDK** or later. Forge is C# only.
 
 ## Samples
 

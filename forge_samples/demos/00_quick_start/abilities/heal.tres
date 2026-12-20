@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ForgeAbilityData" format=3 uid="uid://evoqrkdbr7km"]
 
-[ext_resource type="Resource" path="res://forge_samples/demos/00_quick_start/abilities/heal_graph.tres" id="1_62xy6"]
+[ext_resource type="Resource" uid="uid://dee5ka26g0g0l" path="res://forge_samples/demos/00_quick_start/abilities/heal_graph.tres" id="1_62xy6"]
 [ext_resource type="Script" uid="uid://dapjjbxrv801t" path="res://addons/forge/resources/abilities/StatescriptAbilityBehavior.cs" id="2_gh4rn"]
 [ext_resource type="Resource" uid="uid://btlma1ggiplu2" path="res://forge_samples/demos/00_quick_start/effects/heal_cooldown.tres" id="3_i38uc"]
 [ext_resource type="Resource" uid="uid://bq1n4lap0ljm8" path="res://forge_samples/demos/00_quick_start/effects/heal_cost.tres" id="4_ou6t2"]

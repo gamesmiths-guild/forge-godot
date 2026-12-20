@@ -42,6 +42,6 @@ body:
       id: engine
       attributes:
           label: Engine / Runtime
-          placeholder: e.g. Godot 4.7 / .NET 8
+          placeholder: e.g. Godot 4.8 / .NET 10
       validations:
           required: false

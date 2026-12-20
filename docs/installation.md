@@ -2,8 +2,8 @@
 
 ## Requirements
 
-- Godot 4.7 or later, .NET version.
-- .NET SDK 8.0 or later.
+- Godot 4.8 or later, .NET version.
+- .NET SDK 10.0 or later.
 - **C# only.** Forge does not support GDScript-only projects.
 
 ## From the Asset Store

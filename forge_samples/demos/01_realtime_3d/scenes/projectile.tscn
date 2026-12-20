@@ -28,7 +28,6 @@ ForgeEntity = NodePath("Area3D/ForgeEntity")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1894323006]
 mesh = SubResource("SphereMesh_7hqfq")
-skeleton = NodePath("")
 
 [node name="Effect" type="Node" parent="." unique_id=1036944677]
 script = ExtResource("3_eqjfu")

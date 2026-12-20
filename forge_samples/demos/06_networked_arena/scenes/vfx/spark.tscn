@@ -20,7 +20,7 @@ direction = Vector3(0, 1, 0)
 spread = 50.0
 initial_velocity_min = 2.0
 initial_velocity_max = 4.5
-gravity = Vector3(0, -9.0, 0)
+gravity = Vector3(0, -9, 0)
 scale_min = 0.04
 scale_max = 0.08
 scale_curve = SubResource("CurveTexture_4")
@@ -33,12 +33,10 @@ vertex_color_use_as_albedo = true
 
 [sub_resource type="SphereMesh" id="SphereMesh_7"]
 material = SubResource("StandardMaterial3D_6")
-radius = 0.5
-height = 1.0
 radial_segments = 8
 rings = 4
 
-[node name="Spark" type="GPUParticles3D"]
+[node name="Spark" type="GPUParticles3D" unique_id=449731538]
 amount = 12
 lifetime = 0.35
 one_shot = true
@@ -46,7 +44,7 @@ explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_5")
 draw_pass_1 = SubResource("SphereMesh_7")
 
-[node name="Lifetime" type="Timer" parent="."]
+[node name="Lifetime" type="Timer" parent="." unique_id=271335255]
 wait_time = 0.8
 one_shot = true
 autostart = true

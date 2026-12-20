@@ -21,7 +21,7 @@ lifetime_randomness = 0.3
 spread = 180.0
 initial_velocity_min = 3.0
 initial_velocity_max = 8.0
-gravity = Vector3(0, -2.0, 0)
+gravity = Vector3(0, -2, 0)
 scale_min = 0.12
 scale_max = 0.3
 scale_curve = SubResource("CurveTexture_4")
@@ -34,12 +34,10 @@ vertex_color_use_as_albedo = true
 
 [sub_resource type="SphereMesh" id="SphereMesh_7"]
 material = SubResource("StandardMaterial3D_6")
-radius = 0.5
-height = 1.0
 radial_segments = 8
 rings = 4
 
-[node name="ShockBurst" type="GPUParticles3D"]
+[node name="ShockBurst" type="GPUParticles3D" unique_id=1659100054]
 amount = 36
 lifetime = 0.6
 one_shot = true
@@ -47,16 +45,15 @@ explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_5")
 draw_pass_1 = SubResource("SphereMesh_7")
 
-[node name="Flash" type="OmniLight3D" parent="."]
+[node name="Flash" type="OmniLight3D" parent="." unique_id=191931085]
 light_color = Color(0.6, 0.4, 1, 1)
 light_energy = 3.0
-omni_range = 5
 
-[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+[node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=1506329250]
 stream = ExtResource("1_blast")
 autoplay = true
 
-[node name="Lifetime" type="Timer" parent="."]
+[node name="Lifetime" type="Timer" parent="." unique_id=1066337762]
 wait_time = 1.5
 one_shot = true
 autostart = true

@@ -13,27 +13,24 @@ radial_segments = 8
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
 shading_mode = 0
 albedo_color = Color(1, 0.6, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.6, 0.2, 1)
-emission_energy_multiplier = 2.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_4"]
 material = SubResource("StandardMaterial3D_3")
 radius = 0.1
 height = 0.2
 
-[node name="Rocket" type="Node3D"]
+[node name="Rocket" type="Node3D" unique_id=1366876384]
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.000000, -1.000000, 0, 1.000000, 0.000000, 0, 0, 0)
+[node name="Body" type="MeshInstance3D" parent="." unique_id=951509218]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 mesh = SubResource("CylinderMesh_2")
 
-[node name="Flame" type="MeshInstance3D" parent="."]
+[node name="Flame" type="MeshInstance3D" parent="." unique_id=256177806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
-mesh = SubResource("SphereMesh_4")
 cast_shadow = 0
+mesh = SubResource("SphereMesh_4")
 
-[node name="Light" type="OmniLight3D" parent="."]
+[node name="Light" type="OmniLight3D" parent="." unique_id=427847551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
 light_color = Color(1, 0.6, 0.2, 1)
 light_energy = 1.5

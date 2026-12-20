@@ -1,7 +1,7 @@
-<Project Sdk="Godot.NET.Sdk/4.7.2">
+<Project Sdk="Godot.NET.Sdk/4.8.0">
   <Import Project="Forge.Dev.props" />
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>ForgeGodot</RootNamespace>
     <AssemblyName>Gamesmiths.Forge.Godot</AssemblyName>

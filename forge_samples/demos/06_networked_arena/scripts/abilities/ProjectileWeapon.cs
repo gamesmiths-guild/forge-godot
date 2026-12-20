@@ -4,7 +4,6 @@ using Gamesmiths.Forge.Godot.Core.Shots;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Godot;
-using Godot.Collections;
 
 namespace Gamesmiths.Forge.Example;
 
@@ -17,6 +16,10 @@ namespace Gamesmiths.Forge.Example;
 public partial class ProjectileWeapon : WeaponFire
 {
 	private const float Skin = 0.1f;
+
+	private static readonly PhysicsCastMotionResult3D _sweep = new();
+
+	private static readonly PhysicsGetRestInfoResult3D _rest = new();
 
 	/// <summary>
 	/// Gets or sets the projectile.
@@ -57,7 +60,8 @@ public partial class ProjectileWeapon : WeaponFire
 			CollisionMask = WallMask,
 		};
 		PhysicsDirectSpaceState3D space = ((Node3D)owner.GetParent()).GetWorld3D().DirectSpaceState;
-		Vector3 start = eye - (aim * back) + (aim * (back + LaunchAhead) * space.CastMotion(query)[0]);
+		space.CastMotionInto(query, _sweep);
+		Vector3 start = eye - (aim * back) + (aim * (back + LaunchAhead) * _sweep.SafeFraction);
 
 		// A wall the sweep started inside, beside the eye at a shallow aim, is still overlapped there, and the flight
 		// would leave it out too. The launch backs out of it along the wall's normal, twice for a corner's two walls.
@@ -65,17 +69,16 @@ public partial class ProjectileWeapon : WeaponFire
 		{
 			query.Transform = new Transform3D(Basis.Identity, start);
 			query.Motion = Vector3.Zero;
-			Dictionary rest = space.GetRestInfo(query);
-
-			if (rest.Count == 0)
+			if (!space.GetRestInfoInto(query, _rest))
 			{
 				break;
 			}
 
-			Vector3 outside = start + (rest["normal"].AsVector3() * back * 2);
+			Vector3 outside = start + (_rest.Normal * back * 2);
 			query.Transform = new Transform3D(Basis.Identity, outside);
 			query.Motion = start - outside;
-			start = outside + (query.Motion * space.CastMotion(query)[0]);
+			space.CastMotionInto(query, _sweep);
+			start = outside + (query.Motion * _sweep.SafeFraction);
 		}
 
 		ForgeShots3D.Launch(owner, Projectile, start, aim);

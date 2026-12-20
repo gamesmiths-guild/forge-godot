@@ -17,24 +17,24 @@ script = ExtResource("2_modifier_tags")
 TagsToAdd = SubResource("Resource_cooldown_tags")
 metadata/_custom_type_script = "uid://dngf30hxy5go4"
 
-[sub_resource type="Resource" id="Resource_one_a"]
-script = ExtResource("3_float")
-BaseValue = 1.0
-
 [sub_resource type="Resource" id="Resource_one_b"]
 script = ExtResource("3_float")
 BaseValue = 1.0
 
-[sub_resource type="Resource" id="Resource_zero_a"]
-script = ExtResource("3_float")
-
-[sub_resource type="Resource" id="Resource_zero_b"]
+[sub_resource type="Resource" id="Resource_zero_d"]
 script = ExtResource("3_float")
 
 [sub_resource type="Resource" id="Resource_zero_c"]
 script = ExtResource("3_float")
 
-[sub_resource type="Resource" id="Resource_zero_d"]
+[sub_resource type="Resource" id="Resource_one_a"]
+script = ExtResource("3_float")
+BaseValue = 1.0
+
+[sub_resource type="Resource" id="Resource_zero_b"]
+script = ExtResource("3_float")
+
+[sub_resource type="Resource" id="Resource_zero_a"]
 script = ExtResource("3_float")
 
 [sub_resource type="Resource" id="Resource_seconds"]

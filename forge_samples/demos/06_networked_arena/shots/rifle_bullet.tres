@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ForgeHitscanData" format=3 uid="uid://c6arrbullet"]
 
+[ext_resource type="Script" uid="uid://b83hf13nj37k3" path="res://addons/forge/resources/ForgeEffectData.cs" id="1_10wcy"]
 [ext_resource type="Resource" uid="uid://c6arrifledm" path="res://forge_samples/demos/06_networked_arena/effects/rifle_damage.tres" id="1_rifle_damage"]
 [ext_resource type="Script" uid="uid://bomgv8e1jqgi7" path="res://addons/forge/resources/ForgeHitscanData.cs" id="2_forgehitscandata"]
 
@@ -7,6 +8,6 @@
 script = ExtResource("2_forgehitscandata")
 Range = 120.0
 CollisionMask = 17
-Effects = Array[Object]([ExtResource("1_rifle_damage")])
+Effects = Array[ExtResource("1_10wcy")]([ExtResource("1_rifle_damage")])
 Power = 1.0
 metadata/_custom_type_script = "uid://bomgv8e1jqgi7"

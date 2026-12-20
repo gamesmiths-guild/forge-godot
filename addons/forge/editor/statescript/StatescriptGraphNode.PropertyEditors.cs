@@ -209,6 +209,7 @@ public partial class StatescriptGraphNode
 		container.AddChild(editorContainer);
 
 		_inputPropertyContexts[key] = new InputPropertyContext(resolverFactories, propInfo, editorContainer);
+		AddInputPropertyContextMenu(propertyFoldable, index);
 
 		if (factoryIndex >= 0)
 		{
@@ -253,10 +254,7 @@ public partial class StatescriptGraphNode
 		var oldResolver = FindBinding(StatescriptPropertyDirection.Input, index)?.Resolver?.Duplicate()
 			as StatescriptResolverResource;
 
-		if (_activeResolverEditors.TryGetValue(key, out NodeEditorProperty? old))
-		{
-			_activeResolverEditors.Remove(key);
-		}
+		_activeResolverEditors.Remove(key);
 
 		ClearContainer(ctx.EditorContainer);
 

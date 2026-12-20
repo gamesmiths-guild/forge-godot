@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://c2exl884iay5i" path="res://addons/forge/resources/statescript/resolvers/NodeFromEntityResolverResource.cs" id="7_node_from_entity"]
 [ext_resource type="Script" uid="uid://doh71xlxr3vqs" path="res://addons/forge/resources/statescript/StatescriptGraphVariable.cs" id="8_variable_definition"]
 [ext_resource type="Script" uid="uid://bso385kpryjl" path="res://addons/forge/resources/statescript/resolvers/VariableResolverResource.cs" id="9_variable"]
+[ext_resource type="Script" uid="uid://b83hf13nj37k3" path="res://addons/forge/resources/ForgeEffectData.cs" id="9_wjuvb"]
 [ext_resource type="Script" uid="uid://joc0y7m5hjss" path="res://addons/forge/resources/statescript/resolvers/EntityPosition3DResolverResource.cs" id="10_position"]
 [ext_resource type="Script" uid="uid://b8sny7pwgn1jf" path="res://addons/forge/resources/statescript/resolvers/EffectResolverResource.cs" id="11_effect"]
 [ext_resource type="Script" uid="uid://dgv5tdqiqpixu" path="res://addons/forge/resources/statescript/resolvers/OwnershipResolverResource.cs" id="12_ownership"]
@@ -20,10 +21,6 @@
 [ext_resource type="Script" uid="uid://bmlwmm5o5prqv" path="res://addons/forge/resources/statescript/StatescriptResolverResource.cs" id="18_resolver"]
 [ext_resource type="Script" uid="uid://cqh4gqydenqoe" path="res://addons/forge/resources/statescript/StatescriptRegion.cs" id="19_region"]
 [ext_resource type="Resource" uid="uid://c5net14shdmg" path="res://forge_samples/demos/05_networked_statescript/abilities/shot_damage.tres" id="20_damage"]
-
-[sub_resource type="Curve" id="Curve_falloff"]
-_data = [Vector2(0, 1), 0.0, -1.8, 0, 1, Vector2(0.5, 0.1), -1.8, 0.0, 1, 1, Vector2(1, 0.1), 0.0, 0.0, 1, 0]
-point_count = 3
 
 [sub_resource type="Resource" id="Resource_to_launch"]
 script = ExtResource("4_connection")
@@ -158,6 +155,10 @@ script = ExtResource("3_binding")
 PropertyIndex = 1
 Resolver = SubResource("Resource_hit_target")
 
+[sub_resource type="Curve" id="Curve_falloff"]
+_data = [Vector2(0, 1), 0.0, -1.8, 0, 1, Vector2(0.5, 0.1), -1.8, 0.0, 1, 1, Vector2(1, 0.1), 0.0, 0.0, 1, 0]
+point_count = 3
+
 [sub_resource type="Resource" id="Resource_impact_position"]
 script = ExtResource("10_position")
 
@@ -221,6 +222,11 @@ RuntimeTypeName = "Gamesmiths.Forge.Godot.Core.Statescript.Nodes.Action.QueueFre
 PositionOffset = Vector2(1100, 200)
 PropertyBindings = Array[ExtResource("3_binding")]([SubResource("Resource_own_node_binding")])
 
+[sub_resource type="Resource" id="Resource_hit_region"]
+script = ExtResource("19_region")
+Kind = 2
+NodeIds = Array[String](["node_1"])
+
 [sub_resource type="Resource" id="Resource_launch_variable"]
 script = ExtResource("8_variable_definition")
 VariableName = "launch"
@@ -232,11 +238,6 @@ script = ExtResource("8_variable_definition")
 VariableName = "hit"
 ObjectTypeId = "Entity"
 InitialValue = null
-
-[sub_resource type="Resource" id="Resource_hit_region"]
-script = ExtResource("19_region")
-Kind = 2
-NodeIds = Array[String](["node_1"])
 
 [resource]
 script = ExtResource("1_graph")

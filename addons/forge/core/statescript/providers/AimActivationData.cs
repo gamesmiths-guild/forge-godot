@@ -1,7 +1,6 @@
 // Copyright © Gamesmiths Guild.
 
 using Godot;
-using GodotDictionary = Godot.Collections.Dictionary;
 
 namespace Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 
@@ -29,6 +28,8 @@ public readonly record struct AimActivationData(Vector3 Origin, Vector3 Directio
 	private const float DefaultMaxDistance = 1000.0f;
 
 	private const float DirectionEpsilon = 0.000001f;
+
+	private static readonly PhysicsIntersectRayResult3D _rayResult = new();
 
 	/// <summary>
 	/// Builds aim data from where a camera is looking, which is what a first or third person shooter wants.
@@ -149,14 +150,12 @@ public readonly record struct AimActivationData(Vector3 Origin, Vector3 Directio
 		}
 
 		var query = PhysicsRayQueryParameters3D.Create(from, to, collisionMask);
-		GodotDictionary result = world.DirectSpaceState.IntersectRay(query);
-
-		if (result.Count == 0)
+		if (!world.DirectSpaceState.IntersectRayInto(query, _rayResult))
 		{
 			return to;
 		}
 
 		hit = true;
-		return result["position"].AsVector3();
+		return _rayResult.Position;
 	}
 }

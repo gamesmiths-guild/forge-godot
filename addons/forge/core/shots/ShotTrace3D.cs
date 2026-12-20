@@ -7,7 +7,6 @@ using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Shots;
 using Godot;
-using GodotDictionary = Godot.Collections.Dictionary;
 using GodotRidArray = Godot.Collections.Array<Godot.Rid>;
 
 namespace Gamesmiths.Forge.Godot.Core.Shots;
@@ -22,6 +21,11 @@ internal static class ShotTrace3D
 	private const int ProbeSteps = 8;
 
 	private static readonly Dictionary<float, SphereShape3D> _spheres = [];
+
+	// Shared by every trace, so a trace allocates nothing. Each result is read before the next query runs.
+	private static readonly PhysicsCastMotionResult3D _motionResult = new();
+	private static readonly PhysicsIntersectShapeResult3D _overlapResult = new() { MaxIntersections = MaxSteps };
+	private static readonly PhysicsGetRestInfoResult3D _restResult = new();
 
 	// A projectile in flight a shot can hit, where the shooter saw it.
 	public readonly record struct Target(EntityShots Shots, ProjectileFlight Flight, System.Numerics.Vector3 Center);
@@ -295,39 +299,42 @@ internal static class ShotTrace3D
 		};
 
 		LagCompensationProxies.Refresh();
-		float[] fractions = world.DirectSpaceState.CastMotion(query);
 
-		if (fractions.Length < 2 || fractions[1] >= 1)
+		if (!world.DirectSpaceState.CastMotionInto(query, _motionResult) || _motionResult.UnsafeFraction >= 1)
 		{
 			return false;
 		}
+
+		float fraction = _motionResult.UnsafeFraction;
 
 		// What it stood in, which the sweep went past, is left out of the contact too.
 		var restExclusions = new GodotRidArray(exclusions);
 		query.Motion = Vector3.Zero;
 
-		foreach (GodotDictionary overlap in world.DirectSpaceState.IntersectShape(query, MaxSteps))
+		if (world.DirectSpaceState.IntersectShapeInto(query, _overlapResult))
 		{
-			restExclusions.Add(overlap["rid"].AsRid());
+			for (int i = 0; i < _overlapResult.GetIntersectionCount(); i++)
+			{
+				restExclusions.Add(_overlapResult.GetColliderRid(i));
+			}
 		}
 
-		query.Transform = new Transform3D(Basis.Identity, from + (motion * fractions[1]));
+		query.Transform = new Transform3D(Basis.Identity, from + (motion * fraction));
 		query.Exclude = restExclusions;
-		GodotDictionary rest = world.DirectSpaceState.GetRestInfo(query);
 
-		if (rest.Count == 0)
+		if (!world.DirectSpaceState.GetRestInfoInto(query, _restResult))
 		{
 			return false;
 		}
 
-		var node = GodotObject.InstanceFromId(rest["collider_id"].AsUInt64()) as Node3D;
+		var node = GodotObject.InstanceFromId(_restResult.ColliderId) as Node3D;
 		result = new RaycastResult3D(
-			rest["point"].AsVector3(),
-			rest["normal"].AsVector3(),
+			_restResult.Point,
+			_restResult.Normal,
 			node,
 			ForgeEntityBridge.TryGetEntityInHierarchy(node, out IForgeEntity? entity) ? entity : null,
-			length * fractions[1],
-			rest["rid"].AsRid());
+			length * fraction,
+			_restResult.ColliderRid);
 
 		return true;
 	}

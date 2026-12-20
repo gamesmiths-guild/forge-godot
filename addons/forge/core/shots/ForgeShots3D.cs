@@ -8,8 +8,6 @@ using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Shots;
 using Godot;
-using Godot.Collections;
-using GodotDictionary = Godot.Collections.Dictionary;
 using GodotRidArray = Godot.Collections.Array<Godot.Rid>;
 using NumericsVector3 = System.Numerics.Vector3;
 
@@ -30,6 +28,11 @@ namespace Gamesmiths.Forge.Godot.Core.Shots;
 public static class ForgeShots3D
 {
 	private static readonly SphereShape3D _splashSphere = new();
+
+	private static readonly PhysicsIntersectShapeResult3D _splashOverlaps = new()
+	{
+		MaxIntersections = ShotCommon.MaxSplashResults,
+	};
 
 	/// <summary>
 	/// Fires a hitscan from an entity: its pellets spread from the entity's seeded random, each hitting what is on its
@@ -225,9 +228,9 @@ public static class ForgeShots3D
 			var reached = new HashSet<IForgeEntity>(ReferenceEqualityComparer.Instance);
 			var exclusions = new GodotRidArray();
 
-			foreach (GodotDictionary overlap in Overlaps(world, query))
+			foreach (Node collider in Overlaps(world, query))
 			{
-				if (!ForgeEntityBridge.TryGetEntityInHierarchy(overlap["collider"].As<Node>(), out IForgeEntity? entity)
+				if (!ForgeEntityBridge.TryGetEntityInHierarchy(collider, out IForgeEntity? entity)
 					|| !reached.Add(entity)
 					|| (entity == instigator && !data.AffectsInstigator)
 					|| !ForgeEntityBridge.TryGetSpatialNode3D(entity, out Node3D? body))
@@ -276,19 +279,26 @@ public static class ForgeShots3D
 		return ForgeEntityBridge.TryGetSpatialNode3D(entity, out Node3D? node) ? node.GetWorld3D() : null;
 	}
 
-	// Every shape a blast reaches, however many: a full result asks again for more.
-	private static Array<GodotDictionary> Overlaps(World3D world, PhysicsShapeQueryParameters3D query)
+	// Every shape a blast reaches, however many: a full result asks again for more. Copied out of the shared result,
+	// because applying a blast's effects can run more queries.
+	private static List<Node> Overlaps(World3D world, PhysicsShapeQueryParameters3D query)
 	{
-		int max = ShotCommon.MaxSplashResults;
-		Array<GodotDictionary> overlaps = world.DirectSpaceState.IntersectShape(query, max);
+		world.DirectSpaceState.IntersectShapeInto(query, _splashOverlaps);
 
-		while (overlaps.Count == max)
+		while (_splashOverlaps.GetIntersectionCount() == _splashOverlaps.MaxIntersections)
 		{
-			max *= 2;
-			overlaps = world.DirectSpaceState.IntersectShape(query, max);
+			_splashOverlaps.MaxIntersections *= 2;
+			world.DirectSpaceState.IntersectShapeInto(query, _splashOverlaps);
 		}
 
-		return overlaps;
+		var colliders = new List<Node>(_splashOverlaps.GetIntersectionCount());
+
+		for (int i = 0; i < _splashOverlaps.GetIntersectionCount(); i++)
+		{
+			colliders.Add((Node)_splashOverlaps.GetCollider(i));
+		}
+
+		return colliders;
 	}
 
 	// Gives what the shot stopped on, if anything.

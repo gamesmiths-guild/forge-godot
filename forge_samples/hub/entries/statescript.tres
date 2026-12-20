@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DemoEntry" format=3]
+[gd_resource type="Resource" script_class="DemoEntry" format=3 uid="uid://c4x2ddvc4dl1e"]
 
 [ext_resource type="Script" uid="uid://dyn6clb7o4uop" path="res://forge_samples/hub/DemoEntry.cs" id="1_entry"]
 [ext_resource type="PackedScene" uid="uid://dtct8is60aoex" path="res://forge_samples/demos/03_statescript/scenes/sample_level.tscn" id="2_level"]

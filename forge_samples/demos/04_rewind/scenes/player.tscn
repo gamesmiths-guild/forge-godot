@@ -18,6 +18,11 @@ script = ExtResource("6_tags")
 ContainerTags = Array[String](["trait.flammable"])
 metadata/_custom_type_script = "uid://cw525n4mjqgw0"
 
+[sub_resource type="Resource" id="Resource_attr_Speed"]
+script = ExtResource("5_values")
+Default = 500
+Max = 2000
+
 [sub_resource type="Resource" id="Resource_blocking_tags"]
 script = ExtResource("6_tags")
 ContainerTags = Array[String](["movement.block"])
@@ -105,77 +110,70 @@ _data = {
 &"shoot": SubResource("Animation_shoot")
 }
 
-[sub_resource type="Resource" id="Resource_attr_Speed"]
-script = ExtResource("5_values")
-Default = 500
-Min = 0
-Max = 2000
-
-[node name="Player" type="CharacterBody3D" groups=["player"]]
+[node name="Player" type="CharacterBody3D" unique_id=1212275951 groups=["player"]]
 collision_layer = 2
 collision_mask = 5
 floor_block_on_wall = false
 
-[node name="Forge Entity" type="Node" parent="."]
+[node name="Forge Entity" type="Node" parent="." unique_id=1902077274]
 unique_name_in_owner = true
 script = ExtResource("3_entity")
 BaseTags = SubResource("Resource_tags")
 metadata/_custom_type_script = "uid://8uj04dfe8oql"
 
-[node name="Movement Attributes" type="Node" parent="Forge Entity"]
+[node name="Movement Attributes" type="Node" parent="Forge Entity" unique_id=59666260]
 script = ExtResource("4_attrset")
 AttributeSetClass = "MovementAttributes"
 InitialAttributeValues = Dictionary[String, ExtResource("5_values")]({
 "Speed": SubResource("Resource_attr_Speed")
-
 })
 metadata/_custom_type_script = "uid://cxihb42t2mfqi"
 
-[node name="Grant Abilities" type="Node" parent="Forge Entity"]
+[node name="Grant Abilities" type="Node" parent="Forge Entity" unique_id=280924042]
 script = ExtResource("7_effect")
 EffectData = ExtResource("8_grants")
 metadata/_custom_type_script = "uid://dps0oef50noil"
 
-[node name="Movement" type="Node" parent="Forge Entity"]
+[node name="Movement" type="Node" parent="Forge Entity" unique_id=268480554]
 script = ExtResource("9_movement")
 SpeedAttribute = "MovementAttributes.Speed"
 BlockingTags = SubResource("Resource_blocking_tags")
 FaceAim = true
 metadata/_custom_type_script = "uid://bu2rl26hcxgv1"
 
-[node name="Input" type="Node" parent="Forge Entity"]
+[node name="Input" type="Node" parent="Forge Entity" unique_id=1688011929]
 script = ExtResource("10_input")
 AimSource = 1
 AimCollisionMask = 1
 metadata/_custom_type_script = "uid://baro6rmmxgvso"
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1147659089]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 mesh = SubResource("CapsuleMesh_body")
 surface_material_override/0 = ExtResource("1_body")
 
-[node name="Facing" type="MeshInstance3D" parent="Body"]
+[node name="Facing" type="MeshInstance3D" parent="Body" unique_id=1195009361]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, -0.5)
 mesh = SubResource("CylinderMesh_facing")
 skeleton = NodePath("../..")
 surface_material_override/0 = ExtResource("1_body")
 
-[node name="Collision" type="CollisionShape3D" parent="."]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=210571991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="FireSfx" type="AudioStreamPlayer3D" parent="."]
+[node name="FireSfx" type="AudioStreamPlayer3D" parent="." unique_id=13236512]
 stream = ExtResource("12_fire_sfx")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1761745177]
 libraries/ = SubResource("AnimationLibrary_roll")
 
-[node name="DashSfx" type="AudioStreamPlayer3D" parent="."]
+[node name="DashSfx" type="AudioStreamPlayer3D" parent="." unique_id=1201146223]
 stream = ExtResource("11_woosh")
 
-[node name="ShotSfx" type="AudioStreamPlayer3D" parent="."]
+[node name="ShotSfx" type="AudioStreamPlayer3D" parent="." unique_id=368577258]
 stream = ExtResource("14_shot")
 volume_db = -4.0
 
-[node name="FxPlayer" type="AnimationPlayer" parent="."]
+[node name="FxPlayer" type="AnimationPlayer" parent="." unique_id=1036308630]
 libraries/ = SubResource("AnimationLibrary_fx")

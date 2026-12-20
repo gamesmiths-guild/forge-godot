@@ -478,7 +478,7 @@ Interrupt = false
 CueTag = "cue.vfx.hit"
 metadata/_custom_type_script = "uid://d3v5ni4eocbqr"
 
-[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("Session", "Skill1View", "Skill2View", "Skill3View", "Skill4View", "TagsView")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1282502253 node_paths=PackedStringArray("Session", "Skill1View", "Skill2View", "Skill3View", "Skill4View", "TagsView")]
 script = ExtResource("59_hud")
 Session = NodePath("../Session")
 ProjectileAbility = ExtResource("60_projectile")
@@ -491,7 +491,7 @@ Skill3View = NodePath("ActionBar/Shield")
 Skill4View = NodePath("ActionBar/Thorns")
 TagsView = NodePath("TagsView")
 
-[node name="ActionBar" type="HBoxContainer" parent="HUD"]
+[node name="ActionBar" type="HBoxContainer" parent="HUD" unique_id=563136558]
 custom_minimum_size = Vector2(200, 40)
 anchors_preset = 7
 anchor_left = 0.5
@@ -505,23 +505,23 @@ grow_horizontal = 2
 grow_vertical = 0
 alignment = 1
 
-[node name="Projectile" parent="HUD/ActionBar" instance=ExtResource("58_action_bar")]
+[node name="Projectile" parent="HUD/ActionBar" unique_id=1484599817 instance=ExtResource("58_action_bar")]
 layout_mode = 2
 KeyText = "LMB"
 
-[node name="Dash" parent="HUD/ActionBar" instance=ExtResource("58_action_bar")]
+[node name="Dash" parent="HUD/ActionBar" unique_id=564255576 instance=ExtResource("58_action_bar")]
 layout_mode = 2
 KeyText = "SPC"
 
-[node name="Shield" parent="HUD/ActionBar" instance=ExtResource("58_action_bar")]
+[node name="Shield" parent="HUD/ActionBar" unique_id=797792523 instance=ExtResource("58_action_bar")]
 layout_mode = 2
 KeyText = "3"
 
-[node name="Thorns" parent="HUD/ActionBar" instance=ExtResource("58_action_bar")]
+[node name="Thorns" parent="HUD/ActionBar" unique_id=1102083888 instance=ExtResource("58_action_bar")]
 layout_mode = 2
 KeyText = "-"
 
-[node name="TagsView" type="Label" parent="HUD"]
+[node name="TagsView" type="Label" parent="HUD" unique_id=363820337]
 offset_right = 40.0
 offset_bottom = 23.0
 theme_override_colors/font_color = Color(0.05908472, 0.0017870708, 0.2683399, 1)
@@ -537,6 +537,7 @@ metadata/_custom_type_script = "uid://q6o53xlqjkod"
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=577236520]
 offset = Vector2(260, 0)
+transform = Transform2D(1, 0, 0, 1, 260, 0)
 script = ExtResource("54_overlay")
 metadata/_custom_type_script = "uid://bb4otufv1nl1v"
 
@@ -571,25 +572,25 @@ text = "127.0.0.1"
 placeholder_text = "Server address"
 alignment = 1
 
-[node name="Settings" type="HBoxContainer" parent="Menu/Panel/Box"]
+[node name="Settings" type="HBoxContainer" parent="Menu/Panel/Box" unique_id=414005790]
 layout_mode = 2
 alignment = 1
 
-[node name="PortLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+[node name="PortLabel" type="Label" parent="Menu/Panel/Box/Settings" unique_id=2147343444]
 layout_mode = 2
 text = "Port"
 
-[node name="Port" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+[node name="Port" type="SpinBox" parent="Menu/Panel/Box/Settings" unique_id=786662522]
 layout_mode = 2
 min_value = 1.0
 max_value = 65535.0
 value = 7777.0
 
-[node name="PlayersLabel" type="Label" parent="Menu/Panel/Box/Settings"]
+[node name="PlayersLabel" type="Label" parent="Menu/Panel/Box/Settings" unique_id=1149738443]
 layout_mode = 2
 text = "Players"
 
-[node name="Players" type="SpinBox" parent="Menu/Panel/Box/Settings"]
+[node name="Players" type="SpinBox" parent="Menu/Panel/Box/Settings" unique_id=696883120]
 layout_mode = 2
 min_value = 2.0
 max_value = 20.0

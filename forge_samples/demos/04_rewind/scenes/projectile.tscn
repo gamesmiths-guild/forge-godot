@@ -22,29 +22,29 @@ height = 0.6
 albedo_color = Color(0.9019608, 0.7647059, 0, 1)
 roughness = 0.6
 
-[node name="Projectile" type="CharacterBody3D"]
+[node name="Projectile" type="CharacterBody3D" unique_id=641435509]
 collision_layer = 8
 collision_mask = 5
 motion_mode = 1
 
-[node name="Forge Entity" type="Node" parent="."]
+[node name="Forge Entity" type="Node" parent="." unique_id=1948965512]
 unique_name_in_owner = true
 script = ExtResource("1_entity")
 metadata/_custom_type_script = "uid://8uj04dfe8oql"
 
-[node name="Grant Abilities" type="Node" parent="Forge Entity"]
+[node name="Grant Abilities" type="Node" parent="Forge Entity" unique_id=1311800348]
 script = ExtResource("2_effect")
 EffectData = ExtResource("3_grants")
 metadata/_custom_type_script = "uid://dps0oef50noil"
 
-[node name="Movement" type="Node" parent="Forge Entity"]
+[node name="Movement" type="Node" parent="Forge Entity" unique_id=2094475080]
 script = ExtResource("4_movement")
 BlockingTags = SubResource("Resource_blocking_tags")
 metadata/_custom_type_script = "uid://bu2rl26hcxgv1"
 
-[node name="Collision" type="CollisionShape3D" parent="."]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1131026204]
 shape = SubResource("SphereShape3D_body")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=586775603]
 mesh = SubResource("SphereMesh_body")
 surface_material_override/0 = SubResource("StandardMaterial3D_body")

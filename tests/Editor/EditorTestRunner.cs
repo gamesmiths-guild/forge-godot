@@ -81,9 +81,7 @@ internal static class EditorTestRunner
 			WriteReport(results);
 			exitCode = failed == 0 ? 0 : 1;
 		}
-#pragma warning disable CA1031 // Discovery or reporting failing is a run failure, not a reason to hang the editor.
 		catch (Exception ex)
-#pragma warning restore CA1031
 		{
 			GD.PrintErr($"FATAL: the editor test run did not complete: {ex}");
 			GD.Print("RESULT: FAIL");
@@ -120,18 +118,16 @@ internal static class EditorTestRunner
 			// A test of the editor's global state - project settings, say - has no dock to drive and takes no context.
 			object[] arguments = test.GetParameters().Length == 0 ? [] : [new EditorTestContext(dock, undoRedo)];
 			test.Invoke(null, arguments);
-			return new EditorTestResult(test.DeclaringType!.FullName!, name, stopwatch.Elapsed, null);
+			return new EditorTestResult(test.DeclaringType.FullName!, name, stopwatch.Elapsed, null);
 		}
-#pragma warning disable CA1031 // A failing test is reported, never allowed to take the runner down with it.
 		catch (Exception ex)
-#pragma warning restore CA1031
 		{
 			// Reflection wraps whatever the test threw, and the wrapper carries none of the useful detail.
 			Exception failure = ex is TargetInvocationException { InnerException: not null } wrapper
 				? wrapper.InnerException!
 				: ex;
 
-			return new EditorTestResult(test.DeclaringType!.FullName!, name, stopwatch.Elapsed, failure);
+			return new EditorTestResult(test.DeclaringType.FullName!, name, stopwatch.Elapsed, failure);
 		}
 	}
 

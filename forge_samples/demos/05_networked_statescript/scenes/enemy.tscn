@@ -5,16 +5,16 @@
 [ext_resource type="Resource" uid="uid://c5net8egrant" path="res://forge_samples/demos/05_networked_statescript/abilities/enemy_grants.tres" id="3_grants"]
 [ext_resource type="Script" uid="uid://c5net8label" path="res://forge_samples/demos/05_networked_statescript/scripts/EffectsLabel.cs" id="4_effects_label"]
 
-[node name="Enemy" instance=ExtResource("1_enemy")]
+[node name="Enemy" unique_id=1919920758 instance=ExtResource("1_enemy")]
 script = ExtResource("2_puppet")
 
-[node name="Forge Entity" parent="." index="1"]
+[node name="Forge Entity" parent="." index="1" unique_id=1170851664]
 Networked = true
 
-[node name="Grant Abilities" parent="Forge Entity" index="4"]
+[node name="Grant Abilities" parent="Forge Entity" index="4" unique_id=1110475009]
 EffectData = ExtResource("3_grants")
 
-[node name="EffectsLabel" type="Label3D" parent="." index="9"]
+[node name="EffectsLabel" type="Label3D" parent="." index="9" unique_id=171252741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
 pixel_size = 0.006
 billboard = 1

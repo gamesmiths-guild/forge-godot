@@ -15,7 +15,7 @@ The finished version ships with the samples as **Demo 00 — Quick Start** (`for
 
 ## Before you start
 
-You need **Godot 4.7+ .NET** and the **.NET 8 SDK** or later. Install **Forge Gameplay System** from the editor's **Asset Store** tab, build once, and enable the plugin under **Project Settings → Plugins**. The [installation guide](installation.md) has the details.
+You need **Godot 4.8+ .NET** and the **.NET 10 SDK** or later. Install **Forge Gameplay System** from the editor's **Asset Store** tab, build once, and enable the plugin under **Project Settings → Plugins**. The [installation guide](installation.md) has the details.
 
 Forge works on any node, but this guide assumes a fresh 2D project. Create the folders `attributes/`, `effects/`, `abilities/`, `scenes/` and `scripts/` to match the sample's layout.
 

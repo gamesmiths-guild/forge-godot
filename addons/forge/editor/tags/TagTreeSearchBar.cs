@@ -24,8 +24,6 @@ internal sealed partial class TagTreeSearchBar : HBoxContainer, ISerializationLi
 	private LineEdit? _searchField;
 	private SearchableOptionButton? _sourcePicker;
 
-	private string? _selectedReference;
-
 	/// <summary>
 	/// Raised when the search term or the selected source changes.
 	/// </summary>
@@ -67,15 +65,18 @@ internal sealed partial class TagTreeSearchBar : HBoxContainer, ISerializationLi
 	public bool SourcePickerEnabled { get; set; } = true;
 
 	/// <summary>
-	/// Gets the selected reference, treating an empty one as no selection at all.
+	/// Gets or sets the selected reference, treating an empty one as no selection at all.
 	/// </summary>
 	/// <remarks>
 	/// Reloading the C# assembly round-trips this field through Godot, which hands a <see langword="null"/> string back
 	/// as an empty one. An empty reference matches no source, so without this every consumer would read it as "narrowed
 	/// to a source that does not exist" and show nothing.
 	/// </remarks>
-	private string? NormalizedSelectedReference =>
-		string.IsNullOrEmpty(_selectedReference) ? null : _selectedReference;
+	private string? NormalizedSelectedReference
+	{
+		get =>
+		string.IsNullOrEmpty(field) ? null : field; set;
+	}
 
 	public override void _Ready()
 	{
@@ -137,15 +138,9 @@ internal sealed partial class TagTreeSearchBar : HBoxContainer, ISerializationLi
 			}
 		}
 
-		if (_searchField is not null)
-		{
-			_searchField.TextChanged += OnSearchTextChanged;
-		}
+		_searchField?.TextChanged += OnSearchTextChanged;
 
-		if (_sourcePicker is not null)
-		{
-			_sourcePicker.ItemSelected += OnSourceSelected;
-		}
+		_sourcePicker?.ItemSelected += OnSourceSelected;
 	}
 
 	/// <summary>
@@ -184,7 +179,7 @@ internal sealed partial class TagTreeSearchBar : HBoxContainer, ISerializationLi
 
 		if (selectedIndex == 0)
 		{
-			_selectedReference = null;
+			NormalizedSelectedReference = null;
 		}
 
 		_sourcePicker.Selected = selectedIndex;
@@ -234,7 +229,7 @@ internal sealed partial class TagTreeSearchBar : HBoxContainer, ISerializationLi
 	{
 		IReadOnlyList<SourceEntry> sources = ForgeTagsRegistry.Sources;
 
-		_selectedReference = index > 0 && index <= sources.Count ? sources[(int)index - 1].Reference : null;
+		NormalizedSelectedReference = index > 0 && index <= sources.Count ? sources[(int)index - 1].Reference : null;
 
 		FilterChanged?.Invoke();
 	}

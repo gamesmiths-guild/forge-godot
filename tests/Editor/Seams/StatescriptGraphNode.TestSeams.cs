@@ -1,6 +1,7 @@
 // Copyright © Gamesmiths Guild.
 
 #if TOOLS
+using Gamesmiths.Forge.Godot.Resources.Statescript;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
@@ -37,6 +38,48 @@ public partial class StatescriptGraphNode
 		_widthBeforeResize = CustomMinimumSize.X;
 		OnResizeRequest(new Vector2(width, 0));
 		OnResizeEnd(new Vector2(width, 0));
+	}
+
+	/// <summary>
+	/// Right-clicks an input row, as the mouse does: the row emits gui_input with a right-button press.
+	/// </summary>
+	/// <param name="index">The input slot.</param>
+	/// <returns>The context menu the click opened.</returns>
+	internal PopupMenu TestOnlyRightClickInput(int index)
+	{
+		FoldableContainer foldable =
+			_inputPropertyFoldables[new PropertySlotKey(StatescriptPropertyDirection.Input, index)].Foldable;
+
+		foldable.EmitSignal(
+			Control.SignalName.GuiInput,
+			new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
+
+		return foldable.GetNode<PopupMenu>(InputContextMenuName);
+	}
+
+	/// <summary>
+	/// Right-clicks an input row and picks Copy Value or Paste Value from its menu.
+	/// </summary>
+	/// <param name="index">The input slot.</param>
+	/// <param name="paste"><see langword="true"/> for Paste Value, <see langword="false"/> for Copy Value.</param>
+	internal void TestOnlyPickInputMenu(int index, bool paste)
+	{
+		PopupMenu menu = TestOnlyRightClickInput(index);
+		menu.EmitSignal(PopupMenu.SignalName.IdPressed, paste ? PasteValueId : CopyValueId);
+		menu.Hide();
+	}
+
+	/// <summary>
+	/// Returns whether an input row's Paste Value item is enabled.
+	/// </summary>
+	/// <param name="index">The input slot.</param>
+	/// <returns><see langword="true"/> when the clipboard can be pasted into the slot.</returns>
+	internal bool TestOnlyCanPasteInput(int index)
+	{
+		PopupMenu menu = TestOnlyRightClickInput(index);
+		bool enabled = !menu.IsItemDisabled(menu.GetItemIndex(PasteValueId));
+		menu.Hide();
+		return enabled;
 	}
 }
 #endif
