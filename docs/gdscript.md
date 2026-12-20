@@ -391,11 +391,13 @@ A scripted ability isn't copied to mirrors the way a [Statescript graph](network
 
 **Effect context data.** The context data an effect was applied with stays on the server unless it's [registered](networking.md#effects-on-a-client), which is all a GDScript execution needs. For clients' copies of the effects to hold it too, turn on **Replicate Script Context Data** on the `ForgeNetworkSession`, on both ends. It covers what `ApplyTo` applies: the simple types it applies as C# types, and anything else in a `Variant`, which travels as Godot serializes it, without objects. A type C# registers with `RegisterEffectContext` keeps that registration.
 
-One thing still needs a little C#, because Godot doesn't expose C# events to GDScript:
+**Input events.** A discrete choice that isn't an input action, such as a menu pick or an emote, triggers abilities as an [input event](networking.md#what-a-client-sends). List the tags players may raise under **Input Event Tags** on the `ForgeNetworkSession`, on both ends, then raise one from a script:
 
-- **Input events.** Raising the input events a client may send happens in the session's `InputTaken` event (see [What a client sends](networking.md#what-a-client-sends)). Abilities bound to an input action don't need it.
+```gdscript
+session.RaiseInputEvent("input.emote.wave")
+```
 
-It takes a few lines of C#, as the example in [Networking](networking.md) shows.
+A client sends it with its next tick's input, and its predicted player raises it in that tick, as the server's copy does. The server, and a game offline, raise it in the next tick of the session's `LocalPlayer`. Abilities bound to an input action don't need it.
 
 ## Limitations
 

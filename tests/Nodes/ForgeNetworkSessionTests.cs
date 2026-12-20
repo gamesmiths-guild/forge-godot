@@ -904,6 +904,34 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task An_input_event_a_client_raises_reaches_its_player_on_both_ends_when_it_s_allowed()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity predicted) = await JoinPlayer(pair, _ => { });
+		TagsManager tags = ForgeManagers.Instance.TagsManager;
+		int servedHeard = 0;
+		int predictedHeard = 0;
+		served.Events.Subscribe(Tag.RequestTag(tags, "event.arena.frag"), _ => servedHeard++);
+		predicted.Events.Subscribe(Tag.RequestTag(tags, "event.arena.frag"), _ => predictedHeard++);
+		served.Events.Subscribe(Tag.RequestTag(tags, "event.death"), _ => servedHeard += 100);
+		predicted.Events.Subscribe(Tag.RequestTag(tags, "event.death"), _ => predictedHeard += 100);
+
+		pair.Client.RaiseInputEvent("event.arena.frag");
+		pair.Client.RaiseInputEvent("event.death");
+		await Pair.RunUntil(() => servedHeard > 0, frames: 300);
+		await Pair.RunUntil(() => false, frames: 10);
+
+		servedHeard.Should().Be(1, "the server raises the allowed event once, and never the other");
+		predictedHeard.Should().BeGreaterThanOrEqualTo(1, "the client raises it as the tick begins")
+			.And.BeLessThan(100, "a tag outside Input Event Tags isn't raised");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_client_with_other_effect_codecs_is_refused()
 	{
 		using var pair = new Pair(EffectsManifest(), EffectsManifest());

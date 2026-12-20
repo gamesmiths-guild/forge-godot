@@ -13,6 +13,7 @@ using Gamesmiths.Forge.Godot.Scripting;
 using Gamesmiths.Forge.Networking;
 using Gamesmiths.Forge.Networking.Replication;
 using Gamesmiths.Forge.Statescript;
+using Gamesmiths.Forge.Tags;
 using Godot;
 using Node = Godot.Node;
 using NumericsQuaternion = System.Numerics.Quaternion;
@@ -98,6 +99,8 @@ public partial class ForgeNetworkSession : Node
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
 	private readonly HashSet<Type> _effectContextTypes = [];
+	private readonly List<Tag> _queuedInputEvents = [];
+	private readonly Dictionary<long, ushort[]> _inputEventsByTick = [];
 	private readonly ReplicationHost _host;
 	private readonly ClockDilation _dilation = new();
 	private readonly Dictionary<IForgeEntity, BodyState> _shownBefore = [];
@@ -108,6 +111,7 @@ public partial class ForgeNetworkSession : Node
 	private ConditionedTransport? _conditioned;
 	private InterpolationClock? _shown;
 	private bool _compensating;
+	private TagContainer? _inputEvents;
 	private double _shownDelayTicks;
 	private double _lastStatsAt;
 	private long _lastBytesSent;
@@ -195,6 +199,15 @@ public partial class ForgeNetworkSession : Node
 	/// </summary>
 	[Export]
 	public bool ReplicateScriptContextData { get; set; }
+
+	/// <summary>
+	/// Gets or sets the tags a player may raise as input events with <see cref="RaiseInputEvent"/>, children included.
+	/// The server raises only these from what a client sends, so a client can't trigger an ability meant for a server
+	/// event. Set it alike on both ends. Left empty, the server raises none, and <see cref="InputTaken"/> is the place
+	/// to raise them.
+	/// </summary>
+	[Export]
+	public ForgeTagContainer? InputEventTags { get; set; }
 
 	/// <summary>
 	/// Gets or sets the entity this machine's player controls, whose input a client sends up each tick. The session
@@ -476,6 +489,35 @@ public partial class ForgeNetworkSession : Node
 	}
 
 	/// <summary>
+	/// Raises an input event of this machine's player, such as a menu choice: an event with the tag and the player as
+	/// source and target, which abilities triggered by the tag activate from, raised in the input stage of the player's
+	/// next tick. A client sends it with that tick's input and predicts it, so the ability starts in the same tick on
+	/// both ends, and a correction that runs the tick again raises it again. The server, and a game offline, raise it
+	/// in <see cref="LocalPlayer"/>'s next tick. A tag that isn't under <see cref="InputEventTags"/> is not raised.
+	/// </summary>
+	/// <param name="tag">The event's tag.</param>
+	public void RaiseInputEvent(string tag)
+	{
+		TagsManager tagsManager = ForgeManagers.Instance.TagsManager;
+		var eventTag = Tag.RequestTag(tagsManager, tag);
+
+		if ((_inputEvents ?? InputEventTags?.GetTagContainer()) is not TagContainer allowed
+			|| !eventTag.MatchesAny(allowed))
+		{
+			GD.PushWarning($"Forge: {Name} didn't raise the input event '{tag}': it isn't under Input Event Tags.");
+			return;
+		}
+
+		if (Mode == NetworkMode.Client)
+		{
+			_queuedInputEvents.Add(eventTag);
+			return;
+		}
+
+		LocalPlayer?.Input?.SubmitEvent(eventTag);
+	}
+
+	/// <summary>
 	/// Hosts a session on <see cref="Port"/>.
 	/// </summary>
 	/// <param name="dedicated">Whether this machine shows nothing, so the presentation passes are skipped.</param>
@@ -511,6 +553,7 @@ public partial class ForgeNetworkSession : Node
 		Session.PeerLeft += OnPeerLeft;
 		Session.InputTaken += OnInputTaken;
 		Session.Replication!.BodySource = CaptureBody;
+		_inputEvents = InputEventTags?.GetTagContainer();
 		Session.Replication.DefaultEffectVisibility = ForgeSettings.DefaultEffectVisibility;
 		Session.Replication.LagCompensation.MaxRewindSeconds = MaxRewindMs / 1000.0;
 		Session.Replication.SendInterval = (int)SendRate;
@@ -588,6 +631,7 @@ public partial class ForgeNetworkSession : Node
 		Session.Mirror.Spawned += OnMirrorSpawned;
 		Session.Mirror.Corrected += OnCorrected;
 		Session.Mirror.Replayed += OnReplayed;
+		_inputEvents = InputEventTags?.GetTagContainer();
 		Session.Mirror.EnteredLimbo += OnEnteredLimbo;
 		Session.Mirror.LeftLimbo += OnLeftLimbo;
 		_shown = new InterpolationClock(Clock);
@@ -655,6 +699,9 @@ public partial class ForgeNetworkSession : Node
 		Clock = null;
 		_cosmetics.Clear();
 		_firstCompensatedTicks.Clear();
+		_queuedInputEvents.Clear();
+		_inputEventsByTick.Clear();
+		_inputEvents = null;
 		_limbo.Clear();
 		_lastStatsAt = 0;
 		_lastBytesSent = 0;
@@ -782,7 +829,7 @@ public partial class ForgeNetworkSession : Node
 		{
 			// The tree is as the last step left it, so this is that tick's state.
 			Session.Replication!.Send(Clock.Tick - 1);
-			Session.TakeInput(Clock.Tick);
+			Session.TakeInput(Clock.Tick, _inputEvents);
 			return;
 		}
 
@@ -1351,13 +1398,58 @@ public partial class ForgeNetworkSession : Node
 
 		for (long tick = step.FirstTick; tick < step.NextTick; tick++)
 		{
+			EntityInput? input = LocalPlayer?.Input;
+
+			// A tick sent again after the clock steered back keeps its events, and queued ones wait for input to go
+			// out with, going into the player's input for its input stage to raise.
+			_inputEventsByTick.TryGetValue(tick, out ushort[]? events);
+
+			// A command carries only so many, so a burst goes out over the ticks that follow.
+			int room = InputCodec.MaxEventsPerCommand - (events?.Length ?? 0);
+
+			if (input is not null && _queuedInputEvents.Count > 0 && room > 0)
+			{
+				TagsManager tagsManager = ForgeManagers.Instance.TagsManager;
+				var indices = new List<ushort>(events ?? []);
+				int taken = Math.Min(room, _queuedInputEvents.Count);
+
+				for (int i = 0; i < taken; i++)
+				{
+					input.SubmitEvent(_queuedInputEvents[i]);
+					indices.Add(InputCommand.EventIndex(tagsManager, _queuedInputEvents[i]));
+				}
+
+				events = [.. indices];
+				_queuedInputEvents.RemoveRange(0, taken);
+				_inputEventsByTick[tick] = events;
+			}
+
 			Session.Mirror!.Predict(tick, Clock.FixedDeltaTime);
 
-			if (LocalPlayer?.Input is EntityInput input)
+			if (input is not null)
 			{
 				// The server tests this tick's shots against the entities this client mirrors as they're shown now.
 				Session.SendInput(
-					new InputCommand(tick, input.Current) { ViewDelay = _shown is null ? 0 : tick - _shown.Tick });
+					new InputCommand(tick, input.Current, events ?? [])
+					{
+						ViewDelay = _shown is null ? 0 : tick - _shown.Tick,
+					});
+			}
+		}
+
+		// A correction never goes back further than the ticks the predicted entities keep.
+		if (_inputEventsByTick.Count > 0)
+		{
+			int kept = Session.Mirror!.PredictionHistoryTicks > 0
+				? Session.Mirror.PredictionHistoryTicks
+				: (int)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead));
+
+			foreach (long tick in _inputEventsByTick.Keys)
+			{
+				if (tick < step.NextTick - kept)
+				{
+					_inputEventsByTick.Remove(tick);
+				}
 			}
 		}
 
