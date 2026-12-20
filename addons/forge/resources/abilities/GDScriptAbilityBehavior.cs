@@ -2,17 +2,16 @@
 
 using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Godot.Scripting;
-using Gamesmiths.Forge.Tags;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Resources.Abilities;
 
 /// <summary>
 /// A <see cref="ForgeAbilityBehavior"/> written in GDScript: <see cref="Behavior"/> holds a resource whose script
-/// extends <c>ForgeAbilityScript</c>, and every instance of the ability runs its own copy of it. Activation data of any
-/// type reaches the script converted for GDScript, so the aim an input binding builds arrives as a dictionary with
-/// <c>origin</c>, <c>direction</c> and <c>target_point</c>. An event trigger only fires on events raised with a
-/// <see cref="Variant"/> payload, as GDScript raises them.
+/// extends <c>ForgeAbilityScript</c>, and every instance of the ability runs its own copy of it. Activation data and
+/// event payloads of any type reach the script converted for GDScript, so the aim an input binding builds arrives as a
+/// dictionary with <c>origin</c>, <c>direction</c> and <c>target_point</c>, and an event trigger fires on any event
+/// with its tag, from GDScript or C#.
 /// </summary>
 /// <remarks>
 /// <para>GDScript cannot extend a C# class, so this bridges the two: it forwards the ability's callbacks to the
@@ -37,12 +36,7 @@ public partial class GDScriptAbilityBehavior : ForgeAbilityBehavior
 		return script.Call(_isPredicted).AsBool() ? new PredictedScriptBehavior(script) : new ScriptBehavior(script);
 	}
 
-	public override AbilityTriggerData CreateEventTrigger(Tag triggerTag, int priority)
-	{
-		return AbilityTriggerData.ForEvent<Variant>(triggerTag, priority);
-	}
-
-	private class ScriptBehavior(Resource script) : IAbilityBehavior<Variant>
+	private class ScriptBehavior(Resource script) : IAbilityBehavior
 	{
 		private static readonly StringName _onStarted = "_on_started";
 		private static readonly StringName _onEnded = "_on_ended";
@@ -55,13 +49,8 @@ public partial class GDScriptAbilityBehavior : ForgeAbilityBehavior
 
 		public void OnStarted(AbilityBehaviorContext context)
 		{
-			OnStarted(context, ScriptValues.ToVariant(context.UntypedData));
-		}
-
-		public void OnStarted(AbilityBehaviorContext context, Variant data)
-		{
-			_data = data;
-			Script.Call(_onStarted, new ForgeAbilityContext { Context = context, Data = data });
+			_data = ScriptValues.ToVariant(context.UntypedData);
+			Script.Call(_onStarted, new ForgeAbilityContext { Context = context, Data = _data });
 		}
 
 		public void OnEnded(AbilityBehaviorContext context)

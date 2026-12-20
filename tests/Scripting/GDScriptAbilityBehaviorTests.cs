@@ -9,9 +9,12 @@ using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Duration;
 using Gamesmiths.Forge.Effects.Magnitudes;
 using Gamesmiths.Forge.Effects.Modifiers;
+using Gamesmiths.Forge.Events;
+using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
+using Gamesmiths.Forge.Tags;
 using GdUnit4;
 using Godot;
 
@@ -137,6 +140,41 @@ public class GDScriptAbilityBehaviorTests
 			Log(entity).Where(x => x.StartsWith("started", System.StringComparison.Ordinal)).Should().Equal(
 				"started level=1 committed=true data=(1.0, 0.0, 0.0)",
 				"started level=1 committed=true data=fire");
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void Events_raised_from_csharp_trigger_the_script_with_their_payload_converted()
+	{
+		var script = (Resource)Inline("""
+			extends ForgeAbilityScript
+
+			func _on_started(context: ForgeAbilityContext) -> void:
+				var owner: ForgeEntity = context.Owner
+				var heard: Array = owner.get_meta("heard", [])
+				heard.append(context.Data.kind if context.Data != null else "none")
+				owner.set_meta("heard", heard)
+			""").New().AsGodotObject();
+		ForgeAbilityData ability = Ability(script);
+		ability.TriggerSource = TriggerSource.Event;
+		ability.TriggerTag = new ForgeTag { Tag = "event.damage.taken" };
+		ForgeEntity entity = Entity(ability, out AbilityHandle handle);
+		TagContainer damageTaken = Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.damage.taken")
+			.GetSingleTagContainer()!;
+
+		try
+		{
+			entity.Events.Raise(new EventData<Damage> { EventTags = damageTaken, Payload = new Damage("frost") });
+			handle.Cancel();
+			entity.Events.Raise(new EventData { EventTags = damageTaken });
+			handle.Cancel();
+
+			entity.GetMeta("heard").AsStringArray().Should().Equal("frost", "none");
 		}
 		finally
 		{
@@ -272,6 +310,8 @@ public class GDScriptAbilityBehaviorTests
 	{
 		return [.. entity.GetMeta("log").AsGodotArray().Select(x => x.AsString())];
 	}
+
+	private sealed record Damage(string Kind);
 
 	private sealed class TestScriptAttributes : AttributeSet
 	{

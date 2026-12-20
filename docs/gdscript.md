@@ -163,7 +163,7 @@ func _on_started(context: ForgeAbilityContext) -> void:
 	...
 ```
 
-A scripted ability only triggers on events raised with a GDScript payload. `RaiseEvent` always raises one, even when the payload is `null`, so any event raised from GDScript works. An event raised from C# with a typed payload doesn't trigger it.
+Any event with the trigger's tag triggers the ability, whether GDScript raised it with `RaiseEvent` or C# raised it with a typed payload of its own, which arrives [converted](#values-from-c).
 
 ### Aim from Input
 
