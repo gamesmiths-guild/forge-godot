@@ -242,8 +242,8 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		Dictionary<string, float> scores = [];
 		if (_isFiltering)
 		{
-			using var fuzzySearch = new FuzzySearch();
 			string[] names = [.. discoveredTypes.Select(typeInfo => typeInfo.DisplayName), "Exit", "Exit Node"];
+			using var fuzzySearch = new FuzzySearch { MaxResults = names.Length };
 
 			foreach (FuzzySearchMatch match in fuzzySearch.SearchAll(filter, names))
 			{
