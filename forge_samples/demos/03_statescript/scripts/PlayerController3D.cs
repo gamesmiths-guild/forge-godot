@@ -95,9 +95,11 @@ public partial class PlayerController3D : CharacterBody3D
 			(ThornsAbility, Skill4View, null),
 		];
 
-		_skillSlots = [.. configs
+		_skillSlots = [
+			.. configs
 			.Where(x => x.Data is not null)
-			.Select(x => SkillSlot.Create(forgeEntity, x.Data!, x.View, x.Action))];
+			.Select(x => SkillSlot.Create(forgeEntity, x.Data!, x.View, x.Action)),
+		];
 	}
 
 	// Abilities fire from unhandled input so a focused Control consumes the event first. Aim is where the mouse

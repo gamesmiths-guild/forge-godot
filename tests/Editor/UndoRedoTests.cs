@@ -191,8 +191,10 @@ internal static class UndoRedoTests
 			builder.AppendLine(")");
 		}
 
-		List<string> connections = [.. graph.Connections.Select(connection =>
-			$"conn({connection.FromNode}:{connection.OutputPort}->{connection.ToNode}:{connection.InputPort})")];
+		List<string> connections = [
+			.. graph.Connections.Select(connection =>
+			$"conn({connection.FromNode}:{connection.OutputPort}->{connection.ToNode}:{connection.InputPort})"),
+		];
 
 		connections.Sort(StringComparer.Ordinal);
 

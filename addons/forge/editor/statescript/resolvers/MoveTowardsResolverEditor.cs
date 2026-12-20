@@ -64,7 +64,7 @@ internal sealed partial class MoveTowardsResolverEditor : TernaryNestedResolverE
 				typeof(double),
 				typeof(SysVector2),
 				typeof(SysVector3),
-				typeof(SysVector4)
+				typeof(SysVector4),
 			];
 		}
 		else

@@ -61,12 +61,14 @@ public class ResolverResourceConformanceTests
 	[RequireGodotRuntime]
 	public void Resolver_type_ids_are_unique()
 	{
-		List<(string TypeName, string ResolverTypeId)> declared = [.. ResolverResources
+		List<(string TypeName, string ResolverTypeId)> declared = [
+			.. ResolverResources
 			.Select(data => (string)data[0])
 			.Select(typeName => (
 				TypeName: typeName,
 				((StatescriptResolverResource)Activator.CreateInstance(
-					PluginTypes.Resolve(typeName))!).ResolverTypeId))];
+					PluginTypes.Resolve(typeName))!).ResolverTypeId)),
+		];
 
 		IEnumerable<string> duplicates = declared
 			.GroupBy(entry => entry.ResolverTypeId, StringComparer.Ordinal)

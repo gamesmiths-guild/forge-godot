@@ -200,8 +200,8 @@ public partial class ForgeProjectile2D : Area2D, IInstantiationReceiver
 			ForgeEntity? compensated = ForgeEntityBridge.TryGetEntity(this, out IForgeEntity? own)
 				&& own is ForgeEntity entity
 				&& entity.BeginCompensation()
-				? entity
-				: null;
+					? entity
+					: null;
 
 			try
 			{

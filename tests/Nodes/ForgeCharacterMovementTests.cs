@@ -691,8 +691,10 @@ public class ForgeCharacterMovementTests
 	// body has landed since, so its floor contact has to come back with the restore.
 	private static void ReplayEachTickOfTheFall(ForgeEntity entity, IEntityMover mover, Func<bool> isOnFloor)
 	{
-		BodyState[] fall = [.. Enumerable.Range(0, 40)
-			.Select(_ => WalkAndCapture(entity, mover, NumericsVector2.Zero))];
+		BodyState[] fall = [
+			.. Enumerable.Range(0, 40)
+			.Select(_ => WalkAndCapture(entity, mover, NumericsVector2.Zero)),
+		];
 		int landing = Array.FindIndex(fall, x => x.Grounded);
 
 		landing.Should().BePositive("the body starts in the air and lands");

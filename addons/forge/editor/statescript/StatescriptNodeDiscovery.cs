@@ -445,12 +445,14 @@ internal static class StatescriptNodeDiscovery
 			StatescriptNodeType.Action => [new PortLayout("Execute", "Done", false)],
 			StatescriptNodeType.Condition => [
 				new PortLayout("Condition", "True", false),
-				new PortLayout(string.Empty, "False", false)],
+				new PortLayout(string.Empty, "False", false),
+			],
 			StatescriptNodeType.State => [
 				new PortLayout("Begin", "OnActivate", false),
 				new PortLayout("Abort", "OnDeactivate", false),
 				new PortLayout(string.Empty, "OnAbort", false),
-				new PortLayout(string.Empty, "Subgraph", true)],
+				new PortLayout(string.Empty, "Subgraph", true),
+			],
 			StatescriptNodeType.Entry => throw new NotImplementedException(),
 			StatescriptNodeType.Exit => throw new NotImplementedException(),
 

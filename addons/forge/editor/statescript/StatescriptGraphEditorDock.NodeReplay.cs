@@ -272,8 +272,8 @@ public partial class StatescriptGraphEditorDock
 		visual = CurrentGraph == graph
 			&& _graphEdit?.GetNodeOrNull(nodeId) is StatescriptGraphNode candidate
 			&& candidate.NodeResource is not null
-			? candidate
-			: null;
+				? candidate
+				: null;
 
 		return visual is not null;
 	}

@@ -41,16 +41,19 @@ internal sealed partial class LerpResolverEditor : NumericOrVectorTernaryResolve
 
 	protected override Type[] GetFirstFactoryExpectedTypes(Type expectedType)
 	{
-		return expectedType == typeof(ForgeVariant128)
-			? [
-				typeof(float),
-				typeof(double),
-				typeof(SysVector2),
-				typeof(SysVector3),
-				typeof(SysVector4),
-				typeof(SysQuaternion)
-			]
-			: [expectedType];
+		if (expectedType != typeof(ForgeVariant128))
+		{
+			return [expectedType];
+		}
+
+		return [
+			typeof(float),
+			typeof(double),
+			typeof(SysVector2),
+			typeof(SysVector3),
+			typeof(SysVector4),
+			typeof(SysQuaternion),
+		];
 	}
 
 	protected override Type[] GetSecondFactoryExpectedTypes(Type expectedType)

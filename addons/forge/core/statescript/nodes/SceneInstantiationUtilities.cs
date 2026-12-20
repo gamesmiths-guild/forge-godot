@@ -215,9 +215,9 @@ internal static class SceneInstantiationUtilities
 			// The node the entity lives on, whichever dimension. Asking for a Node3D found nothing in a 2D game, so
 			// this mode instantiated nothing at all there; "attach it to them" means the same thing in both.
 			InstantiateParentMode.Entity =>
-								ForgeEntityBridge.TryGetOwningNode(entity, string.Empty, out Node? owningNode)
-								? owningNode
-								: null,
+				ForgeEntityBridge.TryGetOwningNode(entity, string.Empty, out Node? owningNode)
+					? owningNode
+					: null,
 
 			// Reached through the entity rather than a scene-tree singleton, because an editor-time or headless graph
 			// build has no current scene to speak of.

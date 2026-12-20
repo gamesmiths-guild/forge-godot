@@ -256,10 +256,12 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		foreach (StatescriptNodeType archetype in _archetypeOrder)
 		{
 			// Best matches first within each group. OrderBy is stable, so the unfiltered order is kept.
-			List<StatescriptNodeDiscovery.NodeTypeInfo> matches = [.. discoveredTypes
+			List<StatescriptNodeDiscovery.NodeTypeInfo> matches = [
+				.. discoveredTypes
 				.Where(typeInfo => typeInfo.NodeType == archetype
 					&& (!_isFiltering || scores.ContainsKey(typeInfo.DisplayName)))
-				.OrderByDescending(typeInfo => scores.GetValueOrDefault(typeInfo.DisplayName))];
+				.OrderByDescending(typeInfo => scores.GetValueOrDefault(typeInfo.DisplayName)),
+			];
 
 			if (matches.Count == 0)
 			{

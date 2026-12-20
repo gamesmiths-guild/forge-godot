@@ -77,7 +77,9 @@ public abstract partial class WeaponFire : ForgeAbilityBehavior
 	public ForgeTag? DrawTag { get; set; }
 
 	/// <inheritdoc/>
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override IAbilityBehavior GetBehavior()
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		return new Behavior(this);
 	}

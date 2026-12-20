@@ -179,10 +179,12 @@ public partial class Die : ForgeAbilityBehavior
 		// Furthest from the other players, so nobody respawns in someone's sights.
 		private static Vector3 FurthestSpawn(Node3D body)
 		{
-			Vector3[] others = [.. body.GetTree().GetNodesInGroup(ArenaGame.PlayersGroup)
+			Vector3[] others = [
+				.. body.GetTree().GetNodesInGroup(ArenaGame.PlayersGroup)
 				.OfType<Node3D>()
 				.Where(x => x != body)
-				.Select(x => x.GlobalPosition)];
+				.Select(x => x.GlobalPosition),
+			];
 
 			return ArenaGame.FurthestSpawn(body.GetTree(), others);
 		}

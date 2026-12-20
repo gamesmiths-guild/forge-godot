@@ -43,7 +43,9 @@ internal abstract partial class ShapeResolverEditorBase2D : NodeEditorProperty
 	protected StatescriptGraph? Graph { get; private set; }
 
 	/// <inheritdoc/>
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override bool IsCompatibleWith(Type expectedType)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		return expectedType == typeof(Shape2D);
 	}

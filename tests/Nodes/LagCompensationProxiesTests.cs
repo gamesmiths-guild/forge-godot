@@ -220,8 +220,8 @@ public class LagCompensationProxiesTests
 			false,
 			null,
 			out RaycastResult3D result)
-			? result.Node
-			: null;
+				? result.Node
+				: null;
 	}
 
 	private static BodyState Body(NumericsVector3 position)

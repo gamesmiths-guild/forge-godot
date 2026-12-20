@@ -157,10 +157,12 @@ public partial class ArenaGame : Node
 				&& Mathf.Abs(x.Y - spot.Y) < BodyHeight);
 		}
 
-		Vector3[] points = [.. tree.GetNodesInGroup(SpawnsGroup)
+		Vector3[] points = [
+			.. tree.GetNodesInGroup(SpawnsGroup)
 			.OfType<Node3D>()
 			.Select(x => x.GlobalPosition)
-			.DefaultIfEmpty(Vector3.Zero)];
+			.DefaultIfEmpty(Vector3.Zero),
+		];
 
 		Vector3[] beside = [.. points.SelectMany(x => _spawnOffsets.Select(o => x + o))];
 		Vector3[] free = [.. points.Where(x => !Overlaps(x))];

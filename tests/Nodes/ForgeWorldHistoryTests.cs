@@ -717,7 +717,7 @@ public class ForgeWorldHistoryTests
 					new TagContainer(ForgeManagers.Instance.TagsManager, [cue]),
 					0,
 					1,
-					CueMagnitudeType.EffectLevel)
+					CueMagnitudeType.EffectLevel),
 			]);
 	}
 

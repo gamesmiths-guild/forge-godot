@@ -153,16 +153,20 @@ internal sealed partial class NodePropertyResolverEditor : NodeEditorProperty
 			return [InteropValueType.Node];
 		}
 
-		InteropValueType[] valueTypes = [.. Enum.GetValues<InteropValueType>()
-			.Where(x => x is not InteropValueType.None and not InteropValueType.Node)];
+		InteropValueType[] valueTypes = [
+			.. Enum.GetValues<InteropValueType>()
+			.Where(x => x is not InteropValueType.None and not InteropValueType.Node),
+		];
 
 		if (expectedType == typeof(ForgeVariant128))
 		{
 			return valueTypes;
 		}
 
-		return [.. valueTypes.Where(x =>
-			StatescriptVariableTypeConverter.IsCompatible(expectedType, InteropValues.ToVariableType(x)))];
+		return [
+			.. valueTypes.Where(x =>
+			StatescriptVariableTypeConverter.IsCompatible(expectedType, InteropValues.ToVariableType(x))),
+		];
 	}
 
 	private InteropValueType ResolveInitialValueType(NodePropertyResolverResource? resource, Type expectedType)
