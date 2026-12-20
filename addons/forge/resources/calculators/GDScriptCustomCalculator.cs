@@ -50,11 +50,14 @@ public partial class GDScriptCustomCalculator : ForgeCustomCalculator
 		private static readonly StringName _calculate = "_calculate";
 
 		private readonly Resource _script;
+		private readonly ForgeCalculatorContext _context;
+		private bool _calling;
 
 		public ScriptCalculator(Resource script)
 		{
 			_script = script;
 			AddCaptures(this, script);
+			_context = NewContext();
 		}
 
 		public override float CalculateBaseMagnitude(
@@ -62,17 +65,34 @@ public partial class GDScriptCustomCalculator : ForgeCustomCalculator
 			IForgeEntity target,
 			EffectEvaluatedData? effectEvaluatedData)
 		{
-			return _script.Call(_calculate, new ForgeCalculatorContext
+			// One context serves every call, but a call the script sets off in the middle of its own gets one of its
+			// own.
+			bool outermost = !_calling;
+			ForgeCalculatorContext context = outermost ? _context : NewContext();
+			context.Effect = effect;
+			context.TargetEntity = target;
+			context.EvaluatedData = effectEvaluatedData;
+			_calling = true;
+
+			try
 			{
-				Effect = effect,
-				TargetEntity = target,
-				EvaluatedData = effectEvaluatedData,
-				Capture = index => CaptureAttributeMagnitude(
-					AttributesToCapture[index],
-					effect,
-					target,
-					effectEvaluatedData),
-			}).AsSingle();
+				return _script.Call(_calculate, context).AsSingle();
+			}
+			finally
+			{
+				_calling = !outermost;
+			}
+		}
+
+		private ForgeCalculatorContext NewContext()
+		{
+			var context = new ForgeCalculatorContext();
+			context.Capture = index => CaptureAttributeMagnitude(
+				AttributesToCapture[index],
+				context.Effect,
+				context.TargetEntity,
+				context.EvaluatedData);
+			return context;
 		}
 	}
 }

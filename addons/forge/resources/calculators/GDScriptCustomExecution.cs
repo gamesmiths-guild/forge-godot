@@ -1,6 +1,5 @@
 // Copyright © Gamesmiths Guild.
 
-using System.Collections.Generic;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Calculator;
@@ -31,11 +30,14 @@ public partial class GDScriptCustomExecution : ForgeCustomExecution
 		private static readonly StringName _execute = "_execute";
 
 		private readonly Resource _script;
+		private readonly ForgeExecutionContext _context;
+		private bool _calling;
 
 		public ScriptExecution(Resource script)
 		{
 			_script = script;
 			GDScriptCustomCalculator.AddCaptures(this, script);
+			_context = NewContext();
 		}
 
 		public override ModifierEvaluatedData[] EvaluateExecution(
@@ -43,22 +45,36 @@ public partial class GDScriptCustomExecution : ForgeCustomExecution
 			IForgeEntity target,
 			EffectEvaluatedData? effectEvaluatedData)
 		{
-			List<ModifierEvaluatedData> modifiers = [];
+			// One context serves every call, but a call the script sets off in the middle of its own gets one of its
+			// own.
+			bool outermost = !_calling;
+			ForgeExecutionContext context = outermost ? _context : NewContext();
+			context.Effect = effect;
+			context.TargetEntity = target;
+			context.EvaluatedData = effectEvaluatedData;
+			context.Modifiers.Clear();
+			_calling = true;
 
-			_script.Call(_execute, new ForgeExecutionContext
+			try
 			{
-				Effect = effect,
-				TargetEntity = target,
-				EvaluatedData = effectEvaluatedData,
-				Modifiers = modifiers,
-				Capture = index => CaptureAttributeMagnitude(
-					AttributesToCapture[index],
-					effect,
-					target,
-					effectEvaluatedData),
-			});
+				_script.Call(_execute, context);
+				return [.. context.Modifiers];
+			}
+			finally
+			{
+				_calling = !outermost;
+			}
+		}
 
-			return [.. modifiers];
+		private ForgeExecutionContext NewContext()
+		{
+			var context = new ForgeExecutionContext { Modifiers = [] };
+			context.Capture = index => CaptureAttributeMagnitude(
+				AttributesToCapture[index],
+				context.Effect,
+				context.TargetEntity,
+				context.EvaluatedData);
+			return context;
 		}
 	}
 }

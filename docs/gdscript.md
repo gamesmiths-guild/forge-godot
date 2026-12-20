@@ -307,7 +307,7 @@ func _calculate(context: ForgeCalculatorContext) -> float:
 	return context.GetCapturedValue(_wisdom) * 2.0 + context.Level * 5.0
 ```
 
-`ForgeCalculatorContext` has what an execution's context has except `AddModifier`: the effect's `Owner`, `Source`, `Target` and `Level`, `GetCapturedValue` and `GetContextData`. While the effect is active, a live capture is read again whenever its attribute changes, and the modifier follows it.
+`ForgeCalculatorContext` has what an execution's context has except `AddModifier`: the effect's `Owner`, `Source`, `Target` and `Level`, `GetCapturedValue` and `GetContextData`. While the effect is active, a live capture is read again whenever its attribute changes, and the modifier follows it. The context holds for the call only, and the next call reuses it, for an execution too: read what you need from it during the call rather than keeping it.
 
 ## Effect Components
 
@@ -427,4 +427,4 @@ A client sends it with its next tick's input, and its predicted player raises it
 
 ## Limitations
 
-- **Calls cross between C# and GDScript.** That costs little per call, but keep executions, calculators and components light: an execution runs for every application of its effect, a calculator whenever its modifier is worked out, and a component on every change to its effect.
+- **Calls cross between C# and GDScript.** A calculator's call costs about a microsecond on a desktop and an execution's about one and a half, besides what the script itself does, so keep executions, calculators and components light: an execution runs for every application of its effect, a calculator whenever its modifier is worked out, and a component on every change to its effect.

@@ -8,7 +8,8 @@ using Godot;
 namespace Gamesmiths.Forge.Godot.Scripting;
 
 /// <summary>
-/// What a <c>ForgeCalculatorScript</c> reads while it calculates a magnitude for one application of its effect.
+/// What a <c>ForgeCalculatorScript</c> reads while it calculates a magnitude for one application of its effect. It
+/// holds for the call only: the next call reuses it.
 /// </summary>
 [GlobalClass]
 public partial class ForgeCalculatorContext : RefCounted
@@ -21,13 +22,13 @@ public partial class ForgeCalculatorContext : RefCounted
 
 	public int Level => Effect.Level;
 
-	internal Effect Effect { get; init; } = null!;
+	internal Effect Effect { get; set; } = null!;
 
-	internal IForgeEntity TargetEntity { get; init; } = null!;
+	internal IForgeEntity TargetEntity { get; set; } = null!;
 
-	internal EffectEvaluatedData? EvaluatedData { get; init; }
+	internal EffectEvaluatedData? EvaluatedData { get; set; }
 
-	internal Func<int, int> Capture { get; init; } = null!;
+	internal Func<int, int> Capture { get; set; } = null!;
 
 	/// <summary>
 	/// Reads an attribute the script captured.
