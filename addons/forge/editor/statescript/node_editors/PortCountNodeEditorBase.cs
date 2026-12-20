@@ -84,7 +84,9 @@ internal abstract partial class PortCountNodeEditorBase : CustomNodeEditor
 	protected virtual int SelectorInputIndex => 0;
 
 	/// <inheritdoc/>
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override void BuildPropertySections(StatescriptNodeDiscovery.NodeTypeInfo typeInfo)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		BuildSettingsSection();
 		BuildInputSection(typeInfo);

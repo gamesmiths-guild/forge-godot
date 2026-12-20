@@ -19,7 +19,9 @@ public abstract partial class TernaryNestedResolverResourceBase : StatescriptRes
 		Graph graph);
 
 	[Export]
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public StatescriptResolverResource? First { get; set; }
+#pragma warning restore SA1202 // Elements should be ordered by access
 
 	[Export]
 	public StatescriptResolverResource? Second { get; set; }
@@ -36,7 +38,9 @@ public abstract partial class TernaryNestedResolverResourceBase : StatescriptRes
 	[Export]
 	public bool ThirdFolded { get; set; }
 
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override void BindInput(Graph graph, ForgeNode runtimeNode, string nodeId, byte index)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		IPropertyResolver resolver = BuildResolver(graph);
 		DefineAndBindInputProperty(graph, runtimeNode, $"{PropertyNamePrefix}_{nodeId}_{index}", index, resolver);

@@ -183,9 +183,11 @@ public class NetworkedSampleTests
 
 	private static string[] GrantedAbilities(string grants)
 	{
-		return [.. GD.Load<ForgeEffectData>(grants).Components!
+		return [
+			.. GD.Load<ForgeEffectData>(grants).Components!
 			.OfType<GrantAbility>()
 			.SelectMany(x => x.GrantAbilityConfigs)
-			.Select(x => x.AbilityData!.Name)];
+			.Select(x => x.AbilityData!.Name),
+		];
 	}
 }

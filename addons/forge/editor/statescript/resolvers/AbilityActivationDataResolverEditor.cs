@@ -180,8 +180,8 @@ internal sealed partial class AbilityActivationDataResolverEditor : NodeEditorPr
 		return AbilityActivationDataProviderRegistry.TryGet(
 			className,
 			out IAbilityActivationDataProvider provider)
-			? provider
-			: null;
+				? provider
+				: null;
 	}
 
 	private static bool ProviderIdentifiersMatch(string left, string right)

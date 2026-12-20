@@ -31,7 +31,9 @@ public abstract partial class ValueResolverResourceBase : StatescriptResolverRes
 	protected abstract string PropertyNamePrefix { get; }
 
 	/// <inheritdoc/>
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override void BindInput(Graph graph, ForgeNode runtimeNode, string nodeId, byte index)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		DefineAndBindInputProperty(
 			graph,

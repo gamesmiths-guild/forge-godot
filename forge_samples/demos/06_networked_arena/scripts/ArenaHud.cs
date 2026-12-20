@@ -148,11 +148,13 @@ public partial class ArenaHud : CanvasLayer
 			row.QueueFree();
 		}
 
-		IForgeEntity[] players = [.. GetTree().GetNodesInGroup(ArenaGame.PlayersGroup)
+		IForgeEntity[] players = [
+			.. GetTree().GetNodesInGroup(ArenaGame.PlayersGroup)
 			.Select(x => x.GetNodeOrNull<ForgeEntity>("Forge Entity"))
 			.OfType<IForgeEntity>()
 			.OrderByDescending(x => Read(x, "ArenaAttributes.Kills"))
-			.ThenBy(x => Read(x, "ArenaAttributes.Deaths"))];
+			.ThenBy(x => Read(x, "ArenaAttributes.Deaths")),
+		];
 
 		foreach (IForgeEntity entry in players)
 		{

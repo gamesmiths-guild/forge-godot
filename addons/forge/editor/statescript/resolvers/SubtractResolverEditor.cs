@@ -23,17 +23,20 @@ internal sealed partial class SubtractResolverEditor : NumericVectorOrQuaternion
 
 	protected override Type[] GetFactoryExpectedTypes(Type expectedType)
 	{
-		return expectedType == typeof(ForgeVariant128)
-			? [
-				typeof(int),
-				typeof(float),
-				typeof(double),
-				typeof(SysVector2),
-				typeof(SysVector3),
-				typeof(SysVector4),
-				typeof(System.Numerics.Quaternion)
-			]
-			: [expectedType];
+		if (expectedType != typeof(ForgeVariant128))
+		{
+			return [expectedType];
+		}
+
+		return [
+			typeof(int),
+			typeof(float),
+			typeof(double),
+			typeof(SysVector2),
+			typeof(SysVector3),
+			typeof(SysVector4),
+			typeof(System.Numerics.Quaternion),
+		];
 	}
 
 	protected override Type GetNestedExpectedType(Type expectedType)

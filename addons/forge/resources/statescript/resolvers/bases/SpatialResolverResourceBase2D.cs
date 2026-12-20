@@ -34,7 +34,9 @@ public abstract partial class SpatialResolverResourceBase2D : StatescriptResolve
 	/// Gets or sets which entity to read. Defaults to the ability's owner when left unset.
 	/// </summary>
 	[Export]
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public StatescriptResolverResource? EntityResolver { get; set; }
+#pragma warning restore SA1202 // Elements should be ordered by access
 
 	/// <summary>
 	/// Gets or sets an optional path to a descendant node to read instead of the entity's own spatial node.
@@ -47,7 +49,9 @@ public abstract partial class SpatialResolverResourceBase2D : StatescriptResolve
 	public string NodePath { get; set; } = string.Empty;
 
 	/// <inheritdoc/>
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override void BindInput(Graph graph, ForgeNode runtimeNode, string nodeId, byte index)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		DefineAndBindInputProperty(
 			graph,

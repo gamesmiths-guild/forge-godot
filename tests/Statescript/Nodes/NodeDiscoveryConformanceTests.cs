@@ -103,7 +103,7 @@ public class NodeDiscoveryConformanceTests
 		StatescriptNodeDiscovery.NodeTypeInfo plugin =
 			StatescriptNodeDiscovery.FindByRuntimeTypeName(typeof(InputActionNode).FullName!)!;
 		core.Should().NotBeNull("graphs that already use the core node still have to load with its ports.");
-		core!.OutputPortLabels.Should().Equal(plugin.OutputPortLabels);
+		core.OutputPortLabels.Should().Equal(plugin.OutputPortLabels);
 	}
 
 	[TestCase]

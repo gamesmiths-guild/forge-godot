@@ -47,12 +47,14 @@ internal abstract partial class ArrayReductionResolverEditorBase : NodeEditorPro
 
 	protected NestedResolverPicker? SourcePicker { get; private set; }
 
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override void Setup(
 		StatescriptGraph graph,
 		StatescriptNodeProperty? property,
 		Type expectedType,
 		Action onChanged,
 		bool isArray)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		var root = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };

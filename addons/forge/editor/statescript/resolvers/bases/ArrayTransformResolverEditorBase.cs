@@ -36,7 +36,9 @@ internal abstract partial class ArrayTransformResolverEditorBase : NodeEditorPro
 
 	protected ArrayTransformResolverResourceBase? ExistingResource { get; private set; }
 
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override bool IsCompatibleWith(Type expectedType)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		return ArrayResolverEditorUtilities.IsSupportedElementType(expectedType);
 	}

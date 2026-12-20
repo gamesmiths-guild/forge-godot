@@ -32,7 +32,9 @@ public abstract partial class ShapeResolverResourceBase3D : StatescriptResolverR
 	protected abstract string PropertyNamePrefix { get; }
 
 	/// <inheritdoc/>
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override void BindInput(Graph graph, ForgeNode runtimeNode, string nodeId, byte index)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		var propertyName = new StringKey($"__{PropertyNamePrefix}_{nodeId}_{index}");
 		graph.VariableDefinitions.DefineObjectProperty(propertyName, CreateResolver(graph));

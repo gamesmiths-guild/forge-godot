@@ -49,7 +49,7 @@ internal static class ReloadTests
 
 				Node? property = FindDescendant(inspector, propertyType);
 				property.Should().NotBeNull($"inspecting a {target.GetType().Name} has to show a {propertyType.Name}");
-				int childCount = property!.GetChildCount();
+				int childCount = property.GetChildCount();
 
 				((ISerializationListener)property).OnBeforeSerialize();
 

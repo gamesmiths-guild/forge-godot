@@ -18,7 +18,9 @@ public abstract partial class BinaryNestedResolverResourceBase : StatescriptReso
 		Graph graph);
 
 	[Export]
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public StatescriptResolverResource? Left { get; set; }
+#pragma warning restore SA1202 // Elements should be ordered by access
 
 	[Export]
 	public StatescriptResolverResource? Right { get; set; }
@@ -29,7 +31,9 @@ public abstract partial class BinaryNestedResolverResourceBase : StatescriptReso
 	[Export]
 	public bool RightFolded { get; set; }
 
+#pragma warning disable SA1202 // Elements should be ordered by access
 	public override void BindInput(Graph graph, ForgeNode runtimeNode, string nodeId, byte index)
+#pragma warning restore SA1202 // Elements should be ordered by access
 	{
 		IPropertyResolver resolver = BuildResolver(graph);
 		DefineAndBindInputProperty(graph, runtimeNode, $"{PropertyNamePrefix}_{nodeId}_{index}", index, resolver);

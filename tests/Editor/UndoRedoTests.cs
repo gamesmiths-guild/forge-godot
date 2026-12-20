@@ -59,7 +59,7 @@ internal static class UndoRedoTests
 		StatescriptNode? node = FindNode(graph, nodeId);
 
 		node.Should().NotBeNull("redo has to re-create the node");
-		node!.CustomData["valueType"].AsString().Should().Be("Float", "redo has to restore the node's config");
+		node.CustomData["valueType"].AsString().Should().Be("Float", "redo has to restore the node's config");
 		node.CustomData[StatescriptGraphNode.CustomWidthKey].AsSingle().Should().Be(
 			420f, "redo has to restore the node's width");
 	}
@@ -191,8 +191,10 @@ internal static class UndoRedoTests
 			builder.AppendLine(")");
 		}
 
-		List<string> connections = [.. graph.Connections.Select(connection =>
-			$"conn({connection.FromNode}:{connection.OutputPort}->{connection.ToNode}:{connection.InputPort})")];
+		List<string> connections = [
+			.. graph.Connections.Select(connection =>
+			$"conn({connection.FromNode}:{connection.OutputPort}->{connection.ToNode}:{connection.InputPort})"),
+		];
 
 		connections.Sort(StringComparer.Ordinal);
 

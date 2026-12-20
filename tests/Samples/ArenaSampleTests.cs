@@ -577,8 +577,10 @@ public class ArenaSampleTests
 
 		try
 		{
-			Vector3[] points = [.. Tree.GetNodesInGroup(ArenaGame.SpawnsGroup).OfType<Node3D>()
-				.Select(x => x.GlobalPosition)];
+			Vector3[] points = [
+				.. Tree.GetNodesInGroup(ArenaGame.SpawnsGroup).OfType<Node3D>()
+				.Select(x => x.GlobalPosition),
+			];
 			var standing = new List<Vector3>();
 
 			for (int i = 0; i < 40; i++)
@@ -613,8 +615,10 @@ public class ArenaSampleTests
 
 		try
 		{
-			Vector3[] points = [.. Tree.GetNodesInGroup(ArenaGame.SpawnsGroup).OfType<Node3D>()
-				.Select(x => x.GlobalPosition)];
+			Vector3[] points = [
+				.. Tree.GetNodesInGroup(ArenaGame.SpawnsGroup).OfType<Node3D>()
+				.Select(x => x.GlobalPosition),
+			];
 			Vector3[] standing = [.. points.SkipLast(1), points[^1] + (Vector3.Up * 1.5f)];
 
 			Vector3 spawn = ArenaGame.FurthestSpawn(Tree, standing);

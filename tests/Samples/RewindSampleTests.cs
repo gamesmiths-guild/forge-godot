@@ -109,7 +109,7 @@ public class RewindSampleTests
 			dying.Visible.Should().BeFalse("the enemy is still dead");
 			replacement.Visible.Should().BeFalse("the replacement waits in limbo before it spawned");
 
-			world.Seek(death!.Value - 1);
+			world.Seek(death.Value - 1);
 
 			dying.Visible.Should().BeTrue("the enemy is back before it died");
 
@@ -260,7 +260,7 @@ public class RewindSampleTests
 			projectile.Visible.Should().BeFalse("the projectile waits in limbo before it was fired");
 			health.CurrentValue.Should().Be(100);
 
-			world.Seek((shot + hit!.Value) / 2);
+			world.Seek((shot + hit.Value) / 2);
 
 			projectile.Visible.Should().BeTrue("the projectile is back in flight");
 			projectile.GlobalPosition.Z.Should().BeInRange(target.GlobalPosition.Z, player.GlobalPosition.Z);
@@ -322,7 +322,7 @@ public class RewindSampleTests
 
 			// Paused, so no physics step runs on from the tick sought while the cues are presented.
 			level.GetTree().Paused = true;
-			world.Seek(ignition!.Value - 1);
+			world.Seek(ignition.Value - 1);
 			await Present(level);
 
 			Flames(enemy).Should().BeEmpty("it wasn't burning yet");

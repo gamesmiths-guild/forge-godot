@@ -59,7 +59,8 @@ public class ResolverEditorConformanceTests
 	[RequireGodotRuntime]
 	public void Every_resolver_resource_has_an_editor_with_a_matching_type_id()
 	{
-		HashSet<string> editorIds = [.. ResolverEditors
+		HashSet<string> editorIds = [
+			.. ResolverEditors
 			.Select(data => (string)data[0])
 			.Select(typeName =>
 			{
@@ -73,7 +74,8 @@ public class ResolverEditorConformanceTests
 				{
 					editor.Free();
 				}
-			})];
+			}),
+		];
 
 		IEnumerable<string> unauthorable = PluginTypes
 			.ConcreteSubclassesOf(typeof(StatescriptResolverResource))

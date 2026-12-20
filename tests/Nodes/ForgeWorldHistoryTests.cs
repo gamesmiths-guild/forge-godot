@@ -541,7 +541,7 @@ public class ForgeWorldHistoryTests
 			RunTicks(world, 1);
 
 			during.Should().NotBeNull();
-			during!.SpawnTick.Should().Be(between.SpawnTick);
+			during.SpawnTick.Should().Be(between.SpawnTick);
 			during.SpawnSeed.Should().NotBe(between.SpawnSeed);
 		}
 		finally
@@ -717,7 +717,7 @@ public class ForgeWorldHistoryTests
 					new TagContainer(ForgeManagers.Instance.TagsManager, [cue]),
 					0,
 					1,
-					CueMagnitudeType.EffectLevel)
+					CueMagnitudeType.EffectLevel),
 			]);
 	}
 
