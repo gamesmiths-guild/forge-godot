@@ -17,7 +17,7 @@ namespace Gamesmiths.Forge.Godot.Tests.Helpers;
 /// </remarks>
 internal static class ProjectFiles
 {
-	private static readonly string[] _skippedDirectories = [".godot", ".git", "bin", "obj", "gdunit4_testadapter_v5"];
+	private static readonly string[] _skippedDirectories = ["bin", "obj", "gdunit4_testadapter_v5"];
 
 	/// <summary>
 	/// Gets the absolute path of the directory holding <c>project.godot</c>.
@@ -68,7 +68,11 @@ internal static class ProjectFiles
 
 		foreach (string subdirectory in Directory.EnumerateDirectories(directory))
 		{
-			if (_skippedDirectories.Contains(Path.GetFileName(subdirectory), StringComparer.OrdinalIgnoreCase))
+			// Godot leaves out what this skips too: hidden folders, ones a .gdignore marks, and another project's.
+			if (Path.GetFileName(subdirectory).StartsWith('.')
+				|| _skippedDirectories.Contains(Path.GetFileName(subdirectory), StringComparer.OrdinalIgnoreCase)
+				|| File.Exists(Path.Combine(subdirectory, ".gdignore"))
+				|| File.Exists(Path.Combine(subdirectory, "project.godot")))
 			{
 				continue;
 			}
