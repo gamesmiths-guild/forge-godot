@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://5oi1rh0ujc2s" path="res://forge_samples/hub/entries/rewind.tres" id="6_rewind"]
 [ext_resource type="Resource" uid="uid://c5net8hubent" path="res://forge_samples/hub/entries/networked.tres" id="7_networked"]
 [ext_resource type="Resource" uid="uid://c6arhubent" path="res://forge_samples/hub/entries/arena.tres" id="8_arena"]
+[ext_resource type="Resource" uid="uid://dbwnr46bb2qs5" path="res://forge_samples/hub/entries/gdscript_3d.tres" id="9_gdscript_3d"]
 
 [node name="Hub" type="Control" unique_id=722421955 node_paths=PackedStringArray("CardList", "TitleLabel", "TaglineLabel", "BlurbLabel", "HighlightsLabel", "PlayButton")]
 layout_mode = 3
@@ -18,7 +19,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hub")
-Demos = Array[ExtResource("2_0iwlu")]([ExtResource("5_quick_start"), ExtResource("2_realtime_3d"), ExtResource("3_turnbased_2d"), ExtResource("4_statescript"), ExtResource("6_rewind"), ExtResource("7_networked"), ExtResource("8_arena")])
+Demos = Array[ExtResource("2_0iwlu")]([ExtResource("5_quick_start"), ExtResource("2_realtime_3d"), ExtResource("3_turnbased_2d"), ExtResource("4_statescript"), ExtResource("6_rewind"), ExtResource("7_networked"), ExtResource("8_arena"), ExtResource("9_gdscript_3d")])
 CardList = NodePath("MarginContainer/VBoxContainer/Body/CardList")
 TitleLabel = NodePath("MarginContainer/VBoxContainer/Body/Detail/TitleLabel")
 TaglineLabel = NodePath("MarginContainer/VBoxContainer/Body/Detail/TaglineLabel")

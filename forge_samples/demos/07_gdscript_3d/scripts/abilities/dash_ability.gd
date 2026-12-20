@@ -1,0 +1,33 @@
+extends ForgeAbilityScript
+## Dashes in the direction the ability was activated with, through enemies.
+
+const DURATION := 0.25
+const SPEED := 20.0
+const ENEMY_LAYER := 1
+
+var _context: ForgeAbilityContext
+var _body: CharacterBody3D
+var _collision_mask: int
+var _time_left := DURATION
+
+
+func _on_started(context: ForgeAbilityContext) -> void:
+	_body = context.Owner.get_parent()
+	_collision_mask = _body.collision_mask
+	if not context.CommitAbility():
+		context.End()
+		return
+
+	_context = context
+	_body.collision_mask &= ~ENEMY_LAYER
+	_body.velocity = (context.Data as Vector3) * SPEED
+
+
+func _on_update(delta: float) -> void:
+	_time_left -= delta
+	if _time_left <= 0:
+		_context.End()
+
+
+func _on_ended(_ended: ForgeAbilityContext) -> void:
+	_body.collision_mask = _collision_mask
