@@ -343,6 +343,7 @@ Hosts or joins a networked session over Godot's high-level multiplayer, on ENet,
 - `Port` (int): The port to host on or join. The default is 7777.
 - `MaxClients` (int): How many clients a server accepts, or 0 for as many as ENet allows (4095). The default is 4.
 - `Manifest` ([`ForgeNetworkManifest`](resources.md#forgenetworkmanifest)): The asset manifest both ends build their registry from. Left empty, the project's is used.
+- `ReplicateScriptContextData` (bool): Whether the context data GDScript applies effects with travels to clients, as registered C# data does. Set it alike on both ends. See [GDScript](gdscript.md#networking). The default is off.
 - `LocalPlayer` ([`ForgeEntity`](#forgeentity)): The entity this machine's player controls, whose input a client sends up each tick. Set by the session to the networked entity with an input that this machine's peer owns, as it appears.
 - `SpawnParent` (Node): Where a client adds the entities the server spawns. Left empty, the current scene.
 - `RelevancyRadius` (float): How far from every entity a client owns another entity can be and still reach that client, or 0 for everything everywhere. Read as hosting starts.

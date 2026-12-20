@@ -4,6 +4,7 @@ using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
 using Gamesmiths.Forge.Godot.Scripting;
 using Godot;
+using Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Nodes;
 
@@ -64,6 +65,29 @@ public partial class ForgeEntity
 	}
 
 	/// <summary>
+	/// Draws a whole number from the entity's seeded random. A networked client and the server draw the same numbers
+	/// for the entity on the same tick, so a predicted script can roll with it.
+	/// </summary>
+	/// <param name="min">The smallest number it can draw.</param>
+	/// <param name="max">The largest number it can draw.</param>
+	/// <returns>A number from <paramref name="min"/> to <paramref name="max"/>, both included.</returns>
+	public int RandomInt(int min, int max)
+	{
+		return EntityScripting.RandomInt(this, min, max);
+	}
+
+	/// <summary>
+	/// Draws a number from the entity's seeded random, like <see cref="RandomInt"/>.
+	/// </summary>
+	/// <param name="min">The smallest number it can draw.</param>
+	/// <param name="max">The number it stays below.</param>
+	/// <returns>A number from <paramref name="min"/> up to <paramref name="max"/>.</returns>
+	public float RandomFloat(float min, float max)
+	{
+		return EntityScripting.RandomFloat(this, min, max);
+	}
+
+	/// <summary>
 	/// Applies an effect to the entity.
 	/// </summary>
 	/// <param name="effectData">The effect to apply.</param>
@@ -72,6 +96,15 @@ public partial class ForgeEntity
 	public ForgeActiveEffect? ApplyEffect(ForgeEffectData effectData, GodotObject? source)
 	{
 		return EntityScripting.ApplyEffect(this, effectData, source);
+	}
+
+	/// <summary>
+	/// Gets the effects active on the entity.
+	/// </summary>
+	/// <returns>The active effects.</returns>
+	public Array<ForgeActiveEffect> GetActiveEffects()
+	{
+		return EntityScripting.GetActiveEffects(this);
 	}
 
 	/// <summary>
@@ -135,9 +168,9 @@ public partial class ForgeEntity
 	}
 
 	/// <summary>
-	/// Calls <paramref name="handler"/> with <c>(source: Object, target: Object, magnitude: float, payload: Variant)</c>
-	/// for every event the entity raises that carries <paramref name="eventTag"/>. A payload raised from C# arrives
-	/// converted for GDScript, whatever its type.
+	/// Calls <paramref name="handler"/> with <c>(source: Object, target: Object, magnitude: float,
+	/// payload: Variant)</c> for every event the entity raises that carries <paramref name="eventTag"/>. A payload raised
+	/// from C# arrives converted for GDScript, whatever its type.
 	/// </summary>
 	/// <param name="eventTag">The event's tag.</param>
 	/// <param name="handler">What to call: a method, a lambda or a bound callable.</param>
@@ -145,5 +178,17 @@ public partial class ForgeEntity
 	public ForgeSubscription SubscribeEvent(string eventTag, Variant handler)
 	{
 		return EntityScripting.SubscribeEvent(this, eventTag, handler);
+	}
+
+	/// <summary>
+	/// Calls <paramref name="handler"/> with <c>(ability: ForgeAbilityHandle, reasons: PackedStringArray)</c> whenever
+	/// one of the entity's abilities fails to activate. The reasons are the names of the
+	/// <see cref="Abilities.AbilityActivationFailures"/> that stopped it, such as <c>"Cooldown"</c>.
+	/// </summary>
+	/// <param name="handler">What to call: a method, a lambda or a bound callable.</param>
+	/// <returns>The subscription, to cancel when it is no longer wanted.</returns>
+	public ForgeSubscription SubscribeAbilityActivationFailed(Variant handler)
+	{
+		return EntityScripting.SubscribeAbilityActivationFailed(this, handler);
 	}
 }

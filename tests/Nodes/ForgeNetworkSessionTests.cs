@@ -870,6 +870,40 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task Context_data_from_gdscript_reaches_a_mirror_when_both_ends_replicate_it()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+		pair.Server.ReplicateScriptContextData = true;
+		pair.Client.ReplicateScriptContextData = true;
+		await pair.Connect();
+
+		ForgeEntity Spawn(Variant contextData)
+		{
+			CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+			ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
+			pair.ServerBranch.AddChild(body);
+			ResourceLoader.Load<ForgeEffectData>(Fallen).CreateEffect(entity, entity, 1).ApplyTo(entity, contextData);
+			return entity;
+		}
+
+		ForgeEntity scaled = Spawn(2.5);
+		ForgeEntity tagged = Spawn(new global::Godot.Collections.Dictionary { ["kind"] = "fire" });
+
+		await Pair.RunUntil(
+			() => Mirrored(pair, scaled)?.EffectsManager.GetActiveEffects().Any() == true
+				&& Mirrored(pair, tagged)?.EffectsManager.GetActiveEffects().Any() == true,
+			frames: 300);
+
+		Mirrored(pair, scaled)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out float amount).Should().BeTrue();
+		amount.Should().Be(2.5f);
+		Mirrored(pair, tagged)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out Variant data).Should().BeTrue();
+		data.AsGodotDictionary()["kind"].AsString().Should().Be("fire");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_client_with_other_effect_codecs_is_refused()
 	{
 		using var pair = new Pair(EffectsManifest(), EffectsManifest());

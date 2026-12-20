@@ -6,6 +6,7 @@ using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
 using Godot;
+using Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Scripting;
 
@@ -68,10 +69,28 @@ public partial class ForgeEntityRef : RefCounted
 		return EntityScripting.WasInputPressed(Entity, action);
 	}
 
+	/// <inheritdoc cref="ForgeEntity.RandomInt"/>
+	public int RandomInt(int min, int max)
+	{
+		return EntityScripting.RandomInt(Entity, min, max);
+	}
+
+	/// <inheritdoc cref="ForgeEntity.RandomFloat"/>
+	public float RandomFloat(float min, float max)
+	{
+		return EntityScripting.RandomFloat(Entity, min, max);
+	}
+
 	/// <inheritdoc cref="ForgeEntity.ApplyEffect"/>
 	public ForgeActiveEffect? ApplyEffect(ForgeEffectData effectData, GodotObject? source)
 	{
 		return EntityScripting.ApplyEffect(Entity, effectData, source);
+	}
+
+	/// <inheritdoc cref="ForgeEntity.GetActiveEffects"/>
+	public Array<ForgeActiveEffect> GetActiveEffects()
+	{
+		return EntityScripting.GetActiveEffects(Entity);
 	}
 
 	/// <inheritdoc cref="ForgeEntity.TryActivateAbility"/>
@@ -120,6 +139,12 @@ public partial class ForgeEntityRef : RefCounted
 	public ForgeSubscription SubscribeEvent(string eventTag, Variant handler)
 	{
 		return EntityScripting.SubscribeEvent(Entity, eventTag, handler);
+	}
+
+	/// <inheritdoc cref="ForgeEntity.SubscribeAbilityActivationFailed"/>
+	public ForgeSubscription SubscribeAbilityActivationFailed(Variant handler)
+	{
+		return EntityScripting.SubscribeAbilityActivationFailed(Entity, handler);
 	}
 
 	internal static ForgeEntityRef For(IForgeEntity entity)

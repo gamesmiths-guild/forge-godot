@@ -20,14 +20,25 @@ public partial class ForgeAbilityHandle : RefCounted
 	/// Activates the ability.
 	/// </summary>
 	/// <param name="target">The ability's target, or <see langword="null"/>.</param>
-	/// <param name="data">Data for the ability's behavior to read, or <see langword="null"/>.</param>
+	/// <param name="data">Data for the ability's behavior to read, or <see langword="null"/>. A <c>bool</c>,
+	/// <c>int</c>, <c>float</c>, <c>String</c>, <c>Vector2</c> or <c>Vector3</c> goes as its C# type, so a C# behavior
+	/// reads it as <see cref="bool"/>, <see cref="int"/>, <see cref="float"/> and so on. Anything else goes as a
+	/// <see cref="Variant"/>.</param>
 	/// <returns><see langword="true"/> if it activated.</returns>
 	public bool TryActivate(GodotObject? target, Variant data)
 	{
 		IForgeEntity? entity = ScriptValues.ToEntity(target);
-		return data.VariantType == Variant.Type.Nil
-			? Handle.TryActivate(out _, entity)
-			: Handle.TryActivate(data, out _, entity);
+		return data.VariantType switch
+		{
+			Variant.Type.Nil => Handle.TryActivate(out _, entity),
+			Variant.Type.Bool => Handle.TryActivate(data.AsBool(), out _, entity),
+			Variant.Type.Int => Handle.TryActivate(data.AsInt32(), out _, entity),
+			Variant.Type.Float => Handle.TryActivate(data.AsSingle(), out _, entity),
+			Variant.Type.String => Handle.TryActivate(data.AsString(), out _, entity),
+			Variant.Type.Vector2 => Handle.TryActivate(data.AsVector2(), out _, entity),
+			Variant.Type.Vector3 => Handle.TryActivate(data.AsVector3(), out _, entity),
+			_ => Handle.TryActivate(data, out _, entity),
+		};
 	}
 
 	public void Cancel()

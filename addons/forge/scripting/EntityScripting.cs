@@ -1,5 +1,6 @@
 // Copyright © Gamesmiths Guild.
 
+using System;
 using System.Linq;
 using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Attributes;
@@ -11,6 +12,7 @@ using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
 using Gamesmiths.Forge.Tags;
 using Godot;
+using Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Scripting;
 
@@ -53,6 +55,21 @@ internal static class EntityScripting
 	public static bool WasInputPressed(IForgeEntity entity, string action)
 	{
 		return entity.Input?.WasPressed(action) == true;
+	}
+
+	public static int RandomInt(IForgeEntity entity, int min, int max)
+	{
+		return RandomOf(entity).NextIntInclusive(min, max);
+	}
+
+	public static float RandomFloat(IForgeEntity entity, float min, float max)
+	{
+		return min + ((max - min) * RandomOf(entity).NextSingle());
+	}
+
+	public static Array<ForgeActiveEffect> GetActiveEffects(IForgeEntity entity)
+	{
+		return [.. entity.EffectsManager.GetActiveEffects().Select(x => ForgeActiveEffect.From(x)!)];
 	}
 
 	public static ForgeActiveEffect? ApplyEffect(IForgeEntity entity, ForgeEffectData effectData, GodotObject? source)
@@ -137,6 +154,31 @@ internal static class EntityScripting
 
 		subscription.OnCancel = () => entity.Events.Unsubscribe(token);
 		return subscription;
+	}
+
+	public static ForgeSubscription SubscribeAbilityActivationFailed(IForgeEntity entity, Variant handler)
+	{
+		var subscription = ForgeSubscription.For(handler);
+
+		void OnFailed(AbilityHandle ability, AbilityActivationFailures failures)
+		{
+			string[] reasons =
+			[
+				.. Enum.GetValues<AbilityActivationFailures>()
+					.Where(x => x != AbilityActivationFailures.None && failures.HasFlag(x))
+					.Select(x => x.ToString()),
+			];
+			subscription.Fire(new ForgeAbilityHandle { Handle = ability }, reasons);
+		}
+
+		entity.Abilities.OnAbilityActivationFailed += OnFailed;
+		subscription.OnCancel = () => entity.Abilities.OnAbilityActivationFailed -= OnFailed;
+		return subscription;
+	}
+
+	private static DeterministicRandom RandomOf(IForgeEntity entity)
+	{
+		return entity.Random ?? throw new InvalidOperationException("The entity has no seeded random.");
 	}
 
 	private static Tag RequestTag(string tag)

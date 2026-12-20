@@ -48,13 +48,16 @@ An object is converted into a new dictionary each time it reaches a script.
 | `HasTag(tag) -> bool` | Whether the entity has the tag, from its base tags or from an effect. |
 | `GetTags() -> PackedStringArray` | Every tag the entity has. |
 | `IsInputHeld(action) -> bool`, `WasInputPressed(action) -> bool` | Whether the entity's input holds the action this tick, or pressed it since the last one. This is the input its ticks run with, so a [predicted](#prediction-and-rewind) ability reads it the same on the server and the client. `false` for an entity without an input. |
+| `RandomInt(min, max) -> int`, `RandomFloat(min, max) -> float` | Draws from the entity's seeded random: a whole number from `min` to `max`, both included, or a number from `min` up to `max`. A networked client and the server draw the same numbers for the entity on the same tick, so a [predicted](#prediction-and-rewind) script can roll with them. |
 | `ApplyEffect(effect_data, source) -> ForgeActiveEffect` | Applies a `ForgeEffectData`, with the entity `source` as its owner and source, or the entity itself for `null`. Returns `null` for an instant effect or one that didn't apply. |
+| `GetActiveEffects() -> Array[ForgeActiveEffect]` | The effects active on the entity. |
 | `TryActivateAbility(ability_data) -> bool` | Activates an ability the entity was granted. |
 | `GetAbility(ability_data) -> ForgeAbilityHandle` | The granted ability, to activate with a target or data, cancel, or show on a HUD. `null` if it wasn't granted. |
 | `ApplyCue(cue_tag)`, `ExecuteCue(cue_tag)`, `RemoveCue(cue_tag, interrupted)` | Plays a cue on the entity, with no parameters. |
 | `RaiseEvent(event_tag, source, target, magnitude, payload)` | Raises an event on the entity. `payload` can be any value, or `null`. |
 | `SubscribeAttribute(attribute, handler) -> ForgeSubscription` | Calls `handler(value: int, change: int)` whenever the attribute's current value changes. |
 | `SubscribeEvent(event_tag, handler) -> ForgeSubscription` | Calls `handler(source, target, magnitude: float, payload: Variant)` for every event the entity raises with that tag. A payload raised from C# arrives [converted](#values-from-c), whatever its type. |
+| `SubscribeAbilityActivationFailed(handler) -> ForgeSubscription` | Calls `handler(ability: ForgeAbilityHandle, reasons: PackedStringArray)` whenever one of the entity's abilities fails to activate. The reasons name what stopped it, such as `"Cooldown"` or `"InsufficientResources"`. |
 
 The handler can be a method, a lambda or a bound callable. A subscription lasts until you call `Cancel()` on it, so keep it and cancel it when the listener goes away:
 
@@ -79,7 +82,7 @@ func _on_health_changed(value: int, _change: int) -> void:
 | Member | Description |
 | --- | --- |
 | `IsActive` | Whether an instance is running. |
-| `TryActivate(target, data) -> bool` | Activates it on a target entity, passing `data` to its behavior. Either can be `null`. |
+| `TryActivate(target, data) -> bool` | Activates it on a target entity, passing `data` to its behavior. Either can be `null`. A `bool`, `int`, `float`, `String`, `Vector2` or `Vector3` goes as that C# type, as context data does. A Statescript graph only reads its own activation data types, such as aim data, which GDScript can't build. |
 | `Cancel()` | Ends every running instance. |
 | `GetCooldownRemaining() -> float`, `GetCooldownDuration() -> float` | The ability's first cooldown, in seconds. Both are 0 when it has none. |
 | `GetCost() -> int` | The change its cost makes to the attribute, negative for a spend. 0 when it costs nothing. |
@@ -102,7 +105,9 @@ for target in targets:
 	effect.ApplyTo(target, falloff)  # The context data, or null.
 ```
 
-`ApplyTo` and `ApplyEffect` return a `ForgeActiveEffect` for an effect that stays on the entity. It has `IsValid`, `StackCount`, `Level`, `Owner` and `Source`, and `Remove()` takes it off early. As in C#, an effect whose stacks expire one at a time, with `RemoveSingleStackAndRefreshDuration`, loses one stack instead.
+Context data that is a `bool`, `int`, `float`, `String`, `Vector2` or `Vector3` is applied as that C# type, so a C# execution or a Statescript graph reading a `float` sees a `float` passed from GDScript. Write `2.0`, not `2`, when it expects a `float`. An `int` goes as a C# `int`, which holds only 32 bits, so pass larger numbers as a `float` or inside a `Dictionary`. Anything else, such as a `Dictionary`, is applied as a `Variant`.
+
+`ApplyTo` and `ApplyEffect` return a `ForgeActiveEffect` for an effect that stays on the entity. It has `Name`, `IsValid`, `StackCount`, `Level`, `Owner` and `Source`, plus `RemainingDuration` and `TotalDuration` in seconds (-1 for an infinite effect), and `Remove()` takes it off early. As in C#, an effect whose stacks expire one at a time, with `RemoveSingleStackAndRefreshDuration`, loses one stack instead.
 
 ## Ability Behaviors
 
@@ -189,7 +194,7 @@ A correction or a rewind puts the run back and runs its ticks again, so a predic
 - Keep the run's state in the script's variables.
 - Count time in `_on_fixed_update`, not `_on_update`.
 - Change gameplay only through effects, tags, attributes and events, and show things only through cues. A correction doesn't repeat cues it already showed, but it would repeat a scene the script instantiates or a node it moves.
-- Don't use `randf()` and its kin: the ticks run again would roll differently.
+- Roll with the owner's `RandomInt` and `RandomFloat`, not `randf()` and its kin: those would roll differently when the ticks run again, and differently on each machine.
 - Read input with the owner's `WasInputPressed` and `IsInputHeld` in `_on_fixed_update`, not with Godot's `Input`: the server doesn't have this machine's keys, and the ticks run again would read them as they are now.
 
 ```gdscript
@@ -254,7 +259,7 @@ A snapshot capture keeps the value from when the effect was applied. A live one 
 | Member | Description |
 | --- | --- |
 | `GetCapturedValue(capture) -> int` | A captured attribute, including the effect's own pending changes to it. |
-| `GetContextData() -> Variant` | The context data the effect was applied with, or `null`. Data applied from C# arrives [converted](#values-from-c), whatever its type. Data applied from GDScript doesn't reach a C# execution. |
+| `GetContextData() -> Variant` | The context data the effect was applied with, or `null`. Data applied from C# arrives [converted](#values-from-c), whatever its type. Data applied from GDScript reaches a C# execution as its [C# type](#effects-with-more-control) when it has one, and as a `Variant` otherwise. |
 | `AddModifier(attribute, operation, magnitude)` | Changes one of the target's attributes. `operation` is `Operation.FLAT_BONUS`, `PERCENT_BONUS` or `OVERRIDE`. |
 
 An execution runs for every application of its effect. The sample's damage execution also raises the damage events from `_execute`, with the damage type as the payload.
@@ -384,15 +389,15 @@ A scripted ability isn't copied to mirrors the way a [Statescript graph](network
 
 **The session.** A script can call `Host`, `Join` and `Leave` on a `ForgeNetworkSession` and connect to its signals, such as `Connected`, `PeerJoined` and `LocalPlayerChanged`. `Host` takes its argument: `session.Host(false)`.
 
-Two things still need a little C#, because Godot doesn't expose generic methods or C# events to GDScript:
+**Effect context data.** The context data an effect was applied with stays on the server unless it's [registered](networking.md#effects-on-a-client), which is all a GDScript execution needs. For clients' copies of the effects to hold it too, turn on **Replicate Script Context Data** on the `ForgeNetworkSession`, on both ends. It covers what `ApplyTo` applies: the simple types it applies as C# types, and anything else in a `Variant`, which travels as Godot serializes it, without objects. A type C# registers with `RegisterEffectContext` keeps that registration.
 
-- **Effect context data on clients.** `RegisterEffectContext<TData>` decides how an effect's [custom data](networking.md#effects-on-a-client) travels. Without it, the context data an effect was applied with stays on the server, which is all a GDScript execution needs.
+One thing still needs a little C#, because Godot doesn't expose C# events to GDScript:
+
 - **Input events.** Raising the input events a client may send happens in the session's `InputTaken` event (see [What a client sends](networking.md#what-a-client-sends)). Abilities bound to an input action don't need it.
 
-Each takes a few lines of C#, as the examples in [Networking](networking.md) show.
+It takes a few lines of C#, as the example in [Networking](networking.md) shows.
 
 ## Limitations
 
 - **Attribute sets can't be GDScript.** Define them with an [Attribute Set Definition](attribute-set-definitions.md) instead, which generates the C# class for you.
-- **Predicted scripts can't roll the entity's seeded random.** A [predicted](#prediction-and-rewind) script that needs randomness has to get it from C# or a Statescript graph.
 - **Calls cross between C# and GDScript.** That costs little per call, but keep executions, calculators and components light: an execution runs for every application of its effect, a calculator whenever its modifier is worked out, and a component on every change to its effect.

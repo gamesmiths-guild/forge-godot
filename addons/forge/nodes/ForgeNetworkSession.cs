@@ -9,6 +9,7 @@ using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Resources;
+using Gamesmiths.Forge.Godot.Scripting;
 using Gamesmiths.Forge.Networking;
 using Gamesmiths.Forge.Networking.Replication;
 using Gamesmiths.Forge.Statescript;
@@ -96,6 +97,7 @@ public partial class ForgeNetworkSession : Node
 	private readonly Dictionary<SpawnKey, Cosmetic> _cosmetics = [];
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
+	private readonly HashSet<Type> _effectContextTypes = [];
 	private readonly ReplicationHost _host;
 	private readonly ClockDilation _dilation = new();
 	private readonly Dictionary<IForgeEntity, BodyState> _shownBefore = [];
@@ -185,6 +187,14 @@ public partial class ForgeNetworkSession : Node
 	/// </summary>
 	[Export]
 	public ForgeNetworkManifest? Manifest { get; set; }
+
+	/// <summary>
+	/// Gets or sets a value indicating whether gets or sets whether the context data GDScript applies effects with
+	/// travels to clients, as C# data does once it's registered with <see cref="RegisterEffectContext"/>. Set it alike
+	/// on both ends. A type C# registers itself keeps its own registration.
+	/// </summary>
+	[Export]
+	public bool ReplicateScriptContextData { get; set; }
 
 	/// <summary>
 	/// Gets or sets the entity this machine's player controls, whose input a client sends up each tick. The session
@@ -462,6 +472,7 @@ public partial class ForgeNetworkSession : Node
 		}
 
 		_effectContexts[key] = EffectContextCodec.For(write, read);
+		_effectContextTypes.Add(typeof(TData));
 	}
 
 	/// <summary>
@@ -1136,7 +1147,20 @@ public partial class ForgeNetworkSession : Node
 				"session knows no assets. Generate one from Project, Tools, Forge.");
 		}
 
-		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(_effectContexts);
+		Dictionary<string, EffectContextCodec> effectContexts = new(_effectContexts);
+
+		if (ReplicateScriptContextData)
+		{
+			foreach ((string key, Type type, EffectContextCodec codec) in ScriptContextCodecs.All)
+			{
+				if (!_effectContextTypes.Contains(type))
+				{
+					effectContexts.TryAdd(key, codec);
+				}
+			}
+		}
+
+		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(effectContexts);
 	}
 
 	private int SceneIndexOf(Node? root)

@@ -94,7 +94,7 @@ A [`ForgeEffectData`](resources.md#forgeeffectdata)'s `Visibility` says who hear
 This decides who gets the effect. What it did is the entity's state, and reaches every client that has the entity whatever this says: attribute values, tags and cues.
 
 - **Listing them.** An effect travels as its index in the manifest, which lists every effect saved as a resource of its own. One saved inside a scene or another resource can't be listed, so it stays on the server, and the session warns once unless it's Server Only. An instant effect never travels: what it did arrives as attribute values and cues.
-- **Custom data.** An effect applied with custom data, through `ApplyEffect<TData>`, takes it along when both ends say how the type travels, before hosting or joining. A client that registers other keys is refused; only the keys are compared, so keep what's behind each key the same on both ends. Data of a type neither says anything about stays on the server.
+- **Custom data.** An effect applied with custom data, through `ApplyEffect<TData>`, takes it along when both ends say how the type travels, before hosting or joining. A client that registers other keys is refused; only the keys are compared, so keep what's behind each key the same on both ends. Data of a type neither says anything about stays on the server. Data applied from GDScript travels once both ends turn on **Replicate Script Context Data** (see [GDScript](gdscript.md#networking)).
 
 ```csharp
 session.RegisterEffectContext<HitData>(

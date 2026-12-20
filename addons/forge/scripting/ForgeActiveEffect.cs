@@ -13,6 +13,21 @@ public partial class ForgeActiveEffect : RefCounted
 {
 	public bool IsValid => Handle.IsValid;
 
+	/// <summary>
+	/// Gets the name of the effect's data, or an empty string once it is no longer active.
+	/// </summary>
+	public string Name => Handle.Effect?.EffectData.Name ?? string.Empty;
+
+	/// <summary>
+	/// Gets how long the effect has left, in seconds: -1 for an infinite effect, 0 once it is no longer active.
+	/// </summary>
+	public double RemainingDuration => Handle.RemainingDuration;
+
+	/// <summary>
+	/// Gets the effect's full duration, in seconds: -1 for an infinite effect, 0 once it is no longer active.
+	/// </summary>
+	public double TotalDuration => Handle.TotalDuration;
+
 	public int StackCount => Handle.StackCount;
 
 	public int Level => Handle.Level;
