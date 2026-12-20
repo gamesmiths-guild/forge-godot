@@ -38,7 +38,6 @@ vertex_color_use_as_albedo = true
 material = SubResource("StandardMaterial3D_burst")
 
 [node name="DeathBurst" type="GPUParticles3D" unique_id=1036310231]
-emitting = false
 amount = 40
 lifetime = 0.9
 one_shot = true
