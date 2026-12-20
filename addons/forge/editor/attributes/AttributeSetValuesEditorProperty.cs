@@ -9,6 +9,7 @@ using System.Reflection;
 using Gamesmiths.Forge.Attributes;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Godot.Nodes;
+using Gamesmiths.Forge.Godot.Resources.Attributes;
 using Godot;
 using Godot.Collections;
 
@@ -39,44 +40,64 @@ public partial class AttributeSetValuesEditorProperty : EditorProperty, ISeriali
 		FreeAllChildren(attributesRoot);
 
 		if (GetEditedObject() is not ForgeAttributeSet obj
-			|| string.IsNullOrEmpty(obj.AttributeSetClass)
+			|| (obj.Definition is null && string.IsNullOrEmpty(obj.AttributeSetClass))
 			|| obj.InitialAttributeValues is null)
 		{
 			return;
 		}
 
-		string className = obj.AttributeSetClass;
-		var assembly = Assembly.GetAssembly(typeof(ForgeAttributeSet));
-		Type? targetType = System.Array.Find(assembly?.GetTypes() ?? [], x => x.Name == className);
+		System.Collections.Generic.List<(string Name, EntityAttribute? Attribute, string Header)> entries = [];
 
-		if (targetType is null)
+		if (obj.GetAttributeSet() is DefinedAttributeSet defined)
 		{
-			return;
+			foreach ((EntityAttribute attribute, string name) in defined.Attributes)
+			{
+				entries.Add((name, attribute, WithDecimals(name, attribute.DecimalPlaces)));
+			}
+		}
+		else
+		{
+			string className = obj.AttributeSetClass;
+			var assembly = Assembly.GetAssembly(typeof(ForgeAttributeSet));
+			Type? targetType = System.Array.Find(assembly?.GetTypes() ?? [], x => x.Name == className);
+
+			if (targetType is null)
+			{
+				return;
+			}
+
+			AttributeSet? attributeSetInstance = obj.GetAttributeSet();
+
+			foreach (PropertyInfo property in targetType
+				.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+				.Where(x => x.PropertyType == typeof(EntityAttribute)))
+			{
+				EntityAttribute? attribute = attributeSetInstance is null
+					? null
+					: property.GetValue(attributeSetInstance) as EntityAttribute;
+
+				entries.Add((
+					property.Name,
+					attribute,
+					GetHeaderText(property, attributeSetInstance, attribute?.DecimalPlaces ?? 0)));
+			}
 		}
 
-		System.Collections.Generic.IEnumerable<PropertyInfo> attributeProperties = targetType
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(x => x.PropertyType == typeof(EntityAttribute));
-
-		AttributeSet? attributeSetInstance = obj.GetAttributeSet();
-
-		foreach (PropertyInfo property in attributeProperties)
+		foreach ((string attributeName, EntityAttribute? attribute, string header) in entries)
 		{
-			string attributeName = property.Name;
-
 			var groupVBox = new VBoxContainer();
-
-			EntityAttribute? attribute = attributeSetInstance is null
-				? null
-				: property.GetValue(attributeSetInstance) as EntityAttribute;
 
 			int decimalPlaces = attribute?.DecimalPlaces ?? 0;
 
-			groupVBox.AddChild(AttributeHeader(GetHeaderText(property, attributeSetInstance, decimalPlaces)));
+			groupVBox.AddChild(AttributeHeader(header));
 
-			AttributeValues value = obj.InitialAttributeValues.TryGetValue(attributeName, out AttributeValues? v)
-				? v
+			// A set built from a definition starts at the definition's values until they're changed here.
+			AttributeValues fallback = obj.Definition is not null && attribute is not null
+				? new AttributeValues(attribute.BaseValue, attribute.Min, attribute.Max)
 				: new AttributeValues(0, 0, int.MaxValue);
+			AttributeValues value = obj.InitialAttributeValues.TryGetValue(attributeName, out AttributeValues? values)
+				? values
+				: fallback;
 
 			SpinBox spinDefault = CreateSpinBox(value.Min, value.Max, value.Default);
 			SpinBox spinMin = CreateSpinBox(int.MinValue, value.Max, value.Min);
@@ -182,6 +203,11 @@ public partial class AttributeSetValuesEditorProperty : EditorProperty, ISeriali
 			? propertyName
 			: $"{propertyName}  ({registeredName})";
 
+		return WithDecimals(name, decimalPlaces);
+	}
+
+	private static string WithDecimals(string name, int decimalPlaces)
+	{
 		if (decimalPlaces <= 0)
 		{
 			return name;

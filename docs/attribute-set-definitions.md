@@ -103,6 +103,8 @@ Exactly like a hand-written one:
 - Put its name in a [`ForgeAttributeSet`](nodes.md#forgeattributeset) node's `Attribute Set Class` and configure per-instance starting values there.
 - Pick its attributes in any attribute dropdown — `ForgeModifier`, `ForgeCue`, attribute requirements, Statescript's attribute resolvers.
 
+Or skip the class: assign the definition itself to the node's `Definition`, and the node builds the set from it as the game starts, with the same attribute names and no build. Its logic then goes in a GDScript `Hooks` script instead of a partial class (see [GDScript](gdscript.md#attribute-sets)).
+
 ## Adding Logic to a Generated Set
 
 The generated class is `partial`, so per-set behaviour lives in a separate file that the generator never touches. This is how you keep the clamping and reaction logic that a code-authored set would have:
@@ -155,7 +157,7 @@ Commit the contents of `res://forge_generated/`. They are ordinary source files,
 
 ## Limitations
 
-- **A build is always required** before a new or edited set exists at runtime.
+- **A build is required** before a new or edited generated class exists at runtime. A node that uses the definition directly, through `Definition`, needs none.
 - **Only `.tres` definitions are found.** Definitions are discovered by reading the `script_class` field in the resource header, which binary `.res` files do not expose in readable form. Saving from the inspector produces `.tres`, so this only matters if you deliberately convert one.
 - **No per-attribute custom logic in the resource.** Anything beyond the values in the table above belongs in the partial class.
 

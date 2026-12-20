@@ -109,6 +109,32 @@ Context data that is a `bool`, `int`, `float`, `String`, `Vector2` or `Vector3` 
 
 `ApplyTo` and `ApplyEffect` return a `ForgeActiveEffect` for an effect that stays on the entity. It has `Name`, `IsValid`, `StackCount`, `Level`, `Owner` and `Source`, plus `RemainingDuration` and `TotalDuration` in seconds (-1 for an infinite effect), and `Remove()` takes it off early. As in C#, an effect whose stacks expire one at a time, with `RemoveSingleStackAndRefreshDuration`, loses one stack instead.
 
+## Attribute Sets
+
+An attribute set is data: describe it with an [Attribute Set Definition](attribute-set-definitions.md), then assign the definition to the **Definition** of the entity's [`ForgeAttributeSet`](nodes.md#forgeattributeset) node. The node builds the set from it as the game starts, with no C# class and no build, and its attributes are named by the definition, such as `"CharacterAttributes.Health"`. Starting values per node are set in the node's inspector, as for a C# set.
+
+For logic a set needs, such as keeping one attribute below another, assign a resource whose script extends `ForgeAttributeSetScript` to the node's **Hooks**. Each set runs its own copy.
+
+```gdscript
+extends ForgeAttributeSetScript
+
+func _on_attribute_changed(attributes: ForgeAttributes, attribute: String, _change: int) -> void:
+	if attribute == "MaxHealth":
+		attributes.SetMaxValue("Health", attributes.GetValue("MaxHealth"))
+```
+
+`attribute` is the attribute's name in the definition. `attributes` names them the same way, in any case:
+
+| Member | Description |
+| --- | --- |
+| `GetValue(attribute) -> int` | The current value, with every modifier on it. |
+| `GetBaseValue(attribute) -> int` | The value without the modifiers of effects that last. |
+| `GetMin(attribute) -> int`, `GetMax(attribute) -> int` | The attribute's bounds. |
+| `SetBaseValue(attribute, value)`, `AddToBaseValue(attribute, value)` | Changes the base value, clamped to the bounds. |
+| `SetMinValue(attribute, value)`, `SetMaxValue(attribute, value)` | Changes a bound. |
+
+The hook runs inside the simulation, so in a [predicted](#prediction-and-rewind) game keep its script free of state of its own and change attributes only through `attributes`.
+
 ## Ability Behaviors
 
 An ability's behavior is the code that runs while it's active. To write one in GDScript:
@@ -401,5 +427,4 @@ A client sends it with its next tick's input, and its predicted player raises it
 
 ## Limitations
 
-- **Attribute sets can't be GDScript.** Define them with an [Attribute Set Definition](attribute-set-definitions.md) instead, which generates the C# class for you.
 - **Calls cross between C# and GDScript.** That costs little per call, but keep executions, calculators and components light: an execution runs for every application of its effect, a calculator whenever its modifier is worked out, and a component on every change to its effect.
