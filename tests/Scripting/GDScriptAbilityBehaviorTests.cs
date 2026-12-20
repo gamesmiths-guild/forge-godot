@@ -89,6 +89,37 @@ public class GDScriptAbilityBehaviorTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void Input_reads_follow_the_entity_s_input()
+	{
+		var entity = new ForgeEntity();
+		Root.AddChild(entity);
+
+		try
+		{
+			entity.WasInputPressed("skill_3").Should().BeFalse("the entity has no input");
+
+			entity.Input = new EntityInput(new InputActionSet(["skill_3"]));
+			entity.Input.Submit(new InputFrame { Held = 1, Pressed = 1 });
+			entity._PhysicsProcess(1.0 / 60.0);
+
+			entity.WasInputPressed("skill_3").Should().BeTrue();
+			entity.IsInputHeld("skill_3").Should().BeTrue();
+			entity.IsInputHeld("skill_1").Should().BeFalse("the input doesn't carry it");
+
+			entity.Input.Submit(new InputFrame { Held = 1 });
+			entity._PhysicsProcess(1.0 / 60.0);
+
+			entity.WasInputPressed("skill_3").Should().BeFalse();
+			entity.IsInputHeld("skill_3").Should().BeTrue();
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void Activation_data_and_event_payloads_reach_the_script()
 	{
 		ForgeAbilityData ability = Ability(Script());

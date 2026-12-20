@@ -35,6 +35,7 @@ An entity that a C# script implements itself, by implementing `IForgeEntity` on 
 | `GetAttributeMin(attribute) -> int`, `GetAttributeMax(attribute) -> int` | Its bounds. |
 | `HasTag(tag) -> bool` | Whether the entity has the tag, from its base tags or from an effect. |
 | `GetTags() -> PackedStringArray` | Every tag the entity has. |
+| `IsInputHeld(action) -> bool`, `WasInputPressed(action) -> bool` | Whether the entity's input holds the action this tick, or pressed it since the last one. This is the input its ticks run with, so a [predicted](#prediction-and-rewind) ability reads it the same on the server and the client. `false` for an entity without an input. |
 | `ApplyEffect(effect_data, source) -> ForgeActiveEffect` | Applies a `ForgeEffectData`, with `source` as its owner and source, or the entity itself for `null`. Returns `null` for an instant effect or one that didn't apply. |
 | `TryActivateAbility(ability_data) -> bool` | Activates an ability the entity was granted. |
 | `GetAbility(ability_data) -> ForgeAbilityHandle` | The granted ability, to activate with a target or data, cancel, or show on a HUD. `null` if it wasn't granted. |
@@ -177,6 +178,7 @@ A correction or a rewind puts the run back and runs its ticks again, so a predic
 - Count time in `_on_fixed_update`, not `_on_update`.
 - Change gameplay only through effects, tags, attributes and events, and show things only through cues. A correction doesn't repeat cues it already showed, but it would repeat a scene the script instantiates or a node it moves.
 - Don't use `randf()` and its kin: the ticks run again would roll differently.
+- Read input with the owner's `WasInputPressed` and `IsInputHeld` in `_on_fixed_update`, not with Godot's `Input`: the server doesn't have this machine's keys, and the ticks run again would read them as they are now.
 
 ```gdscript
 class_name ChargeAbility

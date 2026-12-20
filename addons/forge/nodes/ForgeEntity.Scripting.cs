@@ -46,6 +46,29 @@ public partial class ForgeEntity
 	}
 
 	/// <summary>
+	/// Gets whether the entity's input holds an action this tick: the input its ticks run with, which a networked
+	/// client predicting the entity and the server read alike.
+	/// </summary>
+	/// <param name="action">The action's name.</param>
+	/// <returns><see langword="true"/> if the action is held; <see langword="false"/> if not, or if the entity has no
+	/// input or its input doesn't carry the action.</returns>
+	public bool IsInputHeld(string action)
+	{
+		return Input?.IsHeld(action) == true;
+	}
+
+	/// <summary>
+	/// Gets whether the entity's input pressed an action since its last tick.
+	/// </summary>
+	/// <param name="action">The action's name.</param>
+	/// <returns><see langword="true"/> if the action was pressed; <see langword="false"/> if not, or if the entity has
+	/// no input or its input doesn't carry the action.</returns>
+	public bool WasInputPressed(string action)
+	{
+		return Input?.WasPressed(action) == true;
+	}
+
+	/// <summary>
 	/// Applies an effect to the entity.
 	/// </summary>
 	/// <param name="effectData">The effect to apply.</param>
