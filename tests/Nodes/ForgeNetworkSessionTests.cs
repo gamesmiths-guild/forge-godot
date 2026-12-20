@@ -451,7 +451,7 @@ public class ForgeNetworkSessionTests
 		await Pair.RunUntil(() => boundAt is not null, frames: 300);
 
 		boundAt.Should().NotBeNull();
-		boundAt!.Value.X
+		boundAt.Value.X
 			.Should().BeApproximately(5, 0.01f, "it's placed as it's bound, not left where its scene has it");
 	}
 
@@ -622,7 +622,7 @@ public class ForgeNetworkSessionTests
 			passOwnership: false);
 
 		spawned.Should().NotBeNull();
-		spawned!.GetNode<ForgeEntity>("Forge Entity").NetworkOwner.Should().Be(pair.Client.LocalPeer);
+		spawned.GetNode<ForgeEntity>("Forge Entity").NetworkOwner.Should().Be(pair.Client.LocalPeer);
 	}
 
 	[TestCase]
@@ -1072,7 +1072,7 @@ public class ForgeNetworkSessionTests
 
 		pair.Client.LocalPlayer.Should().NotBeNull();
 		await Pair.RunUntil(() => false, frames: 30);
-		return (served, pair.Client.LocalPlayer!);
+		return (served, pair.Client.LocalPlayer);
 	}
 
 	private static void Grant(ForgeEntity entity, PackedScene shot, string? blockedBy)

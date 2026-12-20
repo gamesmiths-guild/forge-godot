@@ -78,7 +78,7 @@ public class SnapshotConformanceTests
 				after.Should().NotBeSameAs(
 					before,
 					$"{property.DeclaringType!.Name}.{property.Name} is a collection the node changes in place");
-				((IEnumerable)after!).Cast<object>().Should().Equal(((IEnumerable)before).Cast<object>());
+				((IEnumerable)after).Cast<object>().Should().Equal(((IEnumerable)before).Cast<object>());
 			}
 			else if (property.PropertyType.IsValueType)
 			{

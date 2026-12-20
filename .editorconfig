@@ -437,6 +437,38 @@ dotnet_diagnostic.IDE0270.severity = suggestion
 # T0010: Internal Styling Rule T0010
 dotnet_diagnostic.T0010.severity = none
 
+# Sonar Styling 10.x rules that contradict this repository's style or would rename public API.
+# T0000: Do not use 'Get' prefix
+dotnet_diagnostic.T0000.severity = none
+# T0006: Do not use 'Helper' in type names
+dotnet_diagnostic.T0006.severity = none
+# T0015: Local functions should be at the end of the method
+dotnet_diagnostic.T0015.severity = none
+# T0018: Operators should not be at the end of the line
+dotnet_diagnostic.T0018.severity = none
+# T0019, T0025, T0026, T0029: Indent operators, ternaries, member accesses and arguments at fixed positions
+dotnet_diagnostic.T0019.severity = none
+dotnet_diagnostic.T0025.severity = none
+dotnet_diagnostic.T0026.severity = none
+dotnet_diagnostic.T0029.severity = none
+# T0027, T0028, T0030: Line placement of member accesses, arguments and expressions
+dotnet_diagnostic.T0027.severity = none
+dotnet_diagnostic.T0028.severity = none
+dotnet_diagnostic.T0030.severity = none
+# T0033: Swap the branches and use positive condition
+dotnet_diagnostic.T0033.severity = none
+# T0038: Use field instead of auto-property
+dotnet_diagnostic.T0038.severity = none
+# T0041, T0042: Use raw string literals for split strings, and indent them at fixed positions
+dotnet_diagnostic.T0041.severity = none
+dotnet_diagnostic.T0042.severity = none
+# T0043: Do not use primary constructors (csharp_style_prefer_primary_constructors asks for them)
+dotnet_diagnostic.T0043.severity = none
+# T0045: Use var (csharp_style_var_elsewhere asks for explicit types)
+dotnet_diagnostic.T0045.severity = none
+# T0048: Avoid declaring a variable in a negated pattern
+dotnet_diagnostic.T0048.severity = none
+
 ##########################################
 # Tests
 ##########################################

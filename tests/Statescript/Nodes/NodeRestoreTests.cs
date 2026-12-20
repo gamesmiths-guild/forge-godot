@@ -220,7 +220,7 @@ public class NodeRestoreTests
 
 			behavior.Processor.RestoreSnapshot(idle);
 			body.ConstantForce.Should().Be(new Vector3(0, 1, 0));
-			arrow!.IsQueuedForDeletion().Should().BeTrue("the arrow went with the activation it was drawn for");
+			arrow.IsQueuedForDeletion().Should().BeTrue("the arrow went with the activation it was drawn for");
 
 			behavior.Processor.RestoreSnapshot(pushing);
 			body.ConstantForce.Should().Be(

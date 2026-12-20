@@ -48,7 +48,7 @@ public class ForgeInputCollectorTests
 			try
 			{
 				entity.Input.Should().NotBeNull();
-				entity.Input!.Actions.Actions.Should().Equal(Fire);
+				entity.Input.Actions.Actions.Should().Equal(Fire);
 				entity.Input.Actions.Vectors.Should().ContainSingle()
 					.Which.Should().Be(new InputVector(Left, Right, Up, Down));
 			}

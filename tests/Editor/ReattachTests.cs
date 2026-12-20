@@ -90,7 +90,7 @@ internal static class ReattachTests
 
 				Node? property = FindDescendant(inspector, propertyType);
 				property.Should().NotBeNull($"inspecting a {target.GetType().Name} has to show a {propertyType.Name}");
-				int childCount = property!.GetChildCount();
+				int childCount = property.GetChildCount();
 
 				// Reopened as the selected tab: a hidden inspector defers building the next object's properties.
 				inspectorDock.Close();
@@ -148,7 +148,7 @@ internal static class ReattachTests
 		TagContainerSelectionControl? tags = FindDescendant<TagContainerSelectionControl>(dock);
 		tags.Should().NotBeNull("the Tag Listener's tag input has to show a tag container");
 
-		Button toggle = tags!.GetChildren().OfType<Button>().Single();
+		Button toggle = tags.GetChildren().OfType<Button>().Single();
 		ScrollContainer list = tags.GetChildren().OfType<ScrollContainer>().Single();
 
 		toggle.ButtonPressed = true;

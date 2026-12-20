@@ -29,21 +29,21 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           path: forge-godot
 
       # develop tracks core's main, which is usually ahead of the released package. Checking core out beside this
       # repository reproduces the layout Forge.props probes for, and is what a developer has locally.
       - name: Checkout Forge core
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: gamesmiths-guild/forge
           ref: main
           path: forge
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5.2.0
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 10.0.x
 
@@ -63,19 +63,19 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           path: forge-godot
 
       - name: Checkout Forge core
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: gamesmiths-guild/forge
           ref: main
           path: forge
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5.2.0
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 10.0.x
 
@@ -109,7 +109,7 @@ jobs:
       - name: Editor test report
       # A fork PR gets a read-only token, so the reporter cannot create check runs there and would fail the job.
         if: ${{ !cancelled() && steps.editor-tests.outcome != 'skipped' && github.event.pull_request.head.repo.fork != true }}
-        uses: dorny/test-reporter@v3.0.0
+        uses: dorny/test-reporter@v3.3.1
         with:
           name: Editor Test Reporter
           # This repository is checked out into a subdirectory so Forge core can sit beside it, and the reporter runs
@@ -129,19 +129,19 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           path: forge-godot
 
       - name: Checkout Forge core
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           repository: gamesmiths-guild/forge
           ref: main
           path: forge
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5.2.0
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 10.0.x
 
@@ -180,7 +180,7 @@ jobs:
       - name: Test report
       # Skipped on fork PRs for the same reason as the editor test report above.
         if: ${{ !cancelled() && steps.dotnet-test.outcome != 'skipped' && github.event.pull_request.head.repo.fork != true }}
-        uses: dorny/test-reporter@v3.0.0
+        uses: dorny/test-reporter@v3.3.1
         with:
           name: Test Reporter
           # See the editor test report step: the reporter chdirs here before running git and globbing.
@@ -202,14 +202,14 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           path: forge-godot
 
       # Forge core is deliberately NOT checked out here, so Forge.props falls through to the released package.
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5.2.0
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 10.0.x
 
