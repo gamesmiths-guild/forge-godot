@@ -1,6 +1,7 @@
 // Copyright © Gamesmiths Guild.
 
 using System.Linq;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
@@ -18,7 +19,7 @@ namespace Gamesmiths.Forge.Godot.Tests.Nodes;
 /// <see cref="EntitySimulation"/>, never on the frame, and every entity draws from its own seeded random.
 /// </summary>
 [TestSuite]
-public class ForgeEntityTickTests
+public partial class ForgeEntityTickTests
 {
 	// A power of two, so the float duration below is exactly one step.
 	private const double Step = 1.0 / 64.0;
@@ -56,12 +57,7 @@ public class ForgeEntityTickTests
 
 		try
 		{
-			var effectData = new EffectData(
-				"One step",
-				new DurationData(
-					DurationType.HasDuration,
-					new ModifierMagnitude(MagnitudeCalculationType.ScalableFloat, new ScalableFloat((float)Step))));
-			entity.EffectsManager.ApplyEffect(new Effect(effectData, new EffectOwnership(entity, entity)));
+			entity.EffectsManager.ApplyEffect(new Effect(OneStep(), new EffectOwnership(entity, entity)));
 
 			entity._Process(1.0);
 			entity.EffectsManager.GetActiveEffects().Should().ContainSingle("a frame no longer counts down effects");
@@ -106,6 +102,31 @@ public class ForgeEntityTickTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task An_entity_entering_before_the_bootstrap_in_a_physics_step_advances_that_step()
+	{
+		var spawner = new EarlySpawner();
+		Root.AddChild(spawner);
+
+		try
+		{
+			for (int frame = 0; frame < 60 && spawner.EffectsAfterItsStep is null; frame++)
+			{
+				await Root.ToSignal(Root.GetTree(), SceneTree.SignalName.ProcessFrame);
+			}
+
+			spawner.EffectsAfterItsStep.Should().Be(
+				0,
+				"the tick its step began is one it runs, as a server's spawn sent then says to the client predicting it");
+		}
+		finally
+		{
+			spawner.Spawned?.Free();
+			spawner.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void The_bootstrap_restarts_randoms_while_the_tree_is_paused()
 	{
 		Root.GetChildren().OfType<ForgeBootstrap>().Single().ProcessMode.Should().Be(
@@ -118,5 +139,41 @@ public class ForgeEntityTickTests
 		var random = new DeterministicRandom(seed);
 		random.BeginTick(tick);
 		return [random.NextInt64(), random.NextInt64()];
+	}
+
+	private static EffectData OneStep()
+	{
+		return new EffectData(
+			"One step",
+			new DurationData(
+				DurationType.HasDuration,
+				new ModifierMagnitude(MagnitudeCalculationType.ScalableFloat, new ScalableFloat((float)Step))));
+	}
+
+	// Spawns an entity in its physics step, ahead of the bootstrap as a server session's update does, and counts the
+	// entity's effects at the start of the next step.
+	private sealed partial class EarlySpawner : Node
+	{
+		public ForgeEntity? Spawned { get; private set; }
+
+		public int? EffectsAfterItsStep { get; private set; }
+
+		public EarlySpawner()
+		{
+			ProcessPhysicsPriority = int.MinValue;
+		}
+
+		public override void _PhysicsProcess(double delta)
+		{
+			if (Spawned is not null)
+			{
+				EffectsAfterItsStep ??= Spawned.EffectsManager.GetActiveEffects().Count();
+				return;
+			}
+
+			Spawned = new ForgeEntity();
+			Root.AddChild(Spawned);
+			Spawned.EffectsManager.ApplyEffect(new Effect(OneStep(), new EffectOwnership(Spawned, Spawned)));
+		}
 	}
 }

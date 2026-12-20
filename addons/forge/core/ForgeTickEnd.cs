@@ -1,5 +1,7 @@
 // Copyright © Gamesmiths Guild.
 
+using System.Collections.Generic;
+using Gamesmiths.Forge.Godot.Nodes;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Core;
@@ -10,6 +12,9 @@ namespace Gamesmiths.Forge.Godot.Core;
 /// </summary>
 internal sealed partial class ForgeTickEnd : Node
 {
+	// The entities that entered during this step, which it may not have run.
+	private static readonly List<ForgeEntity> _entered = [];
+
 	/// <summary>
 	/// Initializes a new instance of the <see cref="ForgeTickEnd"/> class.
 	/// </summary>
@@ -24,6 +29,22 @@ internal sealed partial class ForgeTickEnd : Node
 	{
 		base._PhysicsProcess(delta);
 
+		long tick = ForgeManagers.Instance.Clock.Tick;
+
+		foreach (ForgeEntity entity in _entered)
+		{
+			if (IsInstanceValid(entity))
+			{
+				entity.AdvanceMissedStep(tick, delta);
+			}
+		}
+
+		_entered.Clear();
 		ForgeManagers.Instance.EndTick();
+	}
+
+	internal static void Entered(ForgeEntity entity)
+	{
+		_entered.Add(entity);
 	}
 }
