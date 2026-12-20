@@ -1,7 +1,6 @@
 // Copyright © Gamesmiths Guild.
 
 using Gamesmiths.Forge.Effects;
-using Gamesmiths.Forge.Godot.Nodes;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Scripting;
@@ -18,9 +17,9 @@ public partial class ForgeActiveEffect : RefCounted
 
 	public int Level => Handle.Level;
 
-	public ForgeEntity? Owner => Handle.Effect?.Ownership.Owner as ForgeEntity;
+	public GodotObject? Owner => ScriptValues.ToObject(Handle.Effect?.Ownership.Owner);
 
-	public ForgeEntity? Source => Handle.Effect?.Ownership.Source as ForgeEntity;
+	public GodotObject? Source => ScriptValues.ToObject(Handle.Effect?.Ownership.Source);
 
 	internal ActiveEffectHandle Handle { get; private set; } = null!;
 

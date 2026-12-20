@@ -3,7 +3,6 @@
 using System;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
-using Gamesmiths.Forge.Godot.Nodes;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Scripting;
@@ -14,11 +13,11 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 [GlobalClass]
 public partial class ForgeCalculatorContext : RefCounted
 {
-	public ForgeEntity? Owner => Effect.Ownership.Owner as ForgeEntity;
+	public GodotObject? Owner => ScriptValues.ToObject(Effect.Ownership.Owner);
 
-	public ForgeEntity? Source => Effect.Ownership.Source as ForgeEntity;
+	public GodotObject? Source => ScriptValues.ToObject(Effect.Ownership.Source);
 
-	public ForgeEntity? Target => TargetEntity as ForgeEntity;
+	public GodotObject? Target => ScriptValues.ToObject(TargetEntity);
 
 	public int Level => Effect.Level;
 
@@ -43,10 +42,10 @@ public partial class ForgeCalculatorContext : RefCounted
 	/// <summary>
 	/// Gets the data the effect was applied with from GDScript.
 	/// </summary>
-	/// <returns>The data, or <see langword="null"/> when it was applied without any, or with typed data from
-	/// C#.</returns>
+	/// <returns>The data, converted for GDScript when it was applied from C#, or <see langword="null"/> when it was
+	/// applied without any.</returns>
 	public Variant GetContextData()
 	{
-		return EvaluatedData?.TryGetContextData(out Variant data) == true ? data : default;
+		return ScriptValues.ToVariant(EvaluatedData?.UntypedContextData);
 	}
 }

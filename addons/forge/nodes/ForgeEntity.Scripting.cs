@@ -1,15 +1,8 @@
 // Copyright © Gamesmiths Guild.
 
-using System.Linq;
-using Gamesmiths.Forge.Abilities;
-using Gamesmiths.Forge.Attributes;
-using Gamesmiths.Forge.Effects;
-using Gamesmiths.Forge.Events;
-using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
 using Gamesmiths.Forge.Godot.Scripting;
-using Gamesmiths.Forge.Tags;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Nodes;
@@ -17,32 +10,34 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// <summary>
 /// What GDScript can reach of a <see cref="ForgeEntity"/>: members that take and return only types that cross into
 /// GDScript. Tags and attributes are named by their full keys, in any case, such as <c>"CharacterAttributes.Mana"</c>.
+/// Entities are passed and returned as a <see cref="ForgeEntity"/>, or as the <see cref="ForgeEntityRef"/> of an entity
+/// that is not one.
 /// </summary>
 public partial class ForgeEntity
 {
 	public int GetAttributeValue(string attribute)
 	{
-		return Attributes[attribute].CurrentValue;
+		return EntityScripting.GetAttributeValue(this, attribute);
 	}
 
 	public int GetAttributeMax(string attribute)
 	{
-		return Attributes[attribute].Max;
+		return EntityScripting.GetAttributeMax(this, attribute);
 	}
 
 	public int GetAttributeMin(string attribute)
 	{
-		return Attributes[attribute].Min;
+		return EntityScripting.GetAttributeMin(this, attribute);
 	}
 
 	public bool HasTag(string tag)
 	{
-		return Tags.AllTags.HasTag(RequestTag(tag));
+		return EntityScripting.HasTag(this, tag);
 	}
 
 	public string[] GetTags()
 	{
-		return [.. Tags.AllTags.Select(x => x.ToString())];
+		return EntityScripting.GetTags(this);
 	}
 
 	/// <summary>
@@ -54,7 +49,7 @@ public partial class ForgeEntity
 	/// input or its input doesn't carry the action.</returns>
 	public bool IsInputHeld(string action)
 	{
-		return Input?.IsHeld(action) == true;
+		return EntityScripting.IsInputHeld(this, action);
 	}
 
 	/// <summary>
@@ -65,7 +60,7 @@ public partial class ForgeEntity
 	/// no input or its input doesn't carry the action.</returns>
 	public bool WasInputPressed(string action)
 	{
-		return Input?.WasPressed(action) == true;
+		return EntityScripting.WasInputPressed(this, action);
 	}
 
 	/// <summary>
@@ -74,11 +69,9 @@ public partial class ForgeEntity
 	/// <param name="effectData">The effect to apply.</param>
 	/// <param name="source">The entity applying it, or <see langword="null"/> for the entity itself.</param>
 	/// <returns>The active effect, or <see langword="null"/> for an instant effect or one that didn't apply.</returns>
-	public ForgeActiveEffect? ApplyEffect(ForgeEffectData effectData, ForgeEntity? source)
+	public ForgeActiveEffect? ApplyEffect(ForgeEffectData effectData, GodotObject? source)
 	{
-		ForgeEntity owner = source ?? this;
-		return ForgeActiveEffect.From(
-			EffectsManager.ApplyEffect(new Effect(effectData.GetEffectData(), new EffectOwnership(owner, owner))));
+		return EntityScripting.ApplyEffect(this, effectData, source);
 	}
 
 	/// <summary>
@@ -88,8 +81,7 @@ public partial class ForgeEntity
 	/// <returns><see langword="true"/> if it was granted and activated.</returns>
 	public bool TryActivateAbility(ForgeAbilityData abilityData)
 	{
-		return Abilities.TryGetAbility(abilityData.GetAbilityData(), out AbilityHandle? handle)
-			&& handle.TryActivate(out _);
+		return EntityScripting.TryActivateAbility(this, abilityData);
 	}
 
 	/// <summary>
@@ -99,24 +91,22 @@ public partial class ForgeEntity
 	/// <returns>The ability, or <see langword="null"/> if the entity was not granted it.</returns>
 	public ForgeAbilityHandle? GetAbility(ForgeAbilityData abilityData)
 	{
-		return Abilities.TryGetAbility(abilityData.GetAbilityData(), out AbilityHandle? handle)
-			? new ForgeAbilityHandle { Handle = handle }
-			: null;
+		return EntityScripting.GetAbility(this, abilityData);
 	}
 
 	public void ApplyCue(string cueTag)
 	{
-		CuesManager.ApplyCue(RequestTag(cueTag), this, null);
+		EntityScripting.ApplyCue(this, cueTag);
 	}
 
 	public void RemoveCue(string cueTag, bool interrupted)
 	{
-		CuesManager.RemoveCue(RequestTag(cueTag), this, interrupted);
+		EntityScripting.RemoveCue(this, cueTag, interrupted);
 	}
 
 	public void ExecuteCue(string cueTag)
 	{
-		CuesManager.ExecuteCue(RequestTag(cueTag), this, null);
+		EntityScripting.ExecuteCue(this, cueTag);
 	}
 
 	/// <summary>
@@ -127,16 +117,9 @@ public partial class ForgeEntity
 	/// <param name="target">The entity the event is about.</param>
 	/// <param name="magnitude">The event's magnitude.</param>
 	/// <param name="payload">Any value to carry with it, or <see langword="null"/>.</param>
-	public void RaiseEvent(string eventTag, ForgeEntity? source, ForgeEntity? target, float magnitude, Variant payload)
+	public void RaiseEvent(string eventTag, GodotObject? source, GodotObject? target, float magnitude, Variant payload)
 	{
-		Events.Raise(new EventData<Variant>
-		{
-			EventTags = new TagContainer(RequestTag(eventTag)),
-			Source = source,
-			Target = target,
-			EventMagnitude = magnitude,
-			Payload = payload,
-		});
+		EntityScripting.RaiseEvent(this, eventTag, source, target, magnitude, payload);
 	}
 
 	/// <summary>
@@ -148,44 +131,19 @@ public partial class ForgeEntity
 	/// <returns>The subscription, to cancel when it is no longer wanted.</returns>
 	public ForgeSubscription SubscribeAttribute(string attribute, Variant handler)
 	{
-		EntityAttribute entityAttribute = Attributes[attribute];
-		var subscription = ForgeSubscription.For(handler);
-
-		void OnValueChanged(EntityAttribute changed, int change)
-		{
-			subscription.Fire(changed.CurrentValue, change);
-		}
-
-		entityAttribute.OnValueChanged += OnValueChanged;
-		subscription.OnCancel = () => entityAttribute.OnValueChanged -= OnValueChanged;
-		return subscription;
+		return EntityScripting.SubscribeAttribute(this, attribute, handler);
 	}
 
 	/// <summary>
-	/// Calls <paramref name="handler"/> with <c>(source: ForgeEntity, target: ForgeEntity, magnitude: float,
-	/// payload: Variant)</c> for every event the entity raises that carries <paramref name="eventTag"/>. The payload is
-	/// <see langword="null"/> unless the event was raised from GDScript.
+	/// Calls <paramref name="handler"/> with <c>(source: Object, target: Object, magnitude: float, payload: Variant)</c>
+	/// for every event the entity raises that carries <paramref name="eventTag"/>. A payload raised from C# arrives
+	/// converted for GDScript, whatever its type.
 	/// </summary>
 	/// <param name="eventTag">The event's tag.</param>
 	/// <param name="handler">What to call: a method, a lambda or a bound callable.</param>
 	/// <returns>The subscription, to cancel when it is no longer wanted.</returns>
 	public ForgeSubscription SubscribeEvent(string eventTag, Variant handler)
 	{
-		var subscription = ForgeSubscription.For(handler);
-		EventSubscriptionToken token = Events.Subscribe(
-			RequestTag(eventTag),
-			data => subscription.Fire(
-				Variant.From(data.Source as ForgeEntity),
-				Variant.From(data.Target as ForgeEntity),
-				data.EventMagnitude,
-				data.Payload is Variant payload ? payload : default));
-
-		subscription.OnCancel = () => Events.Unsubscribe(token);
-		return subscription;
-	}
-
-	private static Tag RequestTag(string tag)
-	{
-		return Tag.RequestTag(ForgeManagers.Instance.TagsManager, tag);
+		return EntityScripting.SubscribeEvent(this, eventTag, handler);
 	}
 }

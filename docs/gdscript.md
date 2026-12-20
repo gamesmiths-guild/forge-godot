@@ -25,7 +25,19 @@ Three rules hold across the whole API:
 
 Tags and attributes are named by their full keys, such as `"CharacterAttributes.Mana"`, in any case.
 
-An entity that a C# script implements itself, by implementing `IForgeEntity` on its body rather than through a `ForgeEntity` node, has no node for GDScript to hold: callbacks receive `null` where it would be.
+An entity that isn't a `ForgeEntity` node, such as one a C# script implements by putting `IForgeEntity` on its body, reaches GDScript as a `ForgeEntityRef`. It has the same members as a `ForgeEntity`, plus `Node`, the entity's node. The same entity always comes as the same `ForgeEntityRef`, so `==` compares them, and anywhere GDScript passes an entity back, it can pass either. A `ForgeEntityRef` isn't a `ForgeEntity`, so if your game has such entities, leave the parameters that may receive one untyped.
+
+### Values from C#
+
+Data that C# hands a script, such as activation data, event payloads and effect context data, arrives converted for GDScript, whatever its C# type:
+
+- Godot types, such as `Vector3`, `Dictionary` or a node, arrive as they are, and so do numbers, strings and booleans.
+- Entities arrive as a `ForgeEntity` or a `ForgeEntityRef`.
+- Tags arrive as strings, and enums as their integer values.
+- C# dictionaries and other collections arrive as a `Dictionary` or an `Array`, with their contents converted.
+- Any other object, such as a C# record, arrives as a `Dictionary` of its public properties and fields, named in snake_case. A `HitData(int Amount, string DamageType)` arrives as `{ "amount": 12, "damage_type": "fire" }`, so a script reads `data.damage_type`.
+
+An object is converted into a new dictionary each time it reaches a script.
 
 ### ForgeEntity
 
@@ -36,13 +48,13 @@ An entity that a C# script implements itself, by implementing `IForgeEntity` on 
 | `HasTag(tag) -> bool` | Whether the entity has the tag, from its base tags or from an effect. |
 | `GetTags() -> PackedStringArray` | Every tag the entity has. |
 | `IsInputHeld(action) -> bool`, `WasInputPressed(action) -> bool` | Whether the entity's input holds the action this tick, or pressed it since the last one. This is the input its ticks run with, so a [predicted](#prediction-and-rewind) ability reads it the same on the server and the client. `false` for an entity without an input. |
-| `ApplyEffect(effect_data, source) -> ForgeActiveEffect` | Applies a `ForgeEffectData`, with `source` as its owner and source, or the entity itself for `null`. Returns `null` for an instant effect or one that didn't apply. |
+| `ApplyEffect(effect_data, source) -> ForgeActiveEffect` | Applies a `ForgeEffectData`, with the entity `source` as its owner and source, or the entity itself for `null`. Returns `null` for an instant effect or one that didn't apply. |
 | `TryActivateAbility(ability_data) -> bool` | Activates an ability the entity was granted. |
 | `GetAbility(ability_data) -> ForgeAbilityHandle` | The granted ability, to activate with a target or data, cancel, or show on a HUD. `null` if it wasn't granted. |
 | `ApplyCue(cue_tag)`, `ExecuteCue(cue_tag)`, `RemoveCue(cue_tag, interrupted)` | Plays a cue on the entity, with no parameters. |
 | `RaiseEvent(event_tag, source, target, magnitude, payload)` | Raises an event on the entity. `payload` can be any value, or `null`. |
 | `SubscribeAttribute(attribute, handler) -> ForgeSubscription` | Calls `handler(value: int, change: int)` whenever the attribute's current value changes. |
-| `SubscribeEvent(event_tag, handler) -> ForgeSubscription` | Calls `handler(source: ForgeEntity, target: ForgeEntity, magnitude: float, payload: Variant)` for every event the entity raises with that tag. |
+| `SubscribeEvent(event_tag, handler) -> ForgeSubscription` | Calls `handler(source, target, magnitude: float, payload: Variant)` for every event the entity raises with that tag. A payload raised from C# arrives [converted](#values-from-c), whatever its type. |
 
 The handler can be a method, a lambda or a bound callable. A subscription lasts until you call `Cancel()` on it, so keep it and cancel it when the listener goes away:
 
@@ -134,7 +146,7 @@ Every instance of the ability runs its own copy of the script, so its variables 
 | --- | --- |
 | `Owner`, `Source`, `Target` | The entities involved. `Target` is the one the ability was activated on, or the event's target for a triggered ability. |
 | `Level`, `Magnitude` | The ability's level, and the magnitude it was activated with, such as a triggering event's. |
-| `Data` | The data passed to `TryActivate`, the triggering event's payload, or the aim an input binding built (see [Aim from Input](#aim-from-input)). `null` when there's none. |
+| `Data` | The data passed to `TryActivate`, the triggering event's payload, or the aim an input binding built (see [Aim from Input](#aim-from-input)). Data from C# arrives [converted](#values-from-c). `null` when there's none. |
 | `CommitAbility()`, `CommitCost()`, `CommitCooldown()` | Pay the cost and start the cooldown, together or separately. Each returns `false` if it couldn't. |
 | `End()` | Ends this instance. |
 | `ApplyEffect(effect_data, target) -> ForgeActiveEffect` | Applies an effect with the ability's owner, source and level. |
@@ -163,7 +175,7 @@ func _on_started(context: ForgeAbilityContext) -> void:
 	_launch(aim.origin, aim.direction)
 ```
 
-Other typed activation data, such as a Statescript graph's activation data provider passes, isn't converted, and arrives as `null`.
+Any other activation data from C#, such as what a Statescript graph's activation data provider passes, arrives [converted](#values-from-c) the same way.
 
 ### Prediction and Rewind
 
@@ -242,7 +254,7 @@ A snapshot capture keeps the value from when the effect was applied. A live one 
 | Member | Description |
 | --- | --- |
 | `GetCapturedValue(capture) -> int` | A captured attribute, including the effect's own pending changes to it. |
-| `GetContextData() -> Variant` | The context data the effect was applied with from GDScript, through `ApplyTo`, or `null`. Typed data applied from C# doesn't reach it, and data applied from GDScript doesn't reach a C# execution. |
+| `GetContextData() -> Variant` | The context data the effect was applied with, or `null`. Data applied from C# arrives [converted](#values-from-c), whatever its type. Data applied from GDScript doesn't reach a C# execution. |
 | `AddModifier(attribute, operation, magnitude)` | Changes one of the target's attributes. `operation` is `Operation.FLAT_BONUS`, `PERCENT_BONUS` or `OVERRIDE`. |
 
 An execution runs for every application of its effect. The sample's damage execution also raises the damage events from `_execute`, with the damage type as the payload.
@@ -328,7 +340,7 @@ extends ForgeCueScript
 
 
 func _on_execute(handler: Node, target: ForgeEntity, parameters: ForgeCueParameters) -> void:
-	if parameters == null or target == null:
+	if parameters == null:
 		return
 
 	var number := number_scene.instantiate()
@@ -383,5 +395,4 @@ Each takes a few lines of C#, as the examples in [Networking](networking.md) sho
 
 - **Attribute sets can't be GDScript.** Define them with an [Attribute Set Definition](attribute-set-definitions.md) instead, which generates the C# class for you.
 - **Predicted scripts can't roll the entity's seeded random.** A [predicted](#prediction-and-rewind) script that needs randomness has to get it from C# or a Statescript graph.
-- **Typed activation data other than aim arrives as `null`.** Only the aim from an input binding is converted for scripts.
 - **Calls cross between C# and GDScript.** That costs little per call, but keep executions, calculators and components light: an execution runs for every application of its effect, a calculator whenever its modifier is worked out, and a component on every change to its effect.

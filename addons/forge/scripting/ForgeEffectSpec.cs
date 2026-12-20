@@ -1,8 +1,8 @@
 // Copyright © Gamesmiths Guild.
 
+using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Core;
-using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Tags;
 using Godot;
 
@@ -15,9 +15,9 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 [GlobalClass]
 public partial class ForgeEffectSpec : RefCounted
 {
-	public ForgeEntity? Owner => Effect.Ownership.Owner as ForgeEntity;
+	public GodotObject? Owner => ScriptValues.ToObject(Effect.Ownership.Owner);
 
-	public ForgeEntity? Source => Effect.Ownership.Source as ForgeEntity;
+	public GodotObject? Source => ScriptValues.ToObject(Effect.Ownership.Source);
 
 	public int Level => Effect.Level;
 
@@ -35,10 +35,11 @@ public partial class ForgeEffectSpec : RefCounted
 	/// <param name="contextData">Data for the effect's executions and calculators to read, or <see langword="null"/>.
 	/// </param>
 	/// <returns>The active effect, or <see langword="null"/> for an instant effect or one that didn't apply.</returns>
-	public ForgeActiveEffect? ApplyTo(ForgeEntity target, Variant contextData)
+	public ForgeActiveEffect? ApplyTo(GodotObject target, Variant contextData)
 	{
+		IForgeEntity entity = ScriptValues.ToEntity(target)!;
 		return ForgeActiveEffect.From(contextData.VariantType == Variant.Type.Nil
-			? target.EffectsManager.ApplyEffect(Effect)
-			: target.EffectsManager.ApplyEffect(Effect, contextData));
+			? entity.EffectsManager.ApplyEffect(Effect)
+			: entity.EffectsManager.ApplyEffect(Effect, contextData));
 	}
 }

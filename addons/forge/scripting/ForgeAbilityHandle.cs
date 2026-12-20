@@ -1,7 +1,7 @@
 // Copyright © Gamesmiths Guild.
 
 using Gamesmiths.Forge.Abilities;
-using Gamesmiths.Forge.Godot.Nodes;
+using Gamesmiths.Forge.Core;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Scripting;
@@ -22,11 +22,12 @@ public partial class ForgeAbilityHandle : RefCounted
 	/// <param name="target">The ability's target, or <see langword="null"/>.</param>
 	/// <param name="data">Data for the ability's behavior to read, or <see langword="null"/>.</param>
 	/// <returns><see langword="true"/> if it activated.</returns>
-	public bool TryActivate(ForgeEntity? target, Variant data)
+	public bool TryActivate(GodotObject? target, Variant data)
 	{
+		IForgeEntity? entity = ScriptValues.ToEntity(target);
 		return data.VariantType == Variant.Type.Nil
-			? Handle.TryActivate(out _, target)
-			: Handle.TryActivate(data, out _, target);
+			? Handle.TryActivate(out _, entity)
+			: Handle.TryActivate(data, out _, entity);
 	}
 
 	public void Cancel()
