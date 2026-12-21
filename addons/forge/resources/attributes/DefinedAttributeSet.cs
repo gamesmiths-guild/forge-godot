@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using Gamesmiths.Forge.Attributes;
+using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Editor.Attributes;
 using Gamesmiths.Forge.Godot.Scripting;
 using Godot;
@@ -17,6 +18,8 @@ namespace Gamesmiths.Forge.Godot.Resources.Attributes;
 internal sealed class DefinedAttributeSet : AttributeSet
 {
 	private static readonly StringName _onAttributeChanged = "_on_attribute_changed";
+	private static readonly StringName _onEffectExecuting = "_on_effect_executing";
+	private static readonly StringName _onEffectExecuted = "_on_effect_executed";
 
 	private readonly Dictionary<EntityAttribute, string> _names = [];
 	private readonly Resource? _hooks;
@@ -144,5 +147,15 @@ internal sealed class DefinedAttributeSet : AttributeSet
 	protected override void AttributeOnValueChanged(EntityAttribute attribute, int change)
 	{
 		_hooks?.Call(_onAttributeChanged, Access, _names[attribute], change);
+	}
+
+	protected override void PreEffectExecute(EffectEvaluatedData effectEvaluatedData)
+	{
+		_hooks?.Call(_onEffectExecuting, Access);
+	}
+
+	protected override void PostEffectExecute(EffectEvaluatedData effectEvaluatedData)
+	{
+		_hooks?.Call(_onEffectExecuted, Access);
 	}
 }

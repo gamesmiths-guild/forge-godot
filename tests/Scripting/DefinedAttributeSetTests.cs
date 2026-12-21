@@ -189,6 +189,60 @@ public class DefinedAttributeSetTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void The_hooks_script_runs_around_each_effect_execution()
+	{
+		var script = new GDScript
+		{
+			SourceCode = """
+				extends ForgeAttributeSetScript
+
+				func _on_effect_executing(attributes: ForgeAttributes) -> void:
+					attributes.SetBaseValue("Armor", 0)
+
+				func _on_effect_executed(attributes: ForgeAttributes) -> void:
+					attributes.AddToBaseValue("Health", -attributes.GetBaseValue("Armor"))
+					attributes.SetBaseValue("Armor", 0)
+				""",
+		};
+		script.Reload();
+		ForgeEntity entity = Entity(new ForgeAttributeSet
+		{
+			Definition = Definition(),
+			Hooks = (Resource)script.New().AsGodotObject(),
+		});
+		var hit = new ForgeEffectData
+		{
+			Name = "Hit",
+			DurationType = DurationType.Instant,
+			Modifiers =
+			[
+				new ForgeModifier
+				{
+					Attribute = "RuntimeStats.Armor",
+					Operation = ModifierOperation.FlatBonus,
+					CalculationType = MagnitudeCalculationType.ScalableFloat,
+					ScalableFloat = new ForgeScalableFloat(25),
+				},
+			],
+		};
+
+		try
+		{
+			entity.ApplyEffect(hit, null);
+
+			entity.GetAttributeValue("RuntimeStats.Health")
+				.Should().Be(75, "the hooks cleared the armor of 5 first, then moved the hit's 25 into health");
+			entity.GetAttributeValue("RuntimeStats.Armor")
+				.Should().Be(0);
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void The_inspector_offers_hooks_with_a_definition_and_the_class_without_one()
 	{
 		var set = new ForgeAttributeSet();

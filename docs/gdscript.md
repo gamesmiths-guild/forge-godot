@@ -133,7 +133,15 @@ func _on_attribute_changed(attributes: ForgeAttributes, attribute: String, _chan
 | `SetBaseValue(attribute, value)`, `AddToBaseValue(attribute, value)` | Changes the base value, clamped to the bounds. |
 | `SetMinValue(attribute, value)`, `SetMaxValue(attribute, value)` | Changes a bound. |
 
-The hook runs inside the simulation, so in a [predicted](#prediction-and-rewind) game keep its script free of state of its own and change attributes only through `attributes`.
+`_on_effect_executing(attributes)` and `_on_effect_executed(attributes)` run just before and just after an effect executes on the entity: an instant effect's application, or one period of a periodic effect. `_on_effect_executed` runs before the effect's components and cues hear of it, so it suits a meta attribute:
+
+```gdscript
+func _on_effect_executed(attributes: ForgeAttributes) -> void:
+	attributes.AddToBaseValue("Health", -attributes.GetBaseValue("IncomingDamage"))
+	attributes.SetBaseValue("IncomingDamage", 0)
+```
+
+The hooks run inside the simulation, so in a [predicted](#prediction-and-rewind) game keep their script free of state of its own and change attributes only through `attributes`.
 
 ## Ability Behaviors
 
