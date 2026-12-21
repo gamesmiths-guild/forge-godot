@@ -80,6 +80,10 @@ public partial class GDScriptCustomCalculator : ForgeCustomCalculator
 			}
 			finally
 			{
+				// The context outlives the call, so it lets go of the entity.
+				context.Effect = null!;
+				context.TargetEntity = null!;
+				context.EvaluatedData = null;
 				_calling = !outermost;
 			}
 		}

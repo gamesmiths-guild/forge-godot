@@ -90,6 +90,41 @@ public class GDScriptCalculatorAndComponentTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void A_calculator_s_reused_context_lets_go_of_its_target_after_the_call()
+	{
+		var script = new GDScript
+		{
+			SourceCode = """
+				extends ForgeCalculatorScript
+
+				static var kept: ForgeCalculatorContext
+
+				func _calculate(context: ForgeCalculatorContext) -> float:
+					kept = context
+					return 1.0 if context.Target != null else 0.0
+				""",
+		};
+		script.Reload();
+		ForgeEffectData effect = Calculated();
+		effect.Modifiers![0].CustomCalculatorClass =
+			new GDScriptCustomCalculator { Calculator = (Resource)script.New().AsGodotObject() };
+		ForgeEntity entity = Entity();
+
+		try
+		{
+			entity.ApplyEffect(effect, null);
+
+			entity.GetAttributeValue("TestScriptAttributes.Health").Should().Be(101);
+			((ForgeCalculatorContext)script.Get("kept").AsGodotObject()).Target.Should().BeNull();
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void A_component_follows_its_effect_and_each_active_application_runs_its_own_copy()
 	{
 		Resource component = New("recording_component.gd");

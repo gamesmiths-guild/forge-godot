@@ -52,7 +52,6 @@ public partial class GDScriptCustomExecution : ForgeCustomExecution
 			context.Effect = effect;
 			context.TargetEntity = target;
 			context.EvaluatedData = effectEvaluatedData;
-			context.Modifiers.Clear();
 			_calling = true;
 
 			try
@@ -62,6 +61,11 @@ public partial class GDScriptCustomExecution : ForgeCustomExecution
 			}
 			finally
 			{
+				// The context outlives the call, so it lets go of the entity.
+				context.Effect = null!;
+				context.TargetEntity = null!;
+				context.EvaluatedData = null;
+				context.Modifiers.Clear();
 				_calling = !outermost;
 			}
 		}
