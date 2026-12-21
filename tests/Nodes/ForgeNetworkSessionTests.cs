@@ -993,6 +993,33 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task More_input_events_than_a_command_carries_go_out_over_the_next_ticks()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		await pair.Connect();
+		(ForgeEntity served, _) = await JoinPlayer(pair, _ => { });
+		int heard = 0;
+		served.Events.Subscribe(
+			Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag"),
+			_ => heard++);
+		const int raised = InputCodec.MaxEventsPerCommand + 4;
+
+		for (int i = 0; i < raised; i++)
+		{
+			pair.Client.RaiseInputEvent("event.arena.frag");
+		}
+
+		await Pair.RunUntil(() => heard >= raised, frames: 300);
+		await Pair.RunUntil(() => false, frames: 10);
+
+		heard.Should().Be(raised);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task An_input_event_raised_as_the_player_appears_reaches_the_server_s_copy()
 	{
 		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);

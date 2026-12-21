@@ -100,7 +100,6 @@ public partial class ForgeNetworkSession : Node
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
 	private readonly Dictionary<string, Type> _effectContextTypes = [];
 	private readonly List<Tag> _queuedInputEvents = [];
-	private readonly Dictionary<long, ushort[]> _inputEventsByTick = [];
 	private readonly ReplicationHost _host;
 	private readonly ClockDilation _dilation = new();
 	private readonly Dictionary<IForgeEntity, BodyState> _shownBefore = [];
@@ -714,7 +713,6 @@ public partial class ForgeNetworkSession : Node
 		_cosmetics.Clear();
 		_firstCompensatedTicks.Clear();
 		_queuedInputEvents.Clear();
-		_inputEventsByTick.Clear();
 		_inputEvents = null;
 		_limbo.Clear();
 		_lastStatsAt = 0;
@@ -1413,30 +1411,24 @@ public partial class ForgeNetworkSession : Node
 		for (long tick = step.FirstTick; tick < step.NextTick; tick++)
 		{
 			EntityInput? input = LocalPlayer?.Input;
+			ushort[] events = [];
 
-			// A tick sent again after the clock steered back keeps its events, and queued ones wait for input to go
-			// out with, going into the player's input for its input stage to raise.
-			_inputEventsByTick.TryGetValue(tick, out ushort[]? events);
-
-			// A command carries only so many, so a burst goes out over the ticks that follow.
-			int room = InputCodec.MaxEventsPerCommand - (events?.Length ?? 0);
-
-			// Before the first clock estimate, input reaches the server after it ran the tick, and is dropped.
-			if (input is not null && _queuedInputEvents.Count > 0 && room > 0 && Session.ClockSync.HasEstimate)
+			// Queued events go into the player's input for its input stage to raise. They wait for the first clock
+			// estimate, as before it input reaches the server after it ran the tick, and is dropped.
+			if (input is not null && _queuedInputEvents.Count > 0 && Session.ClockSync.HasEstimate)
 			{
 				TagsManager tagsManager = ForgeManagers.Instance.TagsManager;
-				var indices = new List<ushort>(events ?? []);
-				int taken = Math.Min(room, _queuedInputEvents.Count);
 
-				for (int i = 0; i < taken; i++)
+				// A command carries only so many, so a burst goes out over the ticks that follow.
+				events = new ushort[Math.Min(InputCodec.MaxEventsPerCommand, _queuedInputEvents.Count)];
+
+				for (int i = 0; i < events.Length; i++)
 				{
 					input.SubmitEvent(_queuedInputEvents[i]);
-					indices.Add(InputCommand.EventIndex(tagsManager, _queuedInputEvents[i]));
+					events[i] = InputCommand.EventIndex(tagsManager, _queuedInputEvents[i]);
 				}
 
-				events = [.. indices];
-				_queuedInputEvents.RemoveRange(0, taken);
-				_inputEventsByTick[tick] = events;
+				_queuedInputEvents.RemoveRange(0, events.Length);
 			}
 
 			Session.Mirror!.Predict(tick, Clock.FixedDeltaTime);
@@ -1445,26 +1437,10 @@ public partial class ForgeNetworkSession : Node
 			{
 				// The server tests this tick's shots against the entities this client mirrors as they're shown now.
 				Session.SendInput(
-					new InputCommand(tick, input.Current, events ?? [])
+					new InputCommand(tick, input.Current, events)
 					{
 						ViewDelay = _shown is null ? 0 : tick - _shown.Tick,
 					});
-			}
-		}
-
-		// A correction never goes back further than the ticks the predicted entities keep.
-		if (_inputEventsByTick.Count > 0)
-		{
-			int kept = Session.Mirror!.PredictionHistoryTicks > 0
-				? Session.Mirror.PredictionHistoryTicks
-				: (int)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead));
-
-			foreach (long tick in _inputEventsByTick.Keys)
-			{
-				if (tick < step.NextTick - kept)
-				{
-					_inputEventsByTick.Remove(tick);
-				}
 			}
 		}
 
