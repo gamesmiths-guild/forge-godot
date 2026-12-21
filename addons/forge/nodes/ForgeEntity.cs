@@ -308,8 +308,8 @@ public partial class ForgeEntity : Node, IForgeEntity
 	// entered after the bootstrap, from another entity's tick, starts with the next step.
 	internal void AdvanceMissedStep(long tick, double delta)
 	{
-		if (_missedStep && IsInsideTree() && CanProcess() && !IsMirror && WorldHistory is null && !IsPredicted
-			&& EntitySimulation.TickOf(this) == tick)
+		if (_missedStep && IsInsideTree() && CanProcess() && IsPhysicsProcessing() && !IsMirror && WorldHistory is null
+			&& !IsPredicted && EntitySimulation.TickOf(this) == tick)
 		{
 			Advance(delta);
 		}

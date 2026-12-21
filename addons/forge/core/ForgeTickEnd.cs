@@ -1,6 +1,8 @@
 // Copyright © Gamesmiths Guild.
 
+using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 using Gamesmiths.Forge.Godot.Nodes;
 using Godot;
 
@@ -30,17 +32,32 @@ internal sealed partial class ForgeTickEnd : Node
 		base._PhysicsProcess(delta);
 
 		long tick = ForgeManagers.Instance.Clock.Tick;
+		ExceptionDispatchInfo? failure = null;
 
-		foreach (ForgeEntity entity in _entered)
+		// By index: an entity spawned by one advancing here enters the list too. One that throws keeps neither the
+		// others from advancing nor the clock from moving.
+		for (var i = 0; i < _entered.Count; i++)
 		{
-			if (IsInstanceValid(entity))
+			ForgeEntity entity = _entered[i];
+
+			if (!IsInstanceValid(entity))
+			{
+				continue;
+			}
+
+			try
 			{
 				entity.AdvanceMissedStep(tick, delta);
+			}
+			catch (Exception exception)
+			{
+				failure ??= ExceptionDispatchInfo.Capture(exception);
 			}
 		}
 
 		_entered.Clear();
 		ForgeManagers.Instance.EndTick();
+		failure?.Throw();
 	}
 
 	internal static void Entered(ForgeEntity entity)
