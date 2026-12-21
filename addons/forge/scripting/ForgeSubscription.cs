@@ -13,10 +13,13 @@ public partial class ForgeSubscription : RefCounted
 {
 	private static readonly StringName _fired = "fired";
 
+	private bool _cancelled;
+
 	internal Action OnCancel { get; set; } = null!;
 
 	public void Cancel()
 	{
+		_cancelled = true;
 		OnCancel();
 	}
 
@@ -32,6 +35,12 @@ public partial class ForgeSubscription : RefCounted
 
 	internal void Fire(params Variant[] args)
 	{
+		// A dispatch already under way still reaches a handler cancelled during it.
+		if (_cancelled)
+		{
+			return;
+		}
+
 		EmitSignal(_fired, args);
 	}
 }

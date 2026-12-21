@@ -100,14 +100,14 @@ public class GDScriptAbilityBehaviorTests
 
 			entity.Input = new EntityInput(new InputActionSet(["skill_3"]));
 			entity.Input.Submit(new InputFrame { Held = 1, Pressed = 1 });
-			entity._PhysicsProcess(1.0 / 60.0);
+			EntitySimulation.Tick(entity, 1, 1.0 / 60.0);
 
 			entity.WasInputPressed("skill_3").Should().BeTrue();
 			entity.IsInputHeld("skill_3").Should().BeTrue();
 			entity.IsInputHeld("skill_1").Should().BeFalse("the input doesn't carry it");
 
 			entity.Input.Submit(new InputFrame { Held = 1 });
-			entity._PhysicsProcess(1.0 / 60.0);
+			EntitySimulation.Tick(entity, 2, 1.0 / 60.0);
 
 			entity.WasInputPressed("skill_3").Should().BeFalse();
 			entity.IsInputHeld("skill_3").Should().BeTrue();

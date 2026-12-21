@@ -3,6 +3,7 @@
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Components;
+using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Scripting;
 using Godot;
 

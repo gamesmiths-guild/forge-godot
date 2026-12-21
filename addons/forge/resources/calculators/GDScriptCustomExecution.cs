@@ -1,5 +1,6 @@
 // Copyright © Gamesmiths Guild.
 
+using System.Collections.Generic;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Calculator;

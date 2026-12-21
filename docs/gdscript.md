@@ -328,6 +328,9 @@ extends ForgeCueScript
 
 
 func _on_execute(handler: Node, target: ForgeEntity, parameters: ForgeCueParameters) -> void:
+	if parameters == null:
+		return
+
 	var number := number_scene.instantiate()
 	number.text = str(parameters.Magnitude)
 	handler.add_child(number)
