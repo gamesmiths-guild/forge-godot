@@ -18,11 +18,29 @@ internal static class ScriptContextCodecs
 		Entry("bool", (writer, value) => writer.WriteBool(value), reader => reader.ReadBool()),
 		Entry("int", (writer, value) => writer.WriteVarInt(value), reader => (int)reader.ReadVarInt()),
 		Entry("float", (writer, value) => writer.WriteFloat(value), reader => reader.ReadFloat()),
-		Entry("string", (writer, value) => writer.WriteString(value), reader => reader.ReadString()),
+		Entry(
+			"string",
+			(writer, value) => writer.WriteString(value),
+			reader => reader.ReadString(reader.BitsRemaining / 8)),
 		Entry("vector2", WriteVector2, ReadVector2),
 		Entry("vector3", WriteVector3, ReadVector3),
 		Entry("variant", WriteVariant, ReadVariant),
 	];
+
+	internal static Variant ReadVariant(BitReader reader)
+	{
+		ulong length = reader.ReadVarUInt();
+
+		// The other machine wrote the length, so it's checked before anything is allocated for it.
+		if (length > (ulong)reader.BitsRemaining / 8)
+		{
+			throw new MalformedPacketException($"A value of {length} bytes is longer than its packet.");
+		}
+
+		byte[] bytes = new byte[length];
+		reader.ReadBytes(bytes);
+		return GD.BytesToVar(bytes);
+	}
 
 	private static (string Key, Type Type, EffectContextCodec Codec) Entry<TData>(
 		string name,
@@ -60,12 +78,5 @@ internal static class ScriptContextCodecs
 		byte[] bytes = GD.VarToBytes(value);
 		writer.WriteVarUInt((ulong)bytes.Length);
 		writer.WriteBytes(bytes);
-	}
-
-	private static Variant ReadVariant(BitReader reader)
-	{
-		byte[] bytes = new byte[reader.ReadVarUInt()];
-		reader.ReadBytes(bytes);
-		return GD.BytesToVar(bytes);
 	}
 }

@@ -17,6 +17,7 @@ using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
+using Gamesmiths.Forge.Godot.Scripting;
 using Gamesmiths.Forge.Networking;
 using Gamesmiths.Forge.Networking.Messages;
 using Gamesmiths.Forge.Networking.Replication;
@@ -928,6 +929,66 @@ public class ForgeNetworkSessionTests
 		servedHeard.Should().Be(1, "the server raises the allowed event once, and never the other");
 		predictedHeard.Should().BeGreaterThanOrEqualTo(1, "the client raises it as the tick begins")
 			.And.BeLessThan(100, "a tag outside Input Event Tags isn't raised");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task Replacing_a_codec_leaves_its_old_type_to_the_script_context_data()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+
+		foreach (ForgeNetworkSession session in new[] { pair.Server, pair.Client })
+		{
+			session.ReplicateScriptContextData = true;
+			session.RegisterEffectContext("custom", (w, x) => w.WriteFloat(x), reader => reader.ReadFloat());
+			session.RegisterEffectContext("custom", (w, x) => w.WriteVarInt(x), reader => reader.ReadVarInt());
+		}
+
+		await pair.Connect();
+		CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+		ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
+		pair.ServerBranch.AddChild(body);
+		ResourceLoader.Load<ForgeEffectData>(Fallen).CreateEffect(entity, entity, 1).ApplyTo(entity, 2.5);
+
+		await Pair.RunUntil(() => Mirrored(pair, entity)?.EffectsManager.GetActiveEffects().Any() == true, frames: 300);
+
+		Mirrored(pair, entity)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out float amount).Should().BeTrue();
+		amount.Should().Be(2.5f);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_long_string_from_gdscript_reaches_a_mirror()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+		pair.Server.ReplicateScriptContextData = true;
+		pair.Client.ReplicateScriptContextData = true;
+		await pair.Connect();
+		CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+		ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
+		pair.ServerBranch.AddChild(body);
+		string text = new('x', 5000);
+		ResourceLoader.Load<ForgeEffectData>(Fallen).CreateEffect(entity, entity, 1).ApplyTo(entity, text);
+
+		await Pair.RunUntil(() => Mirrored(pair, entity)?.EffectsManager.GetActiveEffects().Any() == true, frames: 300);
+
+		Mirrored(pair, entity).Should().NotBeNull("the packet that carries it isn't malformed");
+		Mirrored(pair, entity)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out string? data).Should().BeTrue();
+		data.Should().Be(text);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void Variant_context_data_longer_than_its_packet_is_malformed()
+	{
+		var writer = new BitWriter();
+		writer.WriteVarUInt(1UL << 40);
+
+		Action read = () => ScriptContextCodecs.ReadVariant(new BitReader(writer.WrittenBytes.ToArray()));
+
+		read.Should().Throw<MalformedPacketException>("the length is checked before the bytes are allocated");
 	}
 
 	[TestCase]

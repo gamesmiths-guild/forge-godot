@@ -98,7 +98,7 @@ public partial class ForgeNetworkSession : Node
 	private readonly Dictionary<SpawnKey, Cosmetic> _cosmetics = [];
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
-	private readonly HashSet<Type> _effectContextTypes = [];
+	private readonly Dictionary<string, Type> _effectContextTypes = [];
 	private readonly List<Tag> _queuedInputEvents = [];
 	private readonly Dictionary<long, ushort[]> _inputEventsByTick = [];
 	private readonly ReplicationHost _host;
@@ -195,7 +195,8 @@ public partial class ForgeNetworkSession : Node
 	/// <summary>
 	/// Gets or sets a value indicating whether gets or sets whether the context data GDScript applies effects with
 	/// travels to clients, as C# data does once it's registered with <see cref="RegisterEffectContext"/>. Set it alike
-	/// on both ends. A type C# registers itself keeps its own registration.
+	/// on both ends. Data of the same types that C# applies travels too. A type C# registers itself keeps its own
+	/// registration.
 	/// </summary>
 	[Export]
 	public bool ReplicateScriptContextData { get; set; }
@@ -485,7 +486,7 @@ public partial class ForgeNetworkSession : Node
 		}
 
 		_effectContexts[key] = EffectContextCodec.For(write, read);
-		_effectContextTypes.Add(typeof(TData));
+		_effectContextTypes[key] = typeof(TData);
 	}
 
 	/// <summary>
@@ -1200,7 +1201,7 @@ public partial class ForgeNetworkSession : Node
 		{
 			foreach ((string key, Type type, EffectContextCodec codec) in ScriptContextCodecs.All)
 			{
-				if (!_effectContextTypes.Contains(type))
+				if (!_effectContextTypes.ContainsValue(type))
 				{
 					effectContexts.TryAdd(key, codec);
 				}
