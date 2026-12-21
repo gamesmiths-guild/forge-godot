@@ -59,9 +59,10 @@ public partial class DocumentationTests
 	private static IEnumerable<string> DocumentationPages()
 	{
 		// Walked directly: docs/.gdignore keeps the pages out of ProjectFiles, which sweeps only what Godot imports.
+		string docsRoot = Path.Combine(ProjectFiles.ProjectRoot, "docs");
 		return Directory
 			.EnumerateFiles(
-				Path.Combine(ProjectFiles.ProjectRoot, "docs"),
+				docsRoot,
 				"*.md",
 				new EnumerationOptions
 				{
@@ -70,9 +71,9 @@ public partial class DocumentationTests
 					AttributesToSkip = 0,
 					IgnoreInaccessible = false,
 				})
-			.Where(path => !path.Contains(
-				$"{Path.DirectorySeparatorChar}templates{Path.DirectorySeparatorChar}",
-				StringComparison.Ordinal))
+			.Where(path => !Path.GetDirectoryName(Path.GetRelativePath(docsRoot, path))!
+				.Split(Path.DirectorySeparatorChar)
+				.Contains("templates"))
 			.Order(StringComparer.Ordinal);
 	}
 
