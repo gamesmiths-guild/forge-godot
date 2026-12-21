@@ -204,8 +204,8 @@ public partial class ForgeNetworkSession : Node
 	/// <summary>
 	/// Gets or sets the tags a player may raise as input events with <see cref="RaiseInputEvent"/>, children included.
 	/// The server raises only these from what a client sends, so a client can't trigger an ability meant for a server
-	/// event. Set it alike on both ends. Left empty, the server raises none, and <see cref="InputTaken"/> is the place
-	/// to raise them.
+	/// event. Set it alike on both ends. Left empty on the server alone, the server raises none, and
+	/// <see cref="InputTaken"/> is the place to raise them.
 	/// </summary>
 	[Export]
 	public ForgeTagContainer? InputEventTags { get; set; }
@@ -216,7 +216,19 @@ public partial class ForgeNetworkSession : Node
 	/// leaving.
 	/// </summary>
 	[Export]
-	public ForgeEntity? LocalPlayer { get; set; }
+	public ForgeEntity? LocalPlayer
+	{
+		get;
+		set
+		{
+			if (field != value)
+			{
+				_queuedInputEvents.Clear();
+			}
+
+			field = value;
+		}
+	}
 
 	/// <summary>
 	/// Gets or sets the node a client adds the entities the server spawns to. Left empty, the current scene.
@@ -494,7 +506,8 @@ public partial class ForgeNetworkSession : Node
 	/// source and target, which abilities triggered by the tag activate from, raised in the input stage of the player's
 	/// next tick. A client sends it with that tick's input and predicts it, so the ability starts in the same tick on
 	/// both ends, and a correction that runs the tick again raises it again. The server, and a game offline, raise it
-	/// in <see cref="LocalPlayer"/>'s next tick. A tag that isn't under <see cref="InputEventTags"/> is not raised.
+	/// in <see cref="LocalPlayer"/>'s next tick. A tag that isn't under <see cref="InputEventTags"/> is not raised, nor
+	/// is an event with no player to raise it: it doesn't wait for the next one.
 	/// </summary>
 	/// <param name="tag">The event's tag.</param>
 	public void RaiseInputEvent(string tag)
@@ -1408,7 +1421,8 @@ public partial class ForgeNetworkSession : Node
 			// A command carries only so many, so a burst goes out over the ticks that follow.
 			int room = InputCodec.MaxEventsPerCommand - (events?.Length ?? 0);
 
-			if (input is not null && _queuedInputEvents.Count > 0 && room > 0)
+			// Before the first clock estimate, input reaches the server after it ran the tick, and is dropped.
+			if (input is not null && _queuedInputEvents.Count > 0 && room > 0 && Session.ClockSync.HasEstimate)
 			{
 				TagsManager tagsManager = ForgeManagers.Instance.TagsManager;
 				var indices = new List<ushort>(events ?? []);

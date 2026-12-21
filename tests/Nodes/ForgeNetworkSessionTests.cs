@@ -993,6 +993,66 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task An_input_event_raised_as_the_player_appears_reaches_the_server_s_copy()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		pair.Client.LatencyMs = 100;
+
+		// Its own clock, which starts behind the server's until the first clock estimate places it ahead, with room for
+		// the test runner's bursts.
+		pair.Client.ClockOverride = null;
+		pair.Client.LeadMarginTicks = 20;
+		pair.Client.LocalPlayerChanged += player =>
+		{
+			if (player is not null)
+			{
+				pair.Client.RaiseInputEvent("event.arena.frag");
+			}
+		};
+		CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+		ForgeEntity served = body.GetNode<ForgeEntity>("Forge Entity");
+		int heard = 0;
+		pair.Server.PeerJoined += peer =>
+		{
+			served.NetworkOwner = (int)peer;
+			pair.ServerBranch.AddChild(body);
+			served.Events.Subscribe(
+				Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag"),
+				_ => heard++);
+		};
+
+		await pair.Connect();
+		await Pair.RunUntil(() => heard > 0, frames: 300);
+		await Pair.RunUntil(() => false, frames: 10);
+
+		heard.Should().Be(1);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task An_input_event_does_not_wait_for_another_player()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		await pair.Connect();
+		int heard = 0;
+
+		pair.Client.RaiseInputEvent("event.arena.frag");
+		await JoinPlayer(pair, entity => entity.Events.Subscribe(
+			Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag"),
+			_ => heard++));
+		await Pair.RunUntil(() => heard > 0, frames: 60);
+
+		heard.Should().Be(0, "it was raised before this player was there");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_client_with_other_effect_codecs_is_refused()
 	{
 		using var pair = new Pair(EffectsManifest(), EffectsManifest());
