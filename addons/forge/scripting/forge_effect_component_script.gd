@@ -13,39 +13,39 @@ enum RemovalReason { EXPIRED, REMOVED, DESTROYED }
 
 
 ## Return [code]false[/code] to stop the effect from applying to [param target].
-func _can_apply_effect(_target: ForgeEntity, _effect: ForgeEffectSpec) -> bool:
+func _can_apply_effect(_target, _effect: ForgeEffectSpec) -> bool:
 	return true
 
 
 ## Called when the effect becomes active on [param target]. Return [code]false[/code] to have it start inhibited.
-func _on_active_effect_added(_target: ForgeEntity, _effect: ForgeActiveEffect) -> bool:
+func _on_active_effect_added(_target, _effect: ForgeActiveEffect) -> bool:
 	return true
 
 
 ## Called after every component handled [method _on_active_effect_added] and the effect finished evaluating.
-func _on_post_active_effect_added(_target: ForgeEntity, _effect: ForgeActiveEffect) -> void:
+func _on_post_active_effect_added(_target, _effect: ForgeActiveEffect) -> void:
 	pass
 
 
 ## Called when a stack of the effect is unapplied; [param removed] is [code]true[/code] when the effect itself is
 ## gone.
 func _on_active_effect_unapplied(
-		_target: ForgeEntity, _effect: ForgeActiveEffect, _removed: bool, _reason: RemovalReason) -> void:
+		_target, _effect: ForgeActiveEffect, _removed: bool, _reason: RemovalReason) -> void:
 	pass
 
 
 ## Called when the active effect's level, modifiers, stacks or inhibition change.
-func _on_active_effect_changed(_target: ForgeEntity, _effect: ForgeActiveEffect) -> void:
+func _on_active_effect_changed(_target, _effect: ForgeActiveEffect) -> void:
 	pass
 
 
 ## Called each time the effect applies, a new stack included.
-func _on_effect_applied(_target: ForgeEntity, _effect: ForgeEffectSpec) -> void:
+func _on_effect_applied(_target, _effect: ForgeEffectSpec) -> void:
 	pass
 
 
 ## Called each time an instant or periodic effect executes.
-func _on_effect_executed(_target: ForgeEntity, _effect: ForgeEffectSpec) -> void:
+func _on_effect_executed(_target, _effect: ForgeEffectSpec) -> void:
 	pass
 
 
@@ -68,13 +68,13 @@ func _restore_snapshot(snapshot: Variant) -> void:
 
 ## Called before a restore puts the entity back: let go of what this application holds outside itself, such as a
 ## subscription.
-func _on_restore_detach(_target: ForgeEntity, _effect: ForgeActiveEffect) -> void:
+func _on_restore_detach(_target, _effect: ForgeActiveEffect) -> void:
 	pass
 
 
 ## Called after a restore put the entity back: take hold again of what [method _on_restore_detach] let go of, from
 ## the restored variables. Like [method _restore_snapshot], it applies no effect, raises no event and plays no cue.
-func _on_restore_attach(_target: ForgeEntity, _effect: ForgeActiveEffect) -> void:
+func _on_restore_attach(_target, _effect: ForgeActiveEffect) -> void:
 	pass
 
 

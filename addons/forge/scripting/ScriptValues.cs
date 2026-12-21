@@ -31,8 +31,8 @@ internal static class ScriptValues
 	/// Converts any value. Godot types pass through. A <see cref="ForgeEntity"/> stays itself, and any other entity
 	/// becomes its <see cref="ForgeEntityRef"/>. Tags and keys become strings, enums integers, dictionaries and other
 	/// collections Godot dictionaries and arrays. Any other object becomes a dictionary of its public properties and
-	/// fields, keyed by their names in snake_case. An object met again inside itself, or more than 32 objects deep,
-	/// becomes <see langword="null"/> there.
+	/// fields, keyed by their names in snake_case. An object or collection met again inside itself, or more than 32
+	/// deep, becomes <see langword="null"/> there.
 	/// </summary>
 	/// <param name="value">The value to convert.</param>
 	/// <returns>The value as GDScript sees it.</returns>
@@ -61,14 +61,19 @@ internal static class ScriptValues
 	/// Gets the entity behind an object GDScript passed: an entity node, or a <see cref="ForgeEntityRef"/>.
 	/// </summary>
 	/// <param name="value">The object.</param>
-	/// <returns>The entity, or <see langword="null"/> if the object is none.</returns>
+	/// <returns>The entity, or <see langword="null"/> for no object.</returns>
+	/// <exception cref="ArgumentException">Thrown when the object is not an entity, such as an entity's body.
+	/// </exception>
 	public static IForgeEntity? ToEntity(GodotObject? value)
 	{
 		return value switch
 		{
+			null => null,
 			IForgeEntity x => x,
 			ForgeEntityRef x => x.Entity,
-			_ => null,
+			_ => throw new ArgumentException(
+				$"{value} is not an entity: pass a ForgeEntity or a ForgeEntityRef.",
+				nameof(value)),
 		};
 	}
 
@@ -89,6 +94,8 @@ internal static class ScriptValues
 			byte or sbyte or short or ushort or uint or char => Convert.ToInt64(value, CultureInfo.InvariantCulture),
 			ulong x => unchecked((long)x),
 			decimal x => (double)x,
+			Enum x when x.GetTypeCode() == TypeCode.UInt64 =>
+				unchecked((long)Convert.ToUInt64(x, CultureInfo.InvariantCulture)),
 			Enum x => Convert.ToInt64(x, CultureInfo.InvariantCulture),
 			string x => x,
 			StringName x => x,
@@ -118,14 +125,32 @@ internal static class ScriptValues
 			Delegate => default,
 			GodotArray x => x,
 			GodotDictionary x => x,
+			_ => FromObject(value, path),
+		};
+	}
+
+	private static Variant FromObject(object value, HashSet<object>? path)
+	{
+		path ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
+
+		if (path.Count >= MaxDepth || !path.Add(value))
+		{
+			return default;
+		}
+
+		Variant result = value switch
+		{
 			IDictionary x => ToDictionary(x, path),
 			IEnumerable x when _pairs.GetOrAdd(x.GetType(), Pair) is { } pair => FromPairs(x, pair, path),
 			IEnumerable x => new GodotArray(x.Cast<object?>().Select(item => ToVariant(item, path))),
 			_ => FromMembers(value, path),
 		};
+
+		path.Remove(value);
+		return result;
 	}
 
-	private static GodotDictionary ToDictionary(IDictionary dictionary, HashSet<object>? path)
+	private static GodotDictionary ToDictionary(IDictionary dictionary, HashSet<object> path)
 	{
 		var result = new GodotDictionary();
 
@@ -140,7 +165,7 @@ internal static class ScriptValues
 	private static GodotDictionary FromPairs(
 		IEnumerable pairs,
 		(PropertyInfo Key, PropertyInfo Value) pair,
-		HashSet<object>? path)
+		HashSet<object> path)
 	{
 		var result = new GodotDictionary();
 
@@ -152,15 +177,8 @@ internal static class ScriptValues
 		return result;
 	}
 
-	private static Variant FromMembers(object value, HashSet<object>? path)
+	private static GodotDictionary FromMembers(object value, HashSet<object> path)
 	{
-		path ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
-
-		if (path.Count >= MaxDepth || !path.Add(value))
-		{
-			return default;
-		}
-
 		var result = new GodotDictionary();
 
 		foreach ((string key, MemberInfo member) in _members.GetOrAdd(value.GetType(), Members))
@@ -170,7 +188,6 @@ internal static class ScriptValues
 				path);
 		}
 
-		path.Remove(value);
 		return result;
 	}
 

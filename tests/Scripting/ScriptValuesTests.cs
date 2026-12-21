@@ -1,5 +1,6 @@
 // Copyright © Gamesmiths Guild.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -13,6 +14,7 @@ using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
+using Gamesmiths.Forge.Godot.Resources.Components;
 using Gamesmiths.Forge.Godot.Scripting;
 using Gamesmiths.Forge.Godot.Tests.Helpers;
 using Gamesmiths.Forge.Tags;
@@ -33,6 +35,12 @@ public class ScriptValuesTests
 	{
 		Fire = 0,
 		Ice = 1,
+	}
+
+	private enum Bits : ulong
+	{
+		None = 0,
+		Last = 1UL << 63,
 	}
 
 	private static Window Root => ((SceneTree)Engine.GetMainLoop()).Root;
@@ -127,6 +135,68 @@ public class ScriptValuesTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void A_collection_holding_itself_and_a_big_unsigned_enum_convert()
+	{
+		var list = new List<object?> { 1 };
+		list.Add(list);
+		var dictionary = new Dictionary<string, object?>();
+		dictionary["self"] = dictionary;
+		var shared = new List<int> { 5 };
+
+		Variant looped = ScriptValues.ToVariant(list).AsGodotArray()[1];
+		Variant self = ScriptValues.ToVariant(dictionary).AsGodotDictionary()["self"];
+		string twice = ScriptValues.ToVariant(new List<object?> { shared, shared }).ToString();
+
+		looped.VariantType.Should().Be(Variant.Type.Nil, "the list is already being converted");
+		self.VariantType.Should().Be(Variant.Type.Nil, "the dictionary is already being converted");
+		twice.Should().Be("[[5], [5]]", "the same list twice side by side holds no cycle");
+		ScriptValues.ToVariant(Bits.Last).AsInt64().Should().Be(long.MinValue, "as the same ulong converts");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void An_entity_that_is_not_a_ForgeEntity_node_goes_through_component_and_cue_scripts()
+	{
+		var other = new TestAbilityEntity();
+		var component = (Resource)Inline("""
+			extends ForgeEffectComponentScript
+
+			func _on_effect_applied(target, _effect: ForgeEffectSpec) -> void:
+				target.Node.set_meta("applied", true)
+			""").New().AsGodotObject();
+		var cue = (Resource)Inline("""
+			extends ForgeCueScript
+
+			func _on_apply(handler: Node, target, _parameters: ForgeCueParameters) -> void:
+				handler.set_meta("applied", target.Node)
+			""").New().AsGodotObject();
+		var effect = new ForgeEffectData
+		{
+			Name = "Lasting",
+			DurationType = DurationType.Infinite,
+			Components = [new GDScriptEffectComponent { Component = component }],
+		};
+		var handler = new GDScriptCueHandler { Handler = cue };
+		Root.AddChild(handler);
+
+		try
+		{
+			EntityScripting.ApplyEffect(other, effect, null)
+				.Should().NotBeNull("the callbacks the script leaves out take the entity too");
+			other.HasMeta("applied").Should().BeTrue();
+
+			handler._CueOnApply(other, null);
+			handler.GetMeta("applied").AsGodotObject().Should().BeSameAs(other);
+		}
+		finally
+		{
+			handler.Free();
+			other.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void Typed_activation_data_from_csharp_reaches_the_script_converted()
 	{
 		var script = (Resource)Inline("""
@@ -155,6 +225,25 @@ public class ScriptValuesTests
 		finally
 		{
 			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void An_object_that_is_not_an_entity_is_refused_where_one_is_expected()
+	{
+		var body = new Node();
+
+		try
+		{
+			Action convert = () => ScriptValues.ToEntity(body);
+
+			convert.Should().Throw<ArgumentException>("an effect would otherwise be credited to nobody or its target");
+			ScriptValues.ToEntity(null).Should().BeNull();
+		}
+		finally
+		{
+			body.Free();
 		}
 	}
 
