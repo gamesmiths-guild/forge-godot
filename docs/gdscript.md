@@ -328,7 +328,7 @@ extends ForgeCueScript
 
 
 func _on_execute(handler: Node, target: ForgeEntity, parameters: ForgeCueParameters) -> void:
-	if parameters == null:
+	if parameters == null or target == null:
 		return
 
 	var number := number_scene.instantiate()
