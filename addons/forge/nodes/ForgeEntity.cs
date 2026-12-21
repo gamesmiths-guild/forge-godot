@@ -28,6 +28,9 @@ public partial class ForgeEntity : Node, IForgeEntity
 	/// </summary>
 	public const string SimulationGroup = "forge_simulation";
 
+	// Entered during a physics step and not run by one since: see AdvanceMissedStep.
+	private bool _missedStep;
+
 	[Export]
 	public ForgeTagContainer BaseTags { get; set; } = new();
 
@@ -206,6 +209,14 @@ public partial class ForgeEntity : Node, IForgeEntity
 			ApplySetup();
 		}
 
+		// Godot takes the nodes a physics step runs as the step starts, so one entering during it, as a server's spawn
+		// in its session update does, isn't run in it: the tick end runs it then.
+		if (Engine.IsInPhysicsFrame())
+		{
+			_missedStep = true;
+			ForgeTickEnd.Entered(this);
+		}
+
 		session?.OnEntityReady(this);
 	}
 
@@ -219,6 +230,7 @@ public partial class ForgeEntity : Node, IForgeEntity
 	public override void _PhysicsProcess(double delta)
 	{
 		base._PhysicsProcess(delta);
+		_missedStep = false;
 
 		// ForgeBootstrap already began this tick for every entity, before any entity advanced. A world history advances
 		// its entities itself, the session its predicted ones, and a mirror doesn't advance: only its copies of the
@@ -289,6 +301,20 @@ public partial class ForgeEntity : Node, IForgeEntity
 				EndCompensation();
 			}
 		}
+	}
+
+	// Advances an entity that entered during the step, which the step didn't run, through the tick the bootstrap began
+	// for it there: the tick a server's spawn sent in the step says its client starts predicting it from. One that
+	// entered after the bootstrap, from another entity's tick, starts with the next step.
+	internal void AdvanceMissedStep(long tick, double delta)
+	{
+		if (_missedStep && IsInsideTree() && CanProcess() && IsPhysicsProcessing() && !IsMirror && WorldHistory is null
+			&& !IsPredicted && EntitySimulation.TickOf(this) == tick)
+		{
+			Advance(delta);
+		}
+
+		_missedStep = false;
 	}
 
 	// Opens the compensation of a tick the entity's queries run in, when it compensates them, as a projectile's sweep
