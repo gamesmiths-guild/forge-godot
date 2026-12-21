@@ -64,7 +64,10 @@ internal static class EntityScripting
 
 	public static float RandomFloat(IForgeEntity entity, float min, float max)
 	{
-		return min + ((max - min) * RandomOf(entity).NextSingle());
+		float value = min + ((max - min) * RandomOf(entity).NextSingle());
+
+		// Where floats are coarse, a draw just below the maximum rounds up to it.
+		return min < max && value >= max ? MathF.BitDecrement(max) : value;
 	}
 
 	public static Array<ForgeActiveEffect> GetActiveEffects(IForgeEntity entity)

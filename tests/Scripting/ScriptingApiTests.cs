@@ -48,6 +48,25 @@ public class ScriptingApiTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void A_random_float_stays_below_the_maximum_where_floats_are_coarse()
+	{
+		ForgeEntity entity = Entity(seed: 7);
+
+		try
+		{
+			// Floats near a million are 0.0625 apart, so the highest draws round up to the maximum.
+			Enumerable.Range(0, 500).Select(_ => entity.RandomFloat(1000000, 1000001))
+				.Should().OnlyContain(x => x >= 1000000 && x < 1000001);
+			entity.RandomFloat(5, 5).Should().Be(5);
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void Active_effects_list_with_their_names_and_durations()
 	{
 		ForgeEntity entity = Entity(seed: 1);
