@@ -63,7 +63,13 @@ public partial class DocumentationTests
 			.EnumerateFiles(
 				Path.Combine(ProjectFiles.ProjectRoot, "docs"),
 				"*.md",
-				new EnumerationOptions { RecurseSubdirectories = true, MatchCasing = MatchCasing.CaseInsensitive })
+				new EnumerationOptions
+				{
+					RecurseSubdirectories = true,
+					MatchCasing = MatchCasing.CaseInsensitive,
+					AttributesToSkip = 0,
+					IgnoreInaccessible = false,
+				})
 			.Where(path => !path.Contains(
 				$"{Path.DirectorySeparatorChar}templates{Path.DirectorySeparatorChar}",
 				StringComparison.Ordinal))
