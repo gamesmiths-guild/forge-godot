@@ -62,9 +62,23 @@ public partial class ForgeAttributeSet : Node
 				string name = prop.Name;
 				if (InitialAttributeValues.TryGetValue(name, out AttributeValues? value))
 				{
-					SetAttributeValue("SetAttributeBaseValue", instance, prop, value.Default);
+					// The bounds go first, so the class's own don't clamp the value, and whichever goes first must
+					// not cross the other as it still is.
+					bool maxFirst = value.Min > ((EntityAttribute)prop.GetValue(instance)!).Max;
+
+					if (maxFirst)
+					{
+						SetAttributeValue("SetAttributeMaxValue", instance, prop, value.Max);
+					}
+
 					SetAttributeValue("SetAttributeMinValue", instance, prop, value.Min);
-					SetAttributeValue("SetAttributeMaxValue", instance, prop, value.Max);
+
+					if (!maxFirst)
+					{
+						SetAttributeValue("SetAttributeMaxValue", instance, prop, value.Max);
+					}
+
+					SetAttributeValue("SetAttributeBaseValue", instance, prop, value.Default);
 				}
 			}
 		}
