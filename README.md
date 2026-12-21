@@ -79,6 +79,7 @@ The samples use their own tag source. Add it once from the **Tags** dock with **
 - [Forge Nodes](docs/nodes.md) and [Forge Resources](docs/resources.md)
 - [Statescript](docs/statescript/README.md): graphs, variables, subgraphs, the [node library](docs/statescript/nodes/README.md) and [resolvers](docs/statescript/resolvers/README.md)
 - [Gameplay Tags](docs/gameplay-tags.md), [Attribute Set Definitions](docs/attribute-set-definitions.md) and [Helper Classes](docs/helper-classes.md)
+- [GDScript](docs/gdscript.md): using Forge from GDScript, and writing abilities, executions, calculators, effect components and cue handlers in it
 - [Core Forge documentation](https://github.com/gamesmiths-guild/forge/blob/main/docs/README.md): the concepts behind it all
 
 ## Project status

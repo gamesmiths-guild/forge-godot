@@ -293,7 +293,7 @@ Add it to a level, under the node the level's entities live under. On ready it t
 
 Pause the tree to stop the level. The node pauses with it, so the level always stops between two steps. While paused, seek to any step from `History.OldestTick` to `History.NewestTick`, back or forward, as often as needed. Unpausing continues from the step shown: the steps after it are left behind, the entities spawned in them are freed, and the ones that died in them live on. The first physics step after a seek records nothing, which lets the physics server catch up with the bodies the seek put back before a step queries them.
 
-Everything the level must bring back lives in Forge: attributes, tags, effects, abilities and their graphs, shared variables, input, and the bodies the movement components move. A script's own fields stay as they are, unless they go through the entity's `StateHook`. On screen, the next presentation pass shows the restored state:
+Everything the level must bring back lives in Forge: attributes, tags, effects, abilities and their graphs, shared variables, input, and the bodies the movement components move. A [GDScript ability](gdscript.md#prediction-and-rewind) comes back only when its script is predicted. A script's own fields stay as they are, unless they go through the entity's `StateHook`. On screen, the next presentation pass shows the restored state:
 
 - **Cues** follow the rollback: the persistent cues of effects it took away end, and those it brought back start again. See [Cues after a restore](https://github.com/gamesmiths-guild/forge/blob/main/docs/cues.md#cues-after-a-restore).
 - **Graph presentation nodes** show the restored activations. A [Play Animation](statescript/nodes/presentation-nodes.md#play-animation) still running shows the pose the restored step gives it, and a [Play Audio](statescript/nodes/presentation-nodes.md#play-audio) waits while the game is paused and plays on from the right place once it isn't.
@@ -641,6 +641,14 @@ public partial class DamageCueHandler : ForgeCueHandler
     }
 }
 ```
+
+### GDScriptCueHandler
+
+A cue handler written in GDScript.
+
+- `Handler` (Resource): An instance of a script that extends `ForgeCueScript`. Each handler node runs its own copy.
+
+Set `CueTag` as on any handler. See [GDScript](gdscript.md#cue-handlers).
 
 ## Cue Handler Library
 

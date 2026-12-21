@@ -153,6 +153,7 @@ Refer to your IDE's documentation for the specific settings locations. Most mode
 - [Quick Start Guide](quick-start.md): Build a character, a burning campfire and a Statescript heal in about fifteen minutes.
 - [Gameplay Tags](gameplay-tags.md): Organize tags across sources, use the Tags dock, and repair broken references.
 - [Attribute Set Definitions](attribute-set-definitions.md): Define attribute sets in the inspector and have their C# class generated for you.
+- [GDScript](gdscript.md): Use Forge from GDScript, and write ability behaviors, custom executions and calculators, effect components and cue handlers in it.
 - [Forge Nodes Documentation](nodes.md): Learn about the Forge nodes provided by the plugin.
 - [Resources Documentation](resources.md): Explore all configurable resource types—effects, abilities, tags, cues, and more.
 - [Networking](networking.md): Host or join a session, networked entities and what a client sees, effects and graphs on a client, regions, the asset manifest, dedicated servers, the conditioner and the F3 overlay.

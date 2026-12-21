@@ -158,6 +158,16 @@ public partial class MyBuffComponent : ForgeEffectComponent
 
 Attach your script as a resource to the `Components` array of any ForgeEffectData.
 
+### GDScriptEffectComponent
+
+A built-in `ForgeEffectComponent` that runs an effect component written in GDScript.
+
+**Properties:**
+
+- `Component` (Resource): An instance of a script that extends `ForgeEffectComponentScript`.
+
+See [GDScript](gdscript.md#effect-components).
+
 ### Built-in Effect Components
 
 - **AdditionalEffects**: Applies conditional effects when this effect is applied or completes, optionally copying its SetByCaller data.
@@ -292,6 +302,18 @@ If any node in the graph uses an `AbilityActivationDataResolverResource`, the be
 3. Set `AbilityBehavior` to a new `StatescriptAbilityBehavior`.
 4. Assign your `StatescriptGraph` to the `Statescript` property.
 
+### GDScriptAbilityBehavior
+
+A built-in `ForgeAbilityBehavior` that runs an ability behavior written in GDScript.
+
+**Properties:**
+
+- `Behavior` (Resource): An instance of a script that extends `ForgeAbilityScript`. Every instance of the ability runs its own copy.
+
+A script whose `_is_predicted` returns `true` takes part in entity snapshots, so a client predicts it and a rewind brings it back. Any other runs on the server alone.
+
+See [GDScript](gdscript.md#ability-behaviors).
+
 ## Statescript Resources
 
 For detailed documentation on Statescript concepts, see the [Statescript documentation](statescript/README.md).
@@ -349,6 +371,16 @@ public partial class MyCriticalChanceCalculator : ForgeCustomCalculator
 ```
 Reference as the "Custom Calculator Class" in a ForgeModifier.
 
+### GDScriptCustomCalculator
+
+A built-in `ForgeCustomCalculator` that runs a calculator written in GDScript.
+
+**Properties:**
+
+- `Calculator` (Resource): An instance of a script that extends `ForgeCalculatorScript`.
+
+See [GDScript](gdscript.md#custom-calculators).
+
 ### ForgeCustomExecution (Abstract)
 
 Advanced logic for effects modifying multiple attributes or orchestrating custom logic.
@@ -370,6 +402,16 @@ public partial class MyStunExecution : ForgeCustomExecution
 ```
 
 Reference in the `Executions` array in ForgeEffectData.
+
+### GDScriptCustomExecution
+
+A built-in `ForgeCustomExecution` that runs an execution written in GDScript.
+
+**Properties:**
+
+- `Execution` (Resource): An instance of a script that extends `ForgeExecutionScript`.
+
+See [GDScript](gdscript.md#custom-executions).
 
 ## General Notes
 

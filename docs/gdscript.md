@@ -1,0 +1,387 @@
+# GDScript
+
+Forge for Godot is written in C#, but a game built on it doesn't have to be. GDScript can read and change entities, apply effects, activate abilities, raise and listen to events, and play cues. It can also implement the parts of Forge that are usually code: ability behaviors, custom executions and calculators, effect components and cue handlers.
+
+The project still has to be a .NET one, because the plugin is C#: the .NET build of Godot, the .NET SDK and a `.csproj`, built once (see [Installation](installation.md)). After that you can write the rest in GDScript.
+
+The GDScript 3D sample in `forge_samples/demos/07_gdscript_3d/` is the Real-Time 3D demo rebuilt this way, and everything on this page appears in it.
+
+## Calling Forge from GDScript
+
+GDScript talks to an entity through its `ForgeEntity` node:
+
+```gdscript
+var entity: ForgeEntity = $"Forge Entity"
+
+if entity.HasTag("effect.fire") and entity.GetAttributeValue("CharacterAttributes.Health") < 100:
+	entity.ApplyEffect(water_effect, null)
+```
+
+Three rules hold across the whole API:
+
+- **Members keep their C# names.** Godot exposes C# members to GDScript as they are written, so they're PascalCase (`GetAttributeValue`, `IsActive`) while your own functions and callbacks are snake_case.
+- **No parameter is optional.** Godot doesn't pass C# default values through to GDScript, so every argument has to be given. Pass `null` for the ones you don't need: `entity.ApplyEffect(effect, null)`.
+- **Give C# properties an explicit type.** GDScript can't infer the type of a C# property, so `var owner := context.Owner` won't parse. Write `var owner: ForgeEntity = context.Owner`.
+
+Tags and attributes are named by their full keys, such as `"CharacterAttributes.Mana"`, in any case.
+
+An entity that a C# script implements itself, by implementing `IForgeEntity` on its body rather than through a `ForgeEntity` node, has no node for GDScript to hold: callbacks receive `null` where it would be.
+
+### ForgeEntity
+
+| Member | Description |
+| --- | --- |
+| `GetAttributeValue(attribute) -> int` | The attribute's current value. |
+| `GetAttributeMin(attribute) -> int`, `GetAttributeMax(attribute) -> int` | Its bounds. |
+| `HasTag(tag) -> bool` | Whether the entity has the tag, from its base tags or from an effect. |
+| `GetTags() -> PackedStringArray` | Every tag the entity has. |
+| `IsInputHeld(action) -> bool`, `WasInputPressed(action) -> bool` | Whether the entity's input holds the action this tick, or pressed it since the last one. This is the input its ticks run with, so a [predicted](#prediction-and-rewind) ability reads it the same on the server and the client. `false` for an entity without an input. |
+| `ApplyEffect(effect_data, source) -> ForgeActiveEffect` | Applies a `ForgeEffectData`, with `source` as its owner and source, or the entity itself for `null`. Returns `null` for an instant effect or one that didn't apply. |
+| `TryActivateAbility(ability_data) -> bool` | Activates an ability the entity was granted. |
+| `GetAbility(ability_data) -> ForgeAbilityHandle` | The granted ability, to activate with a target or data, cancel, or show on a HUD. `null` if it wasn't granted. |
+| `ApplyCue(cue_tag)`, `ExecuteCue(cue_tag)`, `RemoveCue(cue_tag, interrupted)` | Plays a cue on the entity, with no parameters. |
+| `RaiseEvent(event_tag, source, target, magnitude, payload)` | Raises an event on the entity. `payload` can be any value, or `null`. |
+| `SubscribeAttribute(attribute, handler) -> ForgeSubscription` | Calls `handler(value: int, change: int)` whenever the attribute's current value changes. |
+| `SubscribeEvent(event_tag, handler) -> ForgeSubscription` | Calls `handler(source: ForgeEntity, target: ForgeEntity, magnitude: float, payload: Variant)` for every event the entity raises with that tag. |
+
+The handler can be a method, a lambda or a bound callable. A subscription lasts until you call `Cancel()` on it, so keep it and cancel it when the listener goes away:
+
+```gdscript
+var _health: ForgeSubscription
+
+func _ready() -> void:
+	_health = entity.SubscribeAttribute("CharacterAttributes.Health", _on_health_changed)
+
+func _exit_tree() -> void:
+	_health.Cancel()
+
+func _on_health_changed(value: int, _change: int) -> void:
+	if value <= 0:
+		queue_free()
+```
+
+### ForgeAbilityHandle
+
+`GetAbility` returns a handle to the ability as the entity has it:
+
+| Member | Description |
+| --- | --- |
+| `IsActive` | Whether an instance is running. |
+| `TryActivate(target, data) -> bool` | Activates it on a target entity, passing `data` to its behavior. Either can be `null`. |
+| `Cancel()` | Ends every running instance. |
+| `GetCooldownRemaining() -> float`, `GetCooldownDuration() -> float` | The ability's first cooldown, in seconds. Both are 0 when it has none. |
+| `GetCost() -> int` | The change its cost makes to the attribute, negative for a spend. 0 when it costs nothing. |
+
+```gdscript
+if Input.is_action_just_pressed("skill_1"):
+	projectile.TryActivate(null, aim_direction)
+
+cooldown_label.text = "%.1fs" % projectile.GetCooldownRemaining()
+```
+
+### Effects with more control
+
+`ApplyEffect` covers the usual case. When an effect needs a set-by-caller magnitude, context data for its executions, or a level, make it from its data first. `CreateEffect` on a `ForgeEffectData` returns a `ForgeEffectSpec` that can be applied to any number of entities:
+
+```gdscript
+var effect := damage_effect.CreateEffect(owner, source, 1)
+effect.SetSetByCallerMagnitude("set_by_caller.damage", 40.0)
+for target in targets:
+	effect.ApplyTo(target, falloff)  # The context data, or null.
+```
+
+`ApplyTo` and `ApplyEffect` return a `ForgeActiveEffect` for an effect that stays on the entity. It has `IsValid`, `StackCount`, `Level`, `Owner` and `Source`, and `Remove()` takes it off early. As in C#, an effect whose stacks expire one at a time, with `RemoveSingleStackAndRefreshDuration`, loses one stack instead.
+
+## Ability Behaviors
+
+An ability's behavior is the code that runs while it's active. To write one in GDScript:
+
+1. Create a script that extends `ForgeAbilityScript` and give it a `class_name`, so the inspector can offer it.
+2. Override the callbacks you need.
+3. In the `ForgeAbilityData`, set **Ability Behavior** to a new `GDScriptAbilityBehavior`, and its **Behavior** to a new instance of your script.
+
+```gdscript
+class_name FireballAbility
+extends ForgeAbilityScript
+
+@export var fireball_scene: PackedScene
+
+
+func _on_started(context: ForgeAbilityContext) -> void:
+	if not context.CommitAbility():
+		context.End()
+		return
+
+	var owner: ForgeEntity = context.Owner
+	var fireball := fireball_scene.instantiate()
+	owner.get_tree().current_scene.add_child(fireball)
+	fireball.launch(context.Data, owner)
+	context.End()
+```
+
+| Callback | Called |
+| --- | --- |
+| `_on_started(context)` | When the ability activates. |
+| `_on_ended(context)` | When it ends, whether it ended itself or was cancelled. |
+| `_on_update(delta)` | Every frame while it's active. |
+| `_on_fixed_update(delta)` | Every physics tick while it's active. |
+
+Every instance of the ability runs its own copy of the script, so its variables hold that instance's state. The copy has its own arrays and dictionaries, but shares the resources the script refers to, such as an effect's data. Exported variables are set in the inspector, on the script instance inside the behavior.
+
+`ForgeAbilityContext` is the instance as the callbacks see it:
+
+| Member | Description |
+| --- | --- |
+| `Owner`, `Source`, `Target` | The entities involved. `Target` is the one the ability was activated on, or the event's target for a triggered ability. |
+| `Level`, `Magnitude` | The ability's level, and the magnitude it was activated with, such as a triggering event's. |
+| `Data` | The data passed to `TryActivate`, the triggering event's payload, or the aim an input binding built (see [Aim from Input](#aim-from-input)). `null` when there's none. |
+| `CommitAbility()`, `CommitCost()`, `CommitCooldown()` | Pay the cost and start the cooldown, together or separately. Each returns `false` if it couldn't. |
+| `End()` | Ends this instance. |
+| `ApplyEffect(effect_data, target) -> ForgeActiveEffect` | Applies an effect with the ability's owner, source and level. |
+
+### Event Triggers and Payloads
+
+An ability triggered by an event receives the event's payload as `context.Data`. The thorns in the sample only reflect physical damage:
+
+```gdscript
+func _on_started(context: ForgeAbilityContext) -> void:
+	if context.Data != DamageExecution.DamageType.PHYSICAL or not context.CommitAbility():
+		context.End()
+		return
+	...
+```
+
+A scripted ability only triggers on events raised with a GDScript payload. `RaiseEvent` always raises one, even when the payload is `null`, so any event raised from GDScript works. An event raised from C# with a typed payload doesn't trigger it.
+
+### Aim from Input
+
+An ability bound to an input action, with **Input Activation Data** set to `AimInputActivationData` or `Aim2DInputActivationData`, receives the aim as a dictionary with `origin`, `direction` and `target_point`, as `Vector3` or `Vector2`:
+
+```gdscript
+func _on_started(context: ForgeAbilityContext) -> void:
+	var aim: Dictionary = context.Data
+	_launch(aim.origin, aim.direction)
+```
+
+Other typed activation data, such as a Statescript graph's activation data provider passes, isn't converted, and arrives as `null`.
+
+### Prediction and Rewind
+
+A scripted ability runs on the server alone unless its script says it can be predicted. Override `_is_predicted` to return `true`, and entity snapshots capture its run:
+
+- On a networked client, the player's own ability runs at once, ahead of the server, and is put right when the server disagrees. See [Its own player](networking.md#its-own-player).
+- A [`ForgeWorldHistory`](nodes.md#forgeworldhistory) rewind brings the run back as it was.
+
+A correction or a rewind puts the run back and runs its ticks again, so a predicted script has to come out the same every time:
+
+- Keep the run's state in the script's variables.
+- Count time in `_on_fixed_update`, not `_on_update`.
+- Change gameplay only through effects, tags, attributes and events, and show things only through cues. A correction doesn't repeat cues it already showed, but it would repeat a scene the script instantiates or a node it moves.
+- Don't use `randf()` and its kin: the ticks run again would roll differently.
+- Read input with the owner's `WasInputPressed` and `IsInputHeld` in `_on_fixed_update`, not with Godot's `Input`: the server doesn't have this machine's keys, and the ticks run again would read them as they are now.
+
+```gdscript
+class_name ChargeAbility
+extends ForgeAbilityScript
+
+@export var charged_effect: ForgeEffectData
+
+var _context: ForgeAbilityContext
+var _ticks := 0
+
+
+func _is_predicted() -> bool:
+	return true
+
+
+func _on_started(context: ForgeAbilityContext) -> void:
+	_context = context
+
+
+func _on_fixed_update(_delta: float) -> void:
+	_ticks += 1
+	if _ticks == 30:
+		_context.ApplyEffect(charged_effect, _context.Owner)
+		_context.End()
+```
+
+By default, a snapshot captures every script variable. Arrays and dictionaries are copied, and objects are kept as references. Override these when a run needs more:
+
+| Method | Called |
+| --- | --- |
+| `_capture_snapshot() -> Variant` | For an entity snapshot. Returns what `_restore_snapshot` needs. |
+| `_restore_snapshot(snapshot)` | To put the run back. Change only the script's own variables: apply no effect, raise no event and play no cue. |
+| `_drop_run()` | When a restore goes back to before the run started. The run stops without `_on_ended`. |
+| `_on_restore_detach()`, `_on_restore_attach()` | Around a restore: let go of what the run holds outside itself, such as a subscription, then take it again from the restored variables. |
+
+A script that subscribes must cancel its subscriptions in `_on_restore_detach` and make them again in `_on_restore_attach`. Otherwise a run brought back after it ended hears nothing, and a dropped one goes on listening.
+
+## Custom Executions
+
+A custom execution is the code behind an effect that computes its own changes, such as damage reduced by armor. To write one in GDScript, extend `ForgeExecutionScript`, and add a `GDScriptCustomExecution` with your script as its **Execution** to the effect's **Executions**.
+
+Declare the attributes it reads with `capture_attribute` in member initializers. It returns the index to read the value back with. Then implement `_execute`:
+
+```gdscript
+class_name ArmorDamageExecution
+extends ForgeExecutionScript
+
+var _incoming := capture_attribute("MetaAttributes.IncomingDamage", CaptureSource.TARGET, true)
+var _armor := capture_attribute("CharacterAttributes.Armor", CaptureSource.TARGET, false)
+
+
+func _execute(context: ForgeExecutionContext) -> void:
+	var damage := maxf(context.GetCapturedValue(_incoming) - context.GetCapturedValue(_armor), 0)
+	context.AddModifier("CharacterAttributes.Health", Operation.FLAT_BONUS, -damage)
+```
+
+A snapshot capture keeps the value from when the effect was applied. A live one reads it when the execution runs.
+
+`ForgeExecutionContext` has the effect's `Owner`, `Source`, `Target` and `Level`, plus:
+
+| Member | Description |
+| --- | --- |
+| `GetCapturedValue(capture) -> int` | A captured attribute, including the effect's own pending changes to it. |
+| `GetContextData() -> Variant` | The context data the effect was applied with from GDScript, through `ApplyTo`, or `null`. Typed data applied from C# doesn't reach it, and data applied from GDScript doesn't reach a C# execution. |
+| `AddModifier(attribute, operation, magnitude)` | Changes one of the target's attributes. `operation` is `Operation.FLAT_BONUS`, `PERCENT_BONUS` or `OVERRIDE`. |
+
+An execution runs for every application of its effect. The sample's damage execution also raises the damage events from `_execute`, with the damage type as the payload.
+
+## Custom Calculators
+
+A custom calculator works out a modifier's magnitude in code, such as a heal that grows with the caster's wisdom. To write one in GDScript, extend `ForgeCalculatorScript`. Then set a `ForgeModifier`'s **Calculation Type** to **Custom Calculator Class**, and its **Custom Calculator Class** to a `GDScriptCustomCalculator` with your script as its **Calculator**.
+
+It captures attributes the way an execution does. `_calculate` returns the base magnitude, and the modifier's coefficient and additive values apply on top:
+
+```gdscript
+class_name WisdomHealCalculator
+extends ForgeCalculatorScript
+
+var _wisdom := capture_attribute("CharacterAttributes.Wisdom", CaptureSource.SOURCE, true)
+
+
+func _calculate(context: ForgeCalculatorContext) -> float:
+	return context.GetCapturedValue(_wisdom) * 2.0 + context.Level * 5.0
+```
+
+`ForgeCalculatorContext` has what an execution's context has except `AddModifier`: the effect's `Owner`, `Source`, `Target` and `Level`, `GetCapturedValue` and `GetContextData`. While the effect is active, a live capture is read again whenever its attribute changes, and the modifier follows it.
+
+## Effect Components
+
+An effect component adds behavior to an effect: a condition for applying it, or something it does while it's active. To write one in GDScript, extend `ForgeEffectComponentScript`, and add a `GDScriptEffectComponent` with your script as its **Component** to the effect's **Components**. Override only the callbacks you need:
+
+```gdscript
+class_name BreakAfterHitsComponent
+extends ForgeEffectComponentScript
+## Ends the effect once its target has taken a number of hits.
+
+@export var hits := 3
+
+var _active: ForgeActiveEffect
+var _subscription: ForgeSubscription
+var _taken := 0
+
+
+func _on_active_effect_added(target: ForgeEntity, effect: ForgeActiveEffect) -> bool:
+	_active = effect
+	_subscription = target.SubscribeEvent("event.damage.taken", _on_hit)
+	return true
+
+
+func _on_active_effect_unapplied(
+		_target: ForgeEntity, _effect: ForgeActiveEffect, removed: bool, _reason: RemovalReason) -> void:
+	if removed:
+		_subscription.Cancel()
+
+
+func _on_hit(_source: ForgeEntity, _target: ForgeEntity, _magnitude: float, _payload: Variant) -> void:
+	_taken += 1
+	if _taken == hits:
+		_active.Remove()
+```
+
+| Callback | Called |
+| --- | --- |
+| `_can_apply_effect(target, effect) -> bool` | Before the effect applies. Return `false` to refuse it. |
+| `_on_active_effect_added(target, effect) -> bool` | When the effect becomes active. Return `false` to have it start inhibited. |
+| `_on_post_active_effect_added(target, effect)` | After every component handled the effect becoming active. |
+| `_on_active_effect_changed(target, effect)` | When the active effect's level, modifiers, stacks or inhibition change. |
+| `_on_active_effect_unapplied(target, effect, removed, reason)` | When a stack is unapplied. `removed` is `true` when the effect itself is gone, and `reason` is `RemovalReason.EXPIRED`, `REMOVED` or `DESTROYED`. |
+| `_on_effect_applied(target, effect)` | Each time the effect applies, a new stack included. |
+| `_on_effect_executed(target, effect)` | Each time an instant or periodic effect executes. |
+
+`effect` is a `ForgeEffectSpec` in `_can_apply_effect`, `_on_effect_applied` and `_on_effect_executed`, and a `ForgeActiveEffect` in the others. Both have the effect's `Owner`, `Source` and `Level`.
+
+Each application that stays active runs its own copy of the script, so its variables hold that application's state from `_on_active_effect_added` to `_on_active_effect_unapplied`. `_can_apply_effect`, and `_on_effect_applied` and `_on_effect_executed` of an instant effect, run on the effect's shared copy instead, so keep state out of them.
+
+On a networked client, components run only for the effects on the client's own player. A correction puts each copy back and runs the ticks again, so follow the [prediction rules](#prediction-and-rewind) for abilities. The same hooks put a copy back: `_capture_snapshot` and `_restore_snapshot`, which by default capture every script variable, and `_on_restore_detach(target, effect)` and `_on_restore_attach(target, effect)`. A component that subscribes, like the one above, has to cancel its subscription in `_on_restore_detach` and make it again in `_on_restore_attach` to be put back right.
+
+## Cue Handlers
+
+A cue handler turns a cue into something the player sees or hears. The plugin ships [handlers](nodes.md#cue-handler-library) for the common cases. To write your own in GDScript, extend `ForgeCueScript`, add a `GDScriptCueHandler` node to the scene, set its **Cue Tag**, and set its **Handler** to your script:
+
+```gdscript
+class_name DamageNumberCue
+extends ForgeCueScript
+
+@export var number_scene: PackedScene
+
+
+func _on_execute(handler: Node, target: ForgeEntity, parameters: ForgeCueParameters) -> void:
+	if parameters == null or target == null:
+		return
+
+	var number := number_scene.instantiate()
+	number.text = str(parameters.Magnitude)
+	handler.add_child(number)
+	number.global_position = (target.get_parent() as Node3D).global_position + Vector3.UP * 3
+```
+
+| Callback | Called |
+| --- | --- |
+| `_on_apply(handler, target, parameters)` | When a lasting effect carrying the cue is applied. |
+| `_on_execute(handler, target, parameters)` | When the cue is executed: an instant effect, a periodic tick, or `ExecuteCue`. |
+| `_on_update(handler, target, parameters)` | When the values behind an applied cue change. |
+| `_on_remove(handler, target, interrupted)` | When the effect carrying it is removed. |
+
+`handler` is the `GDScriptCueHandler` node, to add instances to the scene and reach the tree. `target` is the entity the cue plays on, and the callbacks only run while it's alive. `parameters` has `Magnitude`, `NormalizedMagnitude` and `Source`, and is `null` for a cue played without any. Each handler node runs its own copy of the script.
+
+## Networking
+
+GDScript works with [Networking](networking.md) the way C# does. The server simulates, and clients show what it sends. A script that runs on every machine, such as a player script or a HUD, sees different things depending on where it runs.
+
+**Reading entities** works everywhere. On a client, `GetAttributeValue`, `HasTag`, `GetTags` and `SubscribeAttribute` read the values the server sent, so health bars and tag checks need nothing special. `IsMirror`, `IsPredicted`, `NetworkOwner` and `Networked` tell a script which kind of copy it's on.
+
+**Changing entities** is the server's job:
+
+- **Effects.** On a client, `entity.ApplyEffect`, `effect.ApplyTo` and `context.ApplyEffect` are refused on a mirror, and on the player outside its own ticks: nothing applies, and they return `null`. A [predicted](#prediction-and-rewind) ability applies effects to its own player from its ticks, as the server does.
+- **Events.** `RaiseEvent` raises the event only on the machine that calls it. Clients never send events to the server.
+- **Activation.** A client sends the server its input, not method calls, so `TryActivate` and `TryActivateAbility` called on a client never reach the server. Bind the player's abilities to input instead, with **Input Action** on the `ForgeAbilityData`, and set **Input Activation Data** to have the aim [reach the script](#aim-from-input). The server activates them from the client's input, and a predicted ability runs on the client at once too. On a mirror, which starts none of its own abilities, nothing activates.
+
+**Where scripts run:**
+
+| Script | Server | Client |
+| --- | --- | --- |
+| `ForgeAbilityScript` | Runs. | Runs only for the client's own player, when the script is [predicted](#prediction-and-rewind). |
+| `ForgeExecutionScript` | Runs. | Only for effects the client's own player applies in its predicted ticks. Everywhere else, what it did arrives as attribute values. |
+| `ForgeCalculatorScript` | Runs. | Only for the modifiers of effects on the client's own player. Everywhere else, what it worked out arrives as attribute values. |
+| `ForgeEffectComponentScript` | Runs. | Only for the effects on the client's own player. Mirrors run no components. |
+| `ForgeCueScript` | Runs. | Runs, as the server's cues arrive. Custom parameters don't travel, but `ForgeCueParameters` has none. |
+
+A scripted ability isn't copied to mirrors the way a [Statescript graph](networking.md#graphs-on-a-client) is. Other players see what it did through the entity's state, its body and its cues.
+
+**The session.** A script can call `Host`, `Join` and `Leave` on a `ForgeNetworkSession` and connect to its signals, such as `Connected`, `PeerJoined` and `LocalPlayerChanged`. `Host` takes its argument: `session.Host(false)`.
+
+Two things still need a little C#, because Godot doesn't expose generic methods or C# events to GDScript:
+
+- **Effect context data on clients.** `RegisterEffectContext<TData>` decides how an effect's [custom data](networking.md#effects-on-a-client) travels. Without it, the context data an effect was applied with stays on the server, which is all a GDScript execution needs.
+- **Input events.** Raising the input events a client may send happens in the session's `InputTaken` event (see [What a client sends](networking.md#what-a-client-sends)). Abilities bound to an input action don't need it.
+
+Each takes a few lines of C#, as the examples in [Networking](networking.md) show.
+
+## Limitations
+
+- **Attribute sets can't be GDScript.** Define them with an [Attribute Set Definition](attribute-set-definitions.md) instead, which generates the C# class for you.
+- **Predicted scripts can't roll the entity's seeded random.** A [predicted](#prediction-and-rewind) script that needs randomness has to get it from C# or a Statescript graph.
+- **Typed activation data other than aim arrives as `null`.** Only the aim from an input binding is converted for scripts.
+- **Calls cross between C# and GDScript.** That costs little per call, but keep executions, calculators and components light: an execution runs for every application of its effect, a calculator whenever its modifier is worked out, and a component on every change to its effect.
