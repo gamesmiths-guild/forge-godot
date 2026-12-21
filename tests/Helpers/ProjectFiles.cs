@@ -70,6 +70,7 @@ internal static class ProjectFiles
 		{
 			// Godot leaves out what this skips too: hidden folders, ones a .gdignore marks, and another project's.
 			if (Path.GetFileName(subdirectory).StartsWith('.')
+				|| (File.GetAttributes(subdirectory) & FileAttributes.Hidden) != 0
 				|| _skippedDirectories.Contains(Path.GetFileName(subdirectory), StringComparer.OrdinalIgnoreCase)
 				|| File.Exists(Path.Combine(subdirectory, ".gdignore"))
 				|| File.Exists(Path.Combine(subdirectory, "project.godot")))

@@ -58,12 +58,13 @@ public partial class DocumentationTests
 	/// </summary>
 	private static IEnumerable<string> DocumentationPages()
 	{
-		return ProjectFiles.Files(".md")
-			.Where(path => path.Contains(
-				$"{Path.DirectorySeparatorChar}docs{Path.DirectorySeparatorChar}",
-				StringComparison.Ordinal) && !path.Contains(
+		// Walked directly: docs/.gdignore keeps the pages out of ProjectFiles, which sweeps only what Godot imports.
+		return Directory
+			.EnumerateFiles(Path.Combine(ProjectFiles.ProjectRoot, "docs"), "*.md", SearchOption.AllDirectories)
+			.Where(path => !path.Contains(
 				$"{Path.DirectorySeparatorChar}templates{Path.DirectorySeparatorChar}",
-				StringComparison.Ordinal));
+				StringComparison.Ordinal))
+			.Order(StringComparer.Ordinal);
 	}
 
 	[GeneratedRegex(@"^>\s*\*\*Type:\*\*\s*`(?<type>[A-Za-z0-9_.]+)`", RegexOptions.Multiline | RegexOptions.Compiled)]
