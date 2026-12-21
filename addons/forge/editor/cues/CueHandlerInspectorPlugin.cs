@@ -13,7 +13,7 @@ public partial class CueHandlerInspectorPlugin : EditorInspectorPlugin
 	public override bool _CanHandle(GodotObject @object)
 	{
 		// Find out if its an implementation of CueHandler without having to add [Tool] attribute to them.
-		if (@object?.GetScript().As<CSharpScript>() is CSharpScript script)
+		if (@object?.GetScript().AsGodotObject() is CSharpScript script)
 		{
 			StringName className = script.GetGlobalName();
 
