@@ -17,6 +17,9 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 [Icon("uid://dnqaqpc02lx3p")]
 public partial class ForgeAttributeSet : Node
 {
+	// The values each definition replaced in the editor had, by its instance ID, so undoing the change finds them.
+	private readonly Dictionary<ulong, Dictionary<string, AttributeValues>> _replacedValues = [];
+
 	[Export]
 	public string AttributeSetClass { get; set; } = string.Empty;
 
@@ -33,7 +36,13 @@ public partial class ForgeAttributeSet : Node
 			// Values set for the last definition, or for a class, would carry over to attributes of the same name.
 			if (Engine.IsEditorHint() && IsNodeReady() && field != value)
 			{
-				InitialAttributeValues = [];
+				_replacedValues[field?.GetInstanceId() ?? 0] = InitialAttributeValues ?? [];
+				InitialAttributeValues =
+					_replacedValues.TryGetValue(
+						value?.GetInstanceId() ?? 0,
+						out Dictionary<string, AttributeValues>? values)
+							? values
+							: [];
 			}
 
 			field = value;
@@ -155,30 +164,9 @@ public partial class ForgeAttributeSet : Node
 		}
 
 		// The editor builds the set only to show its attributes, and the hooks' script doesn't run there.
-		var set = new DefinedAttributeSet(
+		return new DefinedAttributeSet(
 			definition,
+			InitialAttributeValues!,
 			Engine.IsEditorHint() ? null : Hooks?.DuplicateDeep(Resource.DeepDuplicateMode.None));
-
-		foreach ((EntityAttribute attribute, string name) in set.Attributes)
-		{
-			if (InitialAttributeValues!.TryGetValue(name, out AttributeValues? value))
-			{
-				// Whichever bound goes first must not cross the other as it still is.
-				if (value.Min > attribute.Max)
-				{
-					DefinedAttributeSet.SetMaxValue(attribute, value.Max);
-					DefinedAttributeSet.SetMinValue(attribute, value.Min);
-				}
-				else
-				{
-					DefinedAttributeSet.SetMinValue(attribute, value.Min);
-					DefinedAttributeSet.SetMaxValue(attribute, value.Max);
-				}
-
-				DefinedAttributeSet.SetBaseValue(attribute, value.Default);
-			}
-		}
-
-		return set;
 	}
 }

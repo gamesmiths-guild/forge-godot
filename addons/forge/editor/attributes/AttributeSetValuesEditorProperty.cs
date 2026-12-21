@@ -55,7 +55,7 @@ public partial class AttributeSetValuesEditorProperty : EditorProperty, ISeriali
 				entries.Add((name, attribute, WithDecimals(name, attribute.DecimalPlaces)));
 			}
 		}
-		else
+		else if (obj.Definition is null)
 		{
 			string className = obj.AttributeSetClass;
 			var assembly = Assembly.GetAssembly(typeof(ForgeAttributeSet));

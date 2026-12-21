@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using Gamesmiths.Forge.Attributes;
+using Gamesmiths.Forge.Godot.Editor.Attributes;
 using Gamesmiths.Forge.Godot.Scripting;
 using Godot;
 
@@ -27,16 +28,24 @@ internal sealed class DefinedAttributeSet : AttributeSet
 
 	private ForgeAttributes Access => field ??= new ForgeAttributes { AttributeSet = this };
 
-	public DefinedAttributeSet(ForgeAttributeSetDefinition definition, Resource? hooks)
+	public DefinedAttributeSet(
+		ForgeAttributeSetDefinition definition,
+		IDictionary<string, AttributeValues> initialValues,
+		Resource? hooks)
 		: base(definition.AttributeSetName)
 	{
 		foreach (ForgeAttributeDefinition attribute in definition.Attributes)
 		{
+			// Attributes start at the node's values: setting them afterwards would reach the hooks as a change.
+			initialValues.TryGetValue(attribute.AttributeName, out AttributeValues? initial);
+			int min = initial?.Min ?? attribute.MinValue;
+			int max = initial?.Max ?? attribute.MaxValue;
+
 			EntityAttribute entityAttribute = InitializeAttribute(
 				attribute.AttributeName,
-				attribute.DefaultValue,
-				attribute.MinValue,
-				attribute.MaxValue,
+				Math.Clamp(initial?.Default ?? attribute.DefaultValue, min, max),
+				min,
+				max,
 				attribute.Channels,
 				attribute.DecimalPlaces);
 			_names[entityAttribute] = attribute.AttributeName;
@@ -57,6 +66,11 @@ internal sealed class DefinedAttributeSet : AttributeSet
 			return "the definition has no set name.";
 		}
 
+		if (definition.AttributeSetName.Contains('.'))
+		{
+			return $"the set name \"{definition.AttributeSetName}\" has a '.', which separates it from its attributes.";
+		}
+
 		var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 		foreach (ForgeAttributeDefinition? attribute in definition.Attributes)
@@ -64,6 +78,11 @@ internal sealed class DefinedAttributeSet : AttributeSet
 			if (attribute is null || string.IsNullOrWhiteSpace(attribute.AttributeName))
 			{
 				return $"{definition.AttributeSetName} has an attribute with no name.";
+			}
+
+			if (attribute.AttributeName.Contains('.'))
+			{
+				return $"{definition.AttributeSetName}'s attribute \"{attribute.AttributeName}\" has a '.' in its name.";
 			}
 
 			if (!names.Add(attribute.AttributeName))

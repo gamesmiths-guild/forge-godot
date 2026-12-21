@@ -69,6 +69,56 @@ public class DefinedAttributeSetTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void The_node_s_initial_values_reach_the_hooks_as_no_change()
+	{
+		var script = new GDScript
+		{
+			SourceCode = """
+				extends ForgeAttributeSetScript
+
+				func _on_attribute_changed(attributes: ForgeAttributes, attribute: String, change: int) -> void:
+					if attribute == "Health":
+						attributes.SetBaseValue("Armor", -change)
+				""",
+		};
+		script.Reload();
+		ForgeEntity entity = Entity(new ForgeAttributeSet
+		{
+			Definition = Definition(),
+			InitialAttributeValues = new() { ["Health"] = new AttributeValues(80, 0, 150) },
+			Hooks = (Resource)script.New().AsGodotObject(),
+		});
+		var hit = new ForgeEffectData
+		{
+			Name = "Hit",
+			DurationType = DurationType.Instant,
+			Modifiers =
+			[
+				new ForgeModifier
+				{
+					Attribute = "RuntimeStats.Health",
+					Operation = ModifierOperation.FlatBonus,
+					CalculationType = MagnitudeCalculationType.ScalableFloat,
+					ScalableFloat = new ForgeScalableFloat(-15),
+				},
+			],
+		};
+
+		try
+		{
+			entity.ApplyEffect(hit, null);
+
+			entity.GetAttributeValue("RuntimeStats.Health").Should().Be(65);
+			entity.GetAttributeValue("RuntimeStats.Armor").Should().Be(15, "the hook hears the hit's change alone");
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void A_definition_still_being_filled_in_builds_no_set()
 	{
 		ForgeAttributeSetDefinition unnamed = Definition();
@@ -77,8 +127,10 @@ public class DefinedAttributeSetTests
 		repeated.Attributes.Add(new ForgeAttributeDefinition { AttributeName = "health" });
 		ForgeAttributeSetDefinition blank = Definition();
 		blank.Attributes.Add(new ForgeAttributeDefinition());
+		ForgeAttributeSetDefinition dotted = Definition();
+		dotted.AttributeSetName = "Runtime.Stats";
 
-		foreach (ForgeAttributeSetDefinition definition in new[] { unnamed, repeated, blank })
+		foreach (ForgeAttributeSetDefinition definition in new[] { unnamed, repeated, blank, dotted })
 		{
 			var set = new ForgeAttributeSet { Definition = definition, InitialAttributeValues = [] };
 			set.GetAttributeSet().Should().BeNull();
