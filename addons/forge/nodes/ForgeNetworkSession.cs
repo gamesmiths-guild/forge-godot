@@ -488,7 +488,8 @@ public partial class ForgeNetworkSession : Node
 	/// plugin's own.</param>
 	/// <param name="write">Writes the data.</param>
 	/// <param name="read">Reads the data, following the same sequence of calls as <paramref name="write"/>.</param>
-	/// <exception cref="ArgumentException">Thrown when an argument starts with a plugin's reserver prefix.</exception>
+	/// <exception cref="ArgumentException">Thrown when <paramref name="key"/> starts with the plugin's reserved
+	/// prefix.</exception>
 	public void RegisterEffectContext<TData>(string key, Action<BitWriter, TData> write, Func<BitReader, TData> read)
 	{
 		if (key.StartsWith(ScriptContextCodecs.KeyPrefix, StringComparison.Ordinal))
@@ -1412,12 +1413,6 @@ public partial class ForgeNetworkSession : Node
 			? _dilation.Steer(Clock.Tick, Session!.ClockSync, now, Session.ServerInputDepth)
 			: new DilatedStep(Clock.Tick, 1);
 
-		// A clock steered back would send ticks older than the window's newest; those go again from the new tick.
-		if (Session!.Input.NewestTick > step.FirstTick)
-		{
-			Session.Input.Clear();
-		}
-
 		for (long tick = step.FirstTick; tick < step.NextTick; tick++)
 		{
 			EntityInput? input = LocalPlayer?.Input;
@@ -1425,7 +1420,7 @@ public partial class ForgeNetworkSession : Node
 
 			// Queued events go into the player's input for its input stage to raise. They wait for the first clock
 			// estimate, as before it input reaches the server after it ran the tick, and is dropped.
-			if (input is not null && _queuedInputEvents.Count > 0 && Session.ClockSync.HasEstimate)
+			if (input is not null && _queuedInputEvents.Count > 0 && Session!.ClockSync.HasEstimate)
 			{
 				TagsManager tagsManager = ForgeManagers.Instance.TagsManager;
 
@@ -1441,7 +1436,7 @@ public partial class ForgeNetworkSession : Node
 				_queuedInputEvents.RemoveRange(0, events.Length);
 			}
 
-			Session.Mirror!.Predict(tick, Clock.FixedDeltaTime);
+			Session!.Mirror!.Predict(tick, Clock.FixedDeltaTime);
 
 			if (input is not null)
 			{
