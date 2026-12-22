@@ -959,6 +959,20 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void A_codec_cannot_take_a_key_of_the_script_context_data()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+
+		Action register = () => pair.Server.RegisterEffectContext(
+			"forge.script.int",
+			(w, x) => w.WriteFloat(x),
+			reader => reader.ReadFloat());
+
+		register.Should().Throw<ArgumentException>();
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_long_string_from_gdscript_reaches_a_mirror()
 	{
 		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);

@@ -13,6 +13,8 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// </summary>
 internal static class ScriptContextCodecs
 {
+	public const string KeyPrefix = "forge.script.";
+
 	public static (string Key, Type Type, EffectContextCodec Codec)[] All { get; } =
 	[
 		Entry("bool", (writer, value) => writer.WriteBool(value), reader => reader.ReadBool()),
@@ -47,7 +49,7 @@ internal static class ScriptContextCodecs
 		Action<BitWriter, TData> write,
 		Func<BitReader, TData> read)
 	{
-		return ($"forge.script.{name}", typeof(TData), EffectContextCodec.For(write, read));
+		return (KeyPrefix + name, typeof(TData), EffectContextCodec.For(write, read));
 	}
 
 	private static void WriteVector2(BitWriter writer, Vector2 value)

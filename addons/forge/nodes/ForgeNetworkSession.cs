@@ -484,11 +484,21 @@ public partial class ForgeNetworkSession : Node
 	/// only the keys are compared.
 	/// </summary>
 	/// <typeparam name="TData">The type effects are applied with.</typeparam>
-	/// <param name="key">What it's known by on both ends.</param>
+	/// <param name="key">What it's known by on both ends. Keys starting with <c>forge.script.</c> are the
+	/// plugin's own.</param>
 	/// <param name="write">Writes the data.</param>
 	/// <param name="read">Reads the data, following the same sequence of calls as <paramref name="write"/>.</param>
+	/// <exception cref="ArgumentException">Thrown when an argument starts with a plugin's reserver prefix.</exception>
 	public void RegisterEffectContext<TData>(string key, Action<BitWriter, TData> write, Func<BitReader, TData> read)
 	{
+		if (key.StartsWith(ScriptContextCodecs.KeyPrefix, StringComparison.Ordinal))
+		{
+			throw new ArgumentException(
+				$"Forge: the effect context key '{key}' can't start with '{ScriptContextCodecs.KeyPrefix}', which is " +
+				"the plugin's own.",
+				nameof(key));
+		}
+
 		if (Session is not null)
 		{
 			GD.PushWarning(
@@ -1214,7 +1224,7 @@ public partial class ForgeNetworkSession : Node
 			{
 				if (!_effectContextTypes.ContainsValue(type))
 				{
-					effectContexts.TryAdd(key, codec);
+					effectContexts.Add(key, codec);
 				}
 			}
 		}
