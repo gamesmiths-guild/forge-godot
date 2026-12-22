@@ -280,7 +280,7 @@ func _execute(context: ForgeExecutionContext) -> void:
 
 A snapshot capture keeps the value from when the effect was applied. A live one reads it when the execution runs.
 
-`ForgeExecutionContext` has the effect's `Owner`, `Source`, `Target` and `Level`, plus:
+`ForgeExecutionContext` has the effect's `Owner`, `Source`, `Target` and `Level`, plus the members below. `Owner` and `Source` are `null` once that entity is freed, as when a burn outlives whoever lit it.
 
 | Member | Description |
 | --- | --- |

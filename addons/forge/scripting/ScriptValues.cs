@@ -46,13 +46,13 @@ internal static class ScriptValues
 	/// <see cref="ForgeEntityRef"/> of any other entity.
 	/// </summary>
 	/// <param name="entity">The entity.</param>
-	/// <returns>The object, or <see langword="null"/> for no entity.</returns>
+	/// <returns>The object, or <see langword="null"/> for no entity or a freed one.</returns>
 	public static GodotObject? ToObject(IForgeEntity? entity)
 	{
 		return entity switch
 		{
 			null => null,
-			ForgeEntity x => x,
+			ForgeEntity x => GodotObject.IsInstanceValid(x) ? x : null,
 			_ => ForgeEntityRef.For(entity),
 		};
 	}
