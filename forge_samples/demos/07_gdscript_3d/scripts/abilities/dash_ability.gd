@@ -24,9 +24,10 @@ func _on_started(context: ForgeAbilityContext) -> void:
 
 
 func _on_update(delta: float) -> void:
-	_time_left -= delta
+	# The first call comes on the frame the dash starts, which does not count.
 	if _time_left <= 0:
 		_context.End()
+	_time_left -= delta
 
 
 func _on_ended(_ended: ForgeAbilityContext) -> void:
