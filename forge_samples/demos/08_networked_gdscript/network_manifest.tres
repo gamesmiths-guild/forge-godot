@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ForgeNetworkManifest" format=3 uid="uid://c8gdmanife"]
+
+[ext_resource type="Script" uid="uid://cftfcqdqqwx1" path="res://addons/forge/resources/ForgeNetworkManifest.cs" id="1_manifest"]
+
+[resource]
+script = ExtResource("1_manifest")
+Effects = Array[String](["uid://bgbbtfuhkcquk", "uid://c5net8dashcd", "uid://c8gdshldpro", "uid://d0ctw2d38gb15", "uid://dgybn25of4xpg", "uid://drty8r1ibx5ug", "uid://f3qvdu866wvj", "uid://g5vobs76j1ou", "uid://ipt87tpu75xh", "uid://ntwpoomg0iq0", "uid://p0x8vdnkxo12"])
+Abilities = Array[String](["uid://2qw6jjadfcyy", "uid://c5net10brasa", "uid://c5net12flyta", "uid://c5net12proja", "uid://c5net13brnab", "uid://c8gddashab", "uid://c8gdshldab", "uid://c8gdthrnab", "uid://kncyoqdihf45"])
+Scenes = Array[String](["uid://c5net12projs", "uid://c5net8enemy1", "uid://c8gdplayer"])
+metadata/_custom_type_script = "uid://cftfcqdqqwx1"

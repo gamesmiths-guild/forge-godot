@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="ForgeEffectData" format=3 uid="uid://c8gdshldpro"]
+
+[ext_resource type="Script" uid="uid://1hgogislo1l6" path="res://addons/forge/resources/magnitudes/ForgeScalableInt.cs" id="1_int"]
+[ext_resource type="Script" uid="uid://cn3b4ya15fg7e" path="res://addons/forge/resources/magnitudes/ForgeScalableFloat.cs" id="2_float"]
+[ext_resource type="Script" uid="uid://bdfcavbjyhxxa" path="res://addons/forge/resources/ForgeModifier.cs" id="3_modifier"]
+[ext_resource type="Script" uid="uid://0ub45dhfe2r6" path="res://addons/forge/resources/calculators/GDScriptCustomCalculator.cs" id="4_calculator"]
+[ext_resource type="Script" uid="uid://c8gdshldcal" path="res://forge_samples/demos/08_networked_gdscript/scripts/shield_reduction.gd" id="5_reduction"]
+[ext_resource type="Script" uid="uid://b83hf13nj37k3" path="res://addons/forge/resources/ForgeEffectData.cs" id="6_effect"]
+
+[sub_resource type="Resource" id="Resource_initial_stack"]
+script = ExtResource("1_int")
+BaseValue = 1
+
+[sub_resource type="Resource" id="Resource_stack_limit"]
+script = ExtResource("1_int")
+BaseValue = 1
+
+[sub_resource type="Resource" id="Resource_reduction_script"]
+script = ExtResource("5_reduction")
+
+[sub_resource type="Resource" id="Resource_reduction"]
+script = ExtResource("4_calculator")
+Calculator = SubResource("Resource_reduction_script")
+metadata/_custom_type_script = "uid://0ub45dhfe2r6"
+
+[sub_resource type="Resource" id="Resource_one"]
+script = ExtResource("2_float")
+BaseValue = 1.0
+
+[sub_resource type="Resource" id="Resource_zero_pre"]
+script = ExtResource("2_float")
+
+[sub_resource type="Resource" id="Resource_zero_post"]
+script = ExtResource("2_float")
+
+[sub_resource type="Resource" id="Resource_incoming_damage"]
+script = ExtResource("3_modifier")
+Attribute = "MetaAttributes.IncomingDamage"
+Operation = 1
+Channel = 1
+CalculationType = 2
+CustomCalculatorClass = SubResource("Resource_reduction")
+CalculatorCoefficient = SubResource("Resource_one")
+CalculatorPreMultiplyAdditiveValue = SubResource("Resource_zero_pre")
+CalculatorPostMultiplyAdditiveValue = SubResource("Resource_zero_post")
+metadata/_custom_type_script = "uid://bdfcavbjyhxxa"
+
+[resource]
+script = ExtResource("6_effect")
+Name = "Shield Protection"
+Modifiers = [SubResource("Resource_incoming_damage")]
+Components = []
+Executions = []
+DurationType = 1
+StackLimit = SubResource("Resource_stack_limit")
+InitialStack = SubResource("Resource_initial_stack")
+Cues = []
+metadata/_custom_type_script = "uid://b83hf13nj37k3"

@@ -1,0 +1,342 @@
+[gd_scene format=3 uid="uid://c8gdplayer"]
+
+[ext_resource type="Material" uid="uid://busfmqa4bdqna" path="res://forge_samples/demos/03_statescript/materials/player_body.tres" id="1_body"]
+[ext_resource type="Script" uid="uid://8uj04dfe8oql" path="res://addons/forge/nodes/ForgeEntity.cs" id="3_entity"]
+[ext_resource type="Script" uid="uid://cxihb42t2mfqi" path="res://addons/forge/nodes/ForgeAttributeSet.cs" id="4_attrset"]
+[ext_resource type="Script" uid="uid://ccovd5i0wr3kk" path="res://addons/forge/editor/attributes/AttributeValues.cs" id="5_values"]
+[ext_resource type="Script" uid="uid://cw525n4mjqgw0" path="res://addons/forge/resources/ForgeTagContainer.cs" id="6_tags"]
+[ext_resource type="Script" uid="uid://dps0oef50noil" path="res://addons/forge/nodes/ForgeEffect.cs" id="7_effect"]
+[ext_resource type="Resource" uid="uid://c8gdpgrant" path="res://forge_samples/demos/08_networked_gdscript/abilities/player_grants.tres" id="8_grants"]
+[ext_resource type="Script" uid="uid://bu2rl26hcxgv1" path="res://addons/forge/nodes/ForgeCharacterMovement3D.cs" id="9_movement"]
+[ext_resource type="Script" uid="uid://baro6rmmxgvso" path="res://addons/forge/nodes/ForgeInputCollector.cs" id="10_input"]
+[ext_resource type="AudioStream" uid="uid://b15cfkgnv2vag" path="res://forge_samples/shared/audio/woosh.ogg" id="11_woosh"]
+[ext_resource type="Resource" uid="uid://d0ctw2d38gb15" path="res://forge_samples/shared/effects/natural_regen.tres" id="12_natural_regen"]
+[ext_resource type="AudioStream" uid="uid://cldxi8c5nubs7" path="res://forge_samples/shared/audio/fizzle.ogg" id="13_dry_fire"]
+[ext_resource type="AudioStream" uid="uid://bqta7fvf7bnau" path="res://forge_samples/shared/audio/death.ogg" id="14_fall"]
+[ext_resource type="AudioStream" uid="uid://c2jkjy0k5jyyu" path="res://forge_samples/shared/audio/shot.ogg" id="15_shot"]
+[ext_resource type="AudioStream" uid="uid://d26fxrgexf70w" path="res://forge_samples/shared/audio/shield-hit.ogg" id="16_shield_hit"]
+[ext_resource type="Script" uid="uid://c8gdlivebar" path="res://forge_samples/demos/08_networked_gdscript/scripts/live_bar.gd" id="17_health_bar"]
+[ext_resource type="Script" uid="uid://c5net8label" path="res://forge_samples/demos/05_networked_statescript/scripts/EffectsLabel.cs" id="20_effects_label"]
+
+[sub_resource type="Resource" id="Resource_tags"]
+script = ExtResource("6_tags")
+ContainerTags = Array[String](["trait.damageable", "trait.flammable", "trait.healable", "trait.wettable"])
+metadata/_custom_type_script = "uid://cw525n4mjqgw0"
+
+[sub_resource type="Resource" id="Resource_attr_Speed"]
+script = ExtResource("5_values")
+Default = 500
+Max = 2000
+
+[sub_resource type="Resource" id="Resource_blocking_tags"]
+script = ExtResource("6_tags")
+ContainerTags = Array[String](["movement.block"])
+metadata/_custom_type_script = "uid://cw525n4mjqgw0"
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.4
+height = 1.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_facing"]
+top_radius = 0.0
+bottom_radius = 0.16
+height = 0.4
+radial_segments = 8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.4
+height = 1.6
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reflect"]
+radius = 7.0
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+
+[sub_resource type="Animation" id="Animation_roll"]
+resource_name = "roll"
+length = 0.26666668
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.125, 1, -1, 0, 0, 0, 0.26666668, 1, 8.742278e-08, 0, 0, 1)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_roll"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"roll": SubResource("Animation_roll")
+}
+
+[sub_resource type="Animation" id="Animation_fx_reset"]
+length = 0.001
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.8, 0)
+tracks/1/type = "scale_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_hit"]
+resource_name = "hit"
+length = 0.25
+tracks/0/type = "scale_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 1, 1, 1, 0.06, 1, 1.25, 0.8, 1.25, 0.25, 1, 1, 1, 1)
+tracks/1/type = "position_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0.8, 0, 0.25, 1, 0, 0.8, 0)
+
+[sub_resource type="Animation" id="Animation_shoot"]
+resource_name = "shoot"
+length = 0.2
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.8, 0, 0.05, 1, 0, 0.8, 0.15, 0.2, 1, 0, 0.8, 0)
+tracks/1/type = "scale_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 1, 1, 1, 0.05, 1, 0.92, 1.08, 0.92, 0.2, 1, 1, 1, 1)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fx"]
+_data = {
+&"RESET": SubResource("Animation_fx_reset"),
+&"hit": SubResource("Animation_hit"),
+&"shoot": SubResource("Animation_shoot")
+}
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
+bg_color = Color(0.215432, 6.34724e-07, 0.000667838, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(1, 0.0364741, 0.0496456, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mana_bg"]
+bg_color = Color(0.03607289, 0.056655318, 0.2764108, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mana_fill"]
+bg_color = Color(0.17566097, 0.34232214, 1, 1)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_bars"]
+viewport_path = NodePath("SubViewport")
+
+[node name="Player" type="CharacterBody3D" unique_id=1698742602 groups=["player"]]
+collision_layer = 2
+collision_mask = 7
+floor_block_on_wall = false
+
+[node name="Forge Entity" type="Node" parent="." unique_id=447752131]
+unique_name_in_owner = true
+script = ExtResource("3_entity")
+BaseTags = SubResource("Resource_tags")
+Networked = true
+metadata/_custom_type_script = "uid://8uj04dfe8oql"
+
+[node name="Character Attributes" type="Node" parent="Forge Entity" unique_id=621607257]
+script = ExtResource("4_attrset")
+AttributeSetClass = "CharacterAttributes"
+InitialAttributeValues = Dictionary[String, ExtResource("5_values")]({})
+metadata/_custom_type_script = "uid://cxihb42t2mfqi"
+
+[node name="Meta Attributes" type="Node" parent="Forge Entity" unique_id=1690637767]
+script = ExtResource("4_attrset")
+AttributeSetClass = "MetaAttributes"
+InitialAttributeValues = Dictionary[String, ExtResource("5_values")]({})
+metadata/_custom_type_script = "uid://cxihb42t2mfqi"
+
+[node name="Movement Attributes" type="Node" parent="Forge Entity" unique_id=258815149]
+script = ExtResource("4_attrset")
+AttributeSetClass = "MovementAttributes"
+InitialAttributeValues = Dictionary[String, ExtResource("5_values")]({
+"Speed": SubResource("Resource_attr_Speed")
+})
+metadata/_custom_type_script = "uid://cxihb42t2mfqi"
+
+[node name="Natural Regen" type="Node" parent="Forge Entity" unique_id=1330156557]
+script = ExtResource("7_effect")
+EffectData = ExtResource("12_natural_regen")
+metadata/_custom_type_script = "uid://dps0oef50noil"
+
+[node name="Grant Abilities" type="Node" parent="Forge Entity" unique_id=286442405]
+script = ExtResource("7_effect")
+EffectData = ExtResource("8_grants")
+metadata/_custom_type_script = "uid://dps0oef50noil"
+
+[node name="Movement" type="Node" parent="Forge Entity" unique_id=145348581 node_paths=PackedStringArray("Visual")]
+script = ExtResource("9_movement")
+SpeedAttribute = "MovementAttributes.Speed"
+BlockingTags = SubResource("Resource_blocking_tags")
+FaceAim = true
+Visual = NodePath("../../Visual")
+metadata/_custom_type_script = "uid://bu2rl26hcxgv1"
+
+[node name="Input" type="Node" parent="Forge Entity" unique_id=1905606863]
+script = ExtResource("10_input")
+AimSource = 1
+AimCollisionMask = 5
+metadata/_custom_type_script = "uid://baro6rmmxgvso"
+
+[node name="Visual" type="Node3D" parent="." unique_id=1571114248]
+
+[node name="Body" type="MeshInstance3D" parent="Visual" unique_id=2029403488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("CapsuleMesh_body")
+surface_material_override/0 = ExtResource("1_body")
+
+[node name="Facing" type="MeshInstance3D" parent="Visual/Body" unique_id=349023960]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, -0.5)
+mesh = SubResource("CylinderMesh_facing")
+skeleton = NodePath("../../..")
+surface_material_override/0 = ExtResource("1_body")
+
+[node name="CastPoint" type="Marker3D" parent="." unique_id=1249522215]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.7)
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=83829441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="ReflectArea" type="Area3D" parent="." unique_id=1516478064]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+collision_layer = 0
+collision_mask = 4
+
+[node name="Collision" type="CollisionShape3D" parent="ReflectArea" unique_id=1110989872]
+shape = SubResource("SphereShape3D_reflect")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=883670835]
+libraries/ = SubResource("AnimationLibrary_roll")
+
+[node name="ShotSfx" type="AudioStreamPlayer3D" parent="." unique_id=1804728751]
+stream = ExtResource("15_shot")
+volume_db = -4.0
+
+[node name="DashSfx" type="AudioStreamPlayer3D" parent="." unique_id=1553705690]
+stream = ExtResource("11_woosh")
+
+[node name="DryFireSfx" type="AudioStreamPlayer3D" parent="." unique_id=122701940]
+stream = ExtResource("13_dry_fire")
+
+[node name="ShieldHitSfx" type="AudioStreamPlayer3D" parent="." unique_id=1277744625]
+stream = ExtResource("16_shield_hit")
+
+[node name="FallSfx" type="AudioStreamPlayer3D" parent="." unique_id=1267691859]
+stream = ExtResource("14_fall")
+
+[node name="FxPlayer" type="AnimationPlayer" parent="." unique_id=1875348502]
+libraries/ = SubResource("AnimationLibrary_fx")
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=1615723471]
+size = Vector2i(100, 40)
+
+[node name="Bars" type="VBoxContainer" parent="SubViewport" unique_id=1096358967]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="HealthBar" type="ProgressBar" parent="SubViewport/Bars" unique_id=49033413 node_paths=PackedStringArray("label")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+value = 100.0
+show_percentage = false
+script = ExtResource("17_health_bar")
+label = NodePath("Label")
+
+[node name="Label" type="Label" parent="SubViewport/Bars/HealthBar" unique_id=100545578]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -35.5
+offset_top = -11.5
+offset_right = 35.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "1000/1000"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ManaBar" type="ProgressBar" parent="SubViewport/Bars" unique_id=1209990861 node_paths=PackedStringArray("label")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_mana_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_mana_fill")
+value = 100.0
+show_percentage = false
+script = ExtResource("17_health_bar")
+label = NodePath("Label")
+attribute = "Mana"
+
+[node name="Label" type="Label" parent="SubViewport/Bars/ManaBar" unique_id=284469658]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -35.5
+offset_top = -11.5
+offset_right = 35.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "1000/1000"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BarsSprite" type="Sprite3D" parent="." unique_id=152176166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+billboard = 1
+texture = SubResource("ViewportTexture_bars")
+
+[node name="EffectsLabel" type="Label3D" parent="." unique_id=246658692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 24
+outline_size = 8
+vertical_alignment = 2
+script = ExtResource("20_effects_label")

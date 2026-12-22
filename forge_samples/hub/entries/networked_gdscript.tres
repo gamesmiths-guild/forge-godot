@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DemoEntry" format=3 uid="uid://c8gdhubent"]
+
+[ext_resource type="Script" uid="uid://dyn6clb7o4uop" path="res://forge_samples/hub/DemoEntry.cs" id="1_entry"]
+[ext_resource type="PackedScene" uid="uid://c8gdlevel" path="res://forge_samples/demos/08_networked_gdscript/scenes/networked_level.tscn" id="2_level"]
+
+[resource]
+script = ExtResource("1_entry")
+Title = "Networked GDScript"
+Tagline = "The networked level with the player's dash, shield and thorns written in GDScript."
+Blurb = "The Networked Statescript demo with its menu, HUD and the player's dash, shield and thorns written in GDScript. Your dash and shield answer at once, predicted by your machine and put right by the server like the graphs are. Thorns runs on the server alone.
+
+The controls are the same: WASD or the arrow keys, left click shoots, Space dashes toward the mouse, 3 raises and lowers the shield, and E lights the brazier. F3 shows the session's numbers. To try it on one computer, use Debug, Customize Run Instances, and run two or more."
+Highlights = Array[String](["Predicted GDScript abilities - the dash and the shield run on your machine first and are corrected by the server", "Networked input from GDScript - the shield reads its key through the entity's input, the same on both machines", "A GDScript calculator - the shield's protection grows with your mana", "A GDScript effect component - relays the enemies' melee hits to thorns", "A GDScript cue handler - the dash's roll and woosh on every screen", "Server Only GDScript - thorns reads the enemies around you on the server"])
+Scene = ExtResource("2_level")
+Accent = Color(0.47451, 0.729412, 0.52549, 1)

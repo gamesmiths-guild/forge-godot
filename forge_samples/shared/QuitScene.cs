@@ -60,11 +60,13 @@ public partial class QuitScene : Node
 		AddMissingAction("weapon_previous", MouseEvent(MouseButton.WheelUp));
 		AddMissingAction("scoreboard", KeyEvent(Key.Tab));
 
-		// The rewind and arena demos' entities read their input through Forge's settings rather than the input map.
+		// The rewind and networked demos' entities read their input through Forge's settings rather than the input map.
 		AddMissingSetting(
 			ForgeSettings.InputActionsSetting,
 			"skill_1",
 			"skill_2",
+			"interact",
+			"skill_3",
 			"fire",
 			"alt_fire",
 			"jump",

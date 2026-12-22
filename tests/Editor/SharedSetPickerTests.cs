@@ -21,6 +21,10 @@ internal static class SharedSetPickerTests
 {
 	private const string SetPath = "user://forge_editor_tests_shared_set.tres";
 
+	// Godot aborts when its cache hands out a resource whose C# wrapper was collected but not yet finalized
+	// (godotengine/godot#83762). The pickers load the set and let go of it, so it stays alive for the rest of the run.
+	private static readonly List<Resource> _held = [];
+
 	/// <summary>
 	/// Opening the set dropdown refilled it and cleared the unlisted set's path, so choosing one of the variables still
 	/// listed below removed the Set Variable node's output binding.
@@ -85,6 +89,7 @@ internal static class SharedSetPickerTests
 		var set = new ForgeSharedVariableSet();
 		set.Variables.Add(new ForgeSharedVariableDefinition { VariableName = "speed" });
 		ResourceSaver.Save(set, SetPath).Should().Be(Error.Ok);
+		_held.Add(ResourceLoader.Load(SetPath));
 
 		try
 		{
