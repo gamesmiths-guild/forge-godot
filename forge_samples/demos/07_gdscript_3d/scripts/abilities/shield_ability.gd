@@ -24,6 +24,8 @@ func _on_started(context: ForgeAbilityContext) -> void:
 		owner.SubscribeAttribute(MANA, _on_mana_changed),
 		owner.SubscribeEvent("event.damage.taken", _on_damage_taken),
 	]
+	# Raising it may already have spent the last of the mana.
+	_on_mana_changed(owner.GetAttributeValue(MANA), 0)
 
 
 func _on_ended(context: ForgeAbilityContext) -> void:

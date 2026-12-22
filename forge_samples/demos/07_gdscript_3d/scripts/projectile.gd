@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 
 
 func _on_hit(other: Node3D) -> void:
-	if not other is CharacterBody3D:
+	if not other is CharacterBody3D or other == _shooter.get_parent():
 		return
 
 	var target := other.get_node_or_null("%Forge Entity") as ForgeEntity

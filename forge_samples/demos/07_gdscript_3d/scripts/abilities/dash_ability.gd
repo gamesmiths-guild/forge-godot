@@ -20,7 +20,8 @@ func _on_started(context: ForgeAbilityContext) -> void:
 
 	_context = context
 	_body.collision_mask &= ~ENEMY_LAYER
-	_body.velocity = (context.Data as Vector3) * SPEED
+	# The aim can land on a body above the floor, and there is no gravity to bring the player back down.
+	_body.velocity = ((context.Data as Vector3) * Vector3(1, 0, 1)).normalized() * SPEED
 
 
 func _on_update(delta: float) -> void:

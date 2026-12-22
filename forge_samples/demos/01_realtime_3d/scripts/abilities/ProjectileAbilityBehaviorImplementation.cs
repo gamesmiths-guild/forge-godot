@@ -23,16 +23,16 @@ public sealed class ProjectileAbilityBehaviorImplementation : IAbilityBehavior<C
 			return;
 		}
 
-		if (!context.AbilityHandle.TryCommitAbility())
+		// No direction means the aim missed the floor.
+		if (data.Direction == Vector3.Zero || !context.AbilityHandle.TryCommitAbility())
 		{
 			context.InstanceHandle.End();
 			return;
 		}
 
 		Projectile projectile = _projectileScene.Instantiate<Projectile>();
-		ownerNode.GetTree().Root.AddChild(projectile);
-
 		Node3D parentNode = ownerNode.GetParent<Node3D>();
+		parentNode.GetParent().AddChild(projectile);
 
 		projectile.GlobalTransform = parentNode.GlobalTransform.Translated(data.Direction + Vector3.Up);
 		projectile.Launch(data.Direction, 10f, ownerNode);

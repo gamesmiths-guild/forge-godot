@@ -52,6 +52,9 @@ public sealed class ShieldAbilityBehaviorImplementation : IAbilityBehavior
 		_damageTakenSubscriptionToken = ownerNode.Events.Subscribe<DamageType>(
 			Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.damage.taken"),
 			_ => context.AbilityHandle.TryCommitCost());
+
+		// Raising it may already have spent the last of the mana.
+		Mana_OnValueChanged(ownerNode.Attributes["CharacterAttributes.Mana"], 0);
 	}
 
 	public void OnEnded(AbilityBehaviorContext context)

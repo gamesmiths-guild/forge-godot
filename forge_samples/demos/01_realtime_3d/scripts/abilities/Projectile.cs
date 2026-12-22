@@ -13,6 +13,7 @@ public partial class Projectile : Node3D
 	private float _velocity = 1f;
 	private EffectApplier? _effectApplier;
 	private IForgeEntity? _effectOwner;
+	private Node? _shooter;
 	private Vector3 _direction = Vector3.Forward;
 	private Vector3 _launchPosition = Vector3.Zero;
 
@@ -36,6 +37,7 @@ public partial class Projectile : Node3D
 		_direction = new Vector3(_direction.X, 0, _direction.Z).Normalized();
 		_velocity = vel;
 		_effectOwner = owner as IForgeEntity;
+		_shooter = owner.GetParent();
 		_launchPosition = GlobalPosition;
 	}
 
@@ -47,7 +49,7 @@ public partial class Projectile : Node3D
 
 	private void Destroy(Node3D other)
 	{
-		if (other is not CharacterBody3D)
+		if (other is not CharacterBody3D || other == _shooter)
 		{
 			return;
 		}
