@@ -85,6 +85,19 @@ public class ScriptValuesTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public void A_freed_entity_reaches_scripts_as_null()
+	{
+		ForgeEntity entity = Entity();
+		entity.Free();
+		var other = new TestAbilityEntity();
+		other.Free();
+
+		ScriptValues.ToObject(entity).Should().BeNull();
+		ScriptValues.ToObject(other).Should().BeNull();
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public void An_entity_that_is_not_a_ForgeEntity_node_reaches_gdscript_as_one_ref_with_its_members()
 	{
 		var other = new TestAbilityEntity();

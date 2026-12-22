@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ForgeAbilityData" format=3 uid="uid://dqs71k7mtep1j"]
+
+[ext_resource type="Script" uid="uid://fq818pb4f37" path="res://addons/forge/resources/abilities/GDScriptAbilityBehavior.cs" id="1_behavior"]
+[ext_resource type="Script" uid="uid://lb217c4a84nv" path="res://forge_samples/demos/07_gdscript_3d/scripts/abilities/spread_fire_ability.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://dhxfbxh54pyxp" path="res://addons/forge/resources/abilities/ForgeAbilityData.cs" id="3_ability"]
+[ext_resource type="Script" uid="uid://dpakv7agvir6y" path="res://addons/forge/resources/ForgeTag.cs" id="4_tag"]
+
+[sub_resource type="Resource" id="Resource_script"]
+script = ExtResource("2_script")
+fire_effect = "res://forge_samples/demos/07_gdscript_3d/effects/fire.tres"
+
+[sub_resource type="Resource" id="Resource_behavior"]
+script = ExtResource("1_behavior")
+Behavior = SubResource("Resource_script")
+metadata/_custom_type_script = "uid://fq818pb4f37"
+
+[sub_resource type="Resource" id="Resource_trigger"]
+script = ExtResource("4_tag")
+Tag = "event.damage.dealt"
+metadata/_custom_type_script = "uid://dpakv7agvir6y"
+
+[resource]
+script = ExtResource("3_ability")
+Name = "Spread Fire"
+InstancingPolicy = 1
+CooldownEffects = []
+TriggerSource = 1
+TriggerTag = SubResource("Resource_trigger")
+AbilityBehavior = SubResource("Resource_behavior")
+metadata/_custom_type_script = "uid://dhxfbxh54pyxp"

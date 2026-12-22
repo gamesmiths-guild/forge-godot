@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DemoEntry" format=3 uid="uid://dbwnr46bb2qs5"]
+
+[ext_resource type="Script" uid="uid://dyn6clb7o4uop" path="res://forge_samples/hub/DemoEntry.cs" id="1_entry"]
+[ext_resource type="PackedScene" uid="uid://djsbiigw23iim" path="res://forge_samples/demos/07_gdscript_3d/scenes/abilities_level.tscn" id="2_level"]
+
+[resource]
+script = ExtResource("1_entry")
+Title = "GDScript 3D"
+Tagline = "The Real-Time 3D demo again, with every script written in GDScript."
+Blurb = "The same scene as Real-Time 3D, with every gameplay script in GDScript: the player, the enemies, the projectile, every ability, the damage execution and the cue handlers are GDScript. Abilities extend ForgeAbilityScript, the execution extends ForgeExecutionScript and the cues extend ForgeCueScript.
+
+Movement is WASD or the arrow keys. The player regenerates +1 Health/s and +1 Mana/s."
+Highlights = Array[String](["Abilities — GDScript resources behind GDScriptAbilityBehavior, with the aim direction as activation data", "Damage — a GDScript custom execution that raises damage events carrying the damage type", "Thorns and burning — abilities triggered by those events, reading the damage type as their payload", "Cues — floating numbers and particles from GDScript cue handlers", "HUD — health bars and the action bar read attributes, cooldowns and costs from GDScript"])
+Scene = ExtResource("2_level")
+Accent = Color(0.278431, 0.552941, 0.737255, 1)

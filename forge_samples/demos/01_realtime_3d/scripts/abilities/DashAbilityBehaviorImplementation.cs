@@ -37,7 +37,8 @@ public sealed class DashAbilityBehaviorImplementation : IAbilityBehavior<Charact
 		// Disable the enemy collision layer
 		parentNode.CollisionMask &= ~1u;
 
-		parentNode.Velocity = data.Direction * 20f;
+		// The aim can land on a body above the floor, and there is no gravity to bring the player back down.
+		parentNode.Velocity = (data.Direction with { Y = 0 }).Normalized() * 20f;
 
 		var tree = Engine.GetMainLoop() as SceneTree;
 		tree?.Root.AddChild(_delayTimer);

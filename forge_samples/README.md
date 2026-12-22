@@ -42,6 +42,7 @@ The two networked demos listen on different ports, 7777 and 7778, so both server
 | `demos/04_rewind/` | A small arena whose whole state lives in Forge, so a `ForgeWorldHistory` can pause it and roll it back up to five seconds, deaths and spawns included. |
 | `demos/05_networked_statescript/` | The Statescript demo over the network: host, join or run a dedicated server, with a predicted player per peer and the server's enemies, shots and dummies replicated to every client. |
 | `demos/06_networked_arena/` | A first-person deathmatch for up to 20 over the network, every ability a C# behavior: hitscans, projectiles and blasts, hitboxes, crates the shots go through, and strafing dummies. |
+| `demos/07_gdscript_3d/` | The Real-Time 3D demo with every script in GDScript: the player, enemies, abilities, damage execution, cue handlers and HUD. |
 | `shared/` | Attribute sets, shared effect resources, custom executions and calculators, and the sound files under `audio/`. |
 
 Each demo folder has a README of its own that walks through what is in it.
