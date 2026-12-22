@@ -13,7 +13,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 [GlobalClass]
 public partial class ForgeExecutionContext : ForgeCalculatorContext
 {
-	internal List<ModifierEvaluatedData> Modifiers { get; init; } = null!;
+	internal List<ModifierEvaluatedData> Modifiers { get; set; } = null!;
 
 	/// <summary>
 	/// Changes one of the target's attributes as a result of the execution.

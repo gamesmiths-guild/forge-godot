@@ -2,7 +2,6 @@
 
 using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Effects;
-using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Godot;
 
@@ -14,11 +13,11 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 [GlobalClass]
 public partial class ForgeAbilityContext : RefCounted
 {
-	public ForgeEntity? Owner => Context.Owner as ForgeEntity;
+	public GodotObject? Owner => ScriptValues.ToObject(Context.Owner);
 
-	public ForgeEntity? Source => Context.Source as ForgeEntity;
+	public GodotObject? Source => ScriptValues.ToObject(Context.Source);
 
-	public ForgeEntity? Target => Context.Target as ForgeEntity;
+	public GodotObject? Target => ScriptValues.ToObject(Context.Target);
 
 	public int Level => Context.Level;
 
@@ -64,9 +63,9 @@ public partial class ForgeAbilityContext : RefCounted
 	/// <param name="effectData">The effect to apply.</param>
 	/// <param name="target">The entity to apply it to.</param>
 	/// <returns>The active effect, or <see langword="null"/> for an instant effect or one that didn't apply.</returns>
-	public ForgeActiveEffect? ApplyEffect(ForgeEffectData effectData, ForgeEntity target)
+	public ForgeActiveEffect? ApplyEffect(ForgeEffectData effectData, GodotObject target)
 	{
-		return ForgeActiveEffect.From(target.EffectsManager.ApplyEffect(
+		return ForgeActiveEffect.From(ScriptValues.ToEntity(target)!.EffectsManager.ApplyEffect(
 			new Effect(effectData.GetEffectData(), Context.Ownership, Context.Level)));
 	}
 }

@@ -9,9 +9,11 @@ using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Resources;
+using Gamesmiths.Forge.Godot.Scripting;
 using Gamesmiths.Forge.Networking;
 using Gamesmiths.Forge.Networking.Replication;
 using Gamesmiths.Forge.Statescript;
+using Gamesmiths.Forge.Tags;
 using Godot;
 using Node = Godot.Node;
 using NumericsQuaternion = System.Numerics.Quaternion;
@@ -96,6 +98,8 @@ public partial class ForgeNetworkSession : Node
 	private readonly Dictionary<SpawnKey, Cosmetic> _cosmetics = [];
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
+	private readonly Dictionary<string, Type> _effectContextTypes = [];
+	private readonly List<Tag> _queuedInputEvents = [];
 	private readonly ReplicationHost _host;
 	private readonly ClockDilation _dilation = new();
 	private readonly Dictionary<IForgeEntity, BodyState> _shownBefore = [];
@@ -106,6 +110,7 @@ public partial class ForgeNetworkSession : Node
 	private ConditionedTransport? _conditioned;
 	private InterpolationClock? _shown;
 	private bool _compensating;
+	private TagContainer? _inputEvents;
 	private double _shownDelayTicks;
 	private double _lastStatsAt;
 	private long _lastBytesSent;
@@ -187,12 +192,42 @@ public partial class ForgeNetworkSession : Node
 	public ForgeNetworkManifest? Manifest { get; set; }
 
 	/// <summary>
+	/// Gets or sets a value indicating whether gets or sets whether the context data GDScript applies effects with
+	/// travels to clients, as C# data does once it's registered with <see cref="RegisterEffectContext"/>. Set it alike
+	/// on both ends. Data of the same types that C# applies travels too. A type C# registers itself keeps its own
+	/// registration.
+	/// </summary>
+	[Export]
+	public bool ReplicateScriptContextData { get; set; }
+
+	/// <summary>
+	/// Gets or sets the tags a player may raise as input events with <see cref="RaiseInputEvent"/>, children included.
+	/// The server raises only these from what a client sends, so a client can't trigger an ability meant for a server
+	/// event. Set it alike on both ends. Left empty on the server alone, the server raises none, and
+	/// <see cref="InputTaken"/> is the place to raise them.
+	/// </summary>
+	[Export]
+	public ForgeTagContainer? InputEventTags { get; set; }
+
+	/// <summary>
 	/// Gets or sets the entity this machine's player controls, whose input a client sends up each tick. The session
 	/// sets it to the networked entity with an input that this machine's peer owns, as it's spawned, and clears it on
 	/// leaving.
 	/// </summary>
 	[Export]
-	public ForgeEntity? LocalPlayer { get; set; }
+	public ForgeEntity? LocalPlayer
+	{
+		get;
+		set
+		{
+			if (field != value)
+			{
+				_queuedInputEvents.Clear();
+			}
+
+			field = value;
+		}
+	}
 
 	/// <summary>
 	/// Gets or sets the node a client adds the entities the server spawns to. Left empty, the current scene.
@@ -449,11 +484,22 @@ public partial class ForgeNetworkSession : Node
 	/// only the keys are compared.
 	/// </summary>
 	/// <typeparam name="TData">The type effects are applied with.</typeparam>
-	/// <param name="key">What it's known by on both ends.</param>
+	/// <param name="key">What it's known by on both ends. Keys starting with <c>forge.script.</c> are the
+	/// plugin's own.</param>
 	/// <param name="write">Writes the data.</param>
 	/// <param name="read">Reads the data, following the same sequence of calls as <paramref name="write"/>.</param>
+	/// <exception cref="ArgumentException">Thrown when <paramref name="key"/> starts with the plugin's reserved
+	/// prefix.</exception>
 	public void RegisterEffectContext<TData>(string key, Action<BitWriter, TData> write, Func<BitReader, TData> read)
 	{
+		if (key.StartsWith(ScriptContextCodecs.KeyPrefix, StringComparison.Ordinal))
+		{
+			throw new ArgumentException(
+				$"Forge: the effect context key '{key}' can't start with '{ScriptContextCodecs.KeyPrefix}', which is " +
+				"the plugin's own.",
+				nameof(key));
+		}
+
 		if (Session is not null)
 		{
 			GD.PushWarning(
@@ -462,6 +508,37 @@ public partial class ForgeNetworkSession : Node
 		}
 
 		_effectContexts[key] = EffectContextCodec.For(write, read);
+		_effectContextTypes[key] = typeof(TData);
+	}
+
+	/// <summary>
+	/// Raises an input event of this machine's player, such as a menu choice: an event with the tag and the player as
+	/// source and target, which abilities triggered by the tag activate from, raised in the input stage of the player's
+	/// next tick. A client sends it with that tick's input and predicts it, so the ability starts in the same tick on
+	/// both ends, and a correction that runs the tick again raises it again. The server, and a game offline, raise it
+	/// in <see cref="LocalPlayer"/>'s next tick. A tag that isn't under <see cref="InputEventTags"/> is not raised, nor
+	/// is an event with no player to raise it: it doesn't wait for the next one.
+	/// </summary>
+	/// <param name="tag">The event's tag.</param>
+	public void RaiseInputEvent(string tag)
+	{
+		TagsManager tagsManager = ForgeManagers.Instance.TagsManager;
+		var eventTag = Tag.RequestTag(tagsManager, tag);
+
+		if ((_inputEvents ?? InputEventTags?.GetTagContainer()) is not TagContainer allowed
+			|| !eventTag.MatchesAny(allowed))
+		{
+			GD.PushWarning($"Forge: {Name} didn't raise the input event '{tag}': it isn't under Input Event Tags.");
+			return;
+		}
+
+		if (Mode == NetworkMode.Client)
+		{
+			_queuedInputEvents.Add(eventTag);
+			return;
+		}
+
+		LocalPlayer?.Input?.SubmitEvent(eventTag);
 	}
 
 	/// <summary>
@@ -500,6 +577,7 @@ public partial class ForgeNetworkSession : Node
 		Session.PeerLeft += OnPeerLeft;
 		Session.InputTaken += OnInputTaken;
 		Session.Replication!.BodySource = CaptureBody;
+		_inputEvents = InputEventTags?.GetTagContainer();
 		Session.Replication.DefaultEffectVisibility = ForgeSettings.DefaultEffectVisibility;
 		Session.Replication.LagCompensation.MaxRewindSeconds = MaxRewindMs / 1000.0;
 		Session.Replication.SendInterval = (int)SendRate;
@@ -577,6 +655,7 @@ public partial class ForgeNetworkSession : Node
 		Session.Mirror.Spawned += OnMirrorSpawned;
 		Session.Mirror.Corrected += OnCorrected;
 		Session.Mirror.Replayed += OnReplayed;
+		_inputEvents = InputEventTags?.GetTagContainer();
 		Session.Mirror.EnteredLimbo += OnEnteredLimbo;
 		Session.Mirror.LeftLimbo += OnLeftLimbo;
 		_shown = new InterpolationClock(Clock);
@@ -644,6 +723,8 @@ public partial class ForgeNetworkSession : Node
 		Clock = null;
 		_cosmetics.Clear();
 		_firstCompensatedTicks.Clear();
+		_queuedInputEvents.Clear();
+		_inputEvents = null;
 		_limbo.Clear();
 		_lastStatsAt = 0;
 		_lastBytesSent = 0;
@@ -771,7 +852,7 @@ public partial class ForgeNetworkSession : Node
 		{
 			// The tree is as the last step left it, so this is that tick's state.
 			Session.Replication!.Send(Clock.Tick - 1);
-			Session.TakeInput(Clock.Tick);
+			Session.TakeInput(Clock.Tick, _inputEvents);
 			return;
 		}
 
@@ -1136,7 +1217,20 @@ public partial class ForgeNetworkSession : Node
 				"session knows no assets. Generate one from Project, Tools, Forge.");
 		}
 
-		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(_effectContexts);
+		Dictionary<string, EffectContextCodec> effectContexts = new(_effectContexts);
+
+		if (ReplicateScriptContextData)
+		{
+			foreach ((string key, Type type, EffectContextCodec codec) in ScriptContextCodecs.All)
+			{
+				if (!_effectContextTypes.ContainsValue(type))
+				{
+					effectContexts.Add(key, codec);
+				}
+			}
+		}
+
+		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(effectContexts);
 	}
 
 	private int SceneIndexOf(Node? root)
@@ -1319,21 +1413,39 @@ public partial class ForgeNetworkSession : Node
 			? _dilation.Steer(Clock.Tick, Session!.ClockSync, now, Session.ServerInputDepth)
 			: new DilatedStep(Clock.Tick, 1);
 
-		// A clock steered back would send ticks older than the window's newest; those go again from the new tick.
-		if (Session!.Input.NewestTick > step.FirstTick)
-		{
-			Session.Input.Clear();
-		}
-
 		for (long tick = step.FirstTick; tick < step.NextTick; tick++)
 		{
-			Session.Mirror!.Predict(tick, Clock.FixedDeltaTime);
+			EntityInput? input = LocalPlayer?.Input;
+			ushort[] events = [];
 
-			if (LocalPlayer?.Input is EntityInput input)
+			// Queued events go into the player's input for its input stage to raise. They wait for the first clock
+			// estimate, as before it input reaches the server after it ran the tick, and is dropped.
+			if (input is not null && _queuedInputEvents.Count > 0 && Session!.ClockSync.HasEstimate)
+			{
+				TagsManager tagsManager = ForgeManagers.Instance.TagsManager;
+
+				// A command carries only so many, so a burst goes out over the ticks that follow.
+				events = new ushort[Math.Min(InputCodec.MaxEventsPerCommand, _queuedInputEvents.Count)];
+
+				for (int i = 0; i < events.Length; i++)
+				{
+					input.SubmitEvent(_queuedInputEvents[i]);
+					events[i] = InputCommand.EventIndex(tagsManager, _queuedInputEvents[i]);
+				}
+
+				_queuedInputEvents.RemoveRange(0, events.Length);
+			}
+
+			Session!.Mirror!.Predict(tick, Clock.FixedDeltaTime);
+
+			if (input is not null)
 			{
 				// The server tests this tick's shots against the entities this client mirrors as they're shown now.
 				Session.SendInput(
-					new InputCommand(tick, input.Current) { ViewDelay = _shown is null ? 0 : tick - _shown.Tick });
+					new InputCommand(tick, input.Current, events)
+					{
+						ViewDelay = _shown is null ? 0 : tick - _shown.Tick,
+					});
 			}
 		}
 

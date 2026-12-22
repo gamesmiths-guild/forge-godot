@@ -1,20 +1,17 @@
 // Copyright © Gamesmiths Guild.
 
 using Gamesmiths.Forge.Abilities;
-using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Scripting;
-using Gamesmiths.Forge.Tags;
 using Godot;
-using Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Resources.Abilities;
 
 /// <summary>
 /// A <see cref="ForgeAbilityBehavior"/> written in GDScript: <see cref="Behavior"/> holds a resource whose script
 /// extends <c>ForgeAbilityScript</c>, and every instance of the ability runs its own copy of it. Activation data and
-/// event payloads reach the script as a <see cref="Variant"/>, so an event trigger only fires on events raised with a
-/// <see cref="Variant"/> payload, as GDScript raises them. The aim an input binding builds arrives as a dictionary with
-/// <c>origin</c>, <c>direction</c> and <c>target_point</c>.
+/// event payloads of any type reach the script converted for GDScript, so the aim an input binding builds arrives as a
+/// dictionary with <c>origin</c>, <c>direction</c> and <c>target_point</c>, and an event trigger fires on any event
+/// with its tag, from GDScript or C#.
 /// </summary>
 /// <remarks>
 /// <para>GDScript cannot extend a C# class, so this bridges the two: it forwards the ability's callbacks to the
@@ -39,13 +36,7 @@ public partial class GDScriptAbilityBehavior : ForgeAbilityBehavior
 		return script.Call(_isPredicted).AsBool() ? new PredictedScriptBehavior(script) : new ScriptBehavior(script);
 	}
 
-	public override AbilityTriggerData CreateEventTrigger(Tag triggerTag, int priority)
-	{
-		return AbilityTriggerData.ForEvent<Variant>(triggerTag, priority);
-	}
-
-	private class ScriptBehavior(Resource script)
-		: IAbilityBehavior<Variant>, IAbilityBehavior<AimActivationData>, IAbilityBehavior<AimActivationData2D>
+	private class ScriptBehavior(Resource script) : IAbilityBehavior
 	{
 		private static readonly StringName _onStarted = "_on_started";
 		private static readonly StringName _onEnded = "_on_ended";
@@ -58,23 +49,8 @@ public partial class GDScriptAbilityBehavior : ForgeAbilityBehavior
 
 		public void OnStarted(AbilityBehaviorContext context)
 		{
-			Script.Call(_onStarted, new ForgeAbilityContext { Context = context });
-		}
-
-		public void OnStarted(AbilityBehaviorContext context, Variant data)
-		{
-			_data = data;
-			Script.Call(_onStarted, new ForgeAbilityContext { Context = context, Data = data });
-		}
-
-		public void OnStarted(AbilityBehaviorContext context, AimActivationData data)
-		{
-			OnStarted(context, Aim(data.Origin, data.Direction, data.TargetPoint));
-		}
-
-		public void OnStarted(AbilityBehaviorContext context, AimActivationData2D data)
-		{
-			OnStarted(context, Aim(data.Origin, data.Direction, data.TargetPoint));
+			_data = ScriptValues.ToVariant(context.UntypedData);
+			Script.Call(_onStarted, new ForgeAbilityContext { Context = context, Data = _data });
 		}
 
 		public void OnEnded(AbilityBehaviorContext context)
@@ -90,11 +66,6 @@ public partial class GDScriptAbilityBehavior : ForgeAbilityBehavior
 		public void OnFixedUpdate(double deltaTime)
 		{
 			Script.Call(_onFixedUpdate, deltaTime);
-		}
-
-		private static Dictionary Aim(Variant origin, Variant direction, Variant targetPoint)
-		{
-			return new Dictionary { ["origin"] = origin, ["direction"] = direction, ["target_point"] = targetPoint };
 		}
 	}
 

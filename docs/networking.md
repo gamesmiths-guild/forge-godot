@@ -94,7 +94,7 @@ A [`ForgeEffectData`](resources.md#forgeeffectdata)'s `Visibility` says who hear
 This decides who gets the effect. What it did is the entity's state, and reaches every client that has the entity whatever this says: attribute values, tags and cues.
 
 - **Listing them.** An effect travels as its index in the manifest, which lists every effect saved as a resource of its own. One saved inside a scene or another resource can't be listed, so it stays on the server, and the session warns once unless it's Server Only. An instant effect never travels: what it did arrives as attribute values and cues.
-- **Custom data.** An effect applied with custom data, through `ApplyEffect<TData>`, takes it along when both ends say how the type travels, before hosting or joining. A client that registers other keys is refused; only the keys are compared, so keep what's behind each key the same on both ends. Data of a type neither says anything about stays on the server.
+- **Custom data.** An effect applied with custom data, through `ApplyEffect<TData>`, takes it along when both ends say how the type travels, before hosting or joining. A client that registers other keys is refused; only the keys are compared, so keep what's behind each key the same on both ends. Data of a type neither says anything about stays on the server. Data applied from GDScript, and C# data of the same types, travels once both ends turn on **Replicate Script Context Data** (see [GDScript](gdscript.md#networking)).
 
 ```csharp
 session.RegisterEffectContext<HitData>(
@@ -205,7 +205,17 @@ finally
 
 ## What a client sends
 
-Each physics step, a client sends the server the input frame its tick reads: the held, pressed and released actions, the analog vectors, the aim, and any discrete input events, for the tick its clock named, and how far behind that tick it was showing the entities it mirrors, which the server [tests what its actions hit against](#hits). It sends the last eight ticks every time, so a lost packet costs nothing. The server keeps each client's commands by tick and, as it simulates a tick, hands that tick's command to every entity the client owns that has an input. The session node then raises `InputTaken` with it. A game that raises input events does it there, raising only the ones it allows, so a client can't trigger an ability meant for a server event:
+Each physics step, a client sends the server the input frame its tick reads: the held, pressed and released actions, the analog vectors, the aim, and any discrete input events, for the tick its clock named, and how far behind that tick it was showing the entities it mirrors, which the server [tests what its actions hit against](#hits). It sends the last eight ticks every time, so a lost packet costs nothing. The server keeps each client's commands by tick and, as it simulates a tick, hands that tick's command to every entity the client owns that has an input. The session node then raises `InputTaken` with it.
+
+An input event is a discrete choice that isn't an input action, such as a menu pick, raised as a Forge event with the player as source and target, so abilities triggered by its tag activate. List the tags players may raise under **Input Event Tags** on the session, on both ends, and raise one with `RaiseInputEvent`:
+
+```csharp
+session.RaiseInputEvent("input.emote.wave");
+```
+
+A client sends it with its next tick's input, and its player raises it in that tick's input stage, as the server's copy does, so the predicted ability starts on the same tick on both. A correction that runs the tick again raises it again. The server raises only tags under Input Event Tags, so a client can't trigger an ability meant for a server event. The server, and a game offline, raise one in `LocalPlayer`'s next tick.
+
+A game that decides for itself which events to raise leaves Input Event Tags empty on the server, keeping it on the client for `RaiseInputEvent` to send them, and submits them in `InputTaken`, for the player's next tick to raise, submitting only the ones it allows:
 
 ```csharp
 // The tags a client may raise as input events, children included.
@@ -215,7 +225,7 @@ var inputEvents = new TagContainer(
 
 session.InputTaken += (peer, command, delivery) =>
 {
-    command.RaiseEvents(PlayerOf(peer.Id), inputEvents);
+    command.SubmitEvents(PlayerOf(peer.Id), inputEvents);
 };
 ```
 

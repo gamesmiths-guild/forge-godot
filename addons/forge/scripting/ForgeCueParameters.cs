@@ -1,7 +1,6 @@
 // Copyright © Gamesmiths Guild.
 
 using Gamesmiths.Forge.Cues;
-using Gamesmiths.Forge.Godot.Nodes;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Scripting;
@@ -16,7 +15,7 @@ public partial class ForgeCueParameters : RefCounted
 
 	public float NormalizedMagnitude => Parameters.NormalizedMagnitude;
 
-	public ForgeEntity? Source => Parameters.Source as ForgeEntity;
+	public GodotObject? Source => ScriptValues.ToObject(Parameters.Source);
 
 	internal CueParameters Parameters { get; init; }
 

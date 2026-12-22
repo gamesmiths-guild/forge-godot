@@ -4,6 +4,7 @@ using System.Linq;
 using FluentAssertions;
 using Gamesmiths.Forge.Attributes;
 using Gamesmiths.Forge.Core;
+using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Duration;
 using Gamesmiths.Forge.Effects.Magnitudes;
 using Gamesmiths.Forge.Effects.Modifiers;
@@ -31,21 +32,7 @@ public class GDScriptCalculatorAndComponentTests
 	[RequireGodotRuntime]
 	public void A_calculator_reads_its_captures_live_with_the_level_and_context_data()
 	{
-		var effect = new ForgeEffectData
-		{
-			Name = "Calculated",
-			DurationType = DurationType.Infinite,
-			Modifiers =
-			[
-				new ForgeModifier
-				{
-					Attribute = "TestScriptAttributes.Health",
-					Operation = ModifierOperation.FlatBonus,
-					CalculationType = MagnitudeCalculationType.CustomCalculatorClass,
-					CustomCalculatorClass = new GDScriptCustomCalculator { Calculator = New("recording_calculator.gd") },
-				},
-			],
-		};
+		ForgeEffectData effect = Calculated();
 
 		var strengthen = new ForgeEffectData
 		{
@@ -74,6 +61,61 @@ public class GDScriptCalculatorAndComponentTests
 			strengthen.CreateEffect(entity, entity, 1).ApplyTo(entity, default);
 
 			entity.GetAttributeValue("TestScriptAttributes.Health").Should().Be(137, "strength is captured live");
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void A_calculator_reads_typed_context_data_applied_from_csharp()
+	{
+		ForgeEntity entity = Entity();
+
+		try
+		{
+			entity.EffectsManager.ApplyEffect(
+				new Effect(Calculated().GetEffectData(), new EffectOwnership(entity, entity), 3),
+				4.0f);
+
+			entity.GetAttributeValue("TestScriptAttributes.Health").Should().Be(127, "100 + 2 × 10 strength + 3 + 4");
+		}
+		finally
+		{
+			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void A_calculator_s_reused_context_lets_go_of_its_target_after_the_call()
+	{
+		var script = new GDScript
+		{
+			SourceCode = """
+				extends ForgeCalculatorScript
+
+				static var kept: ForgeCalculatorContext
+
+				func _calculate(context: ForgeCalculatorContext) -> float:
+					kept = context
+					return 1.0 if context.Target != null else 0.0
+				""",
+		};
+		script.Reload();
+		ForgeEffectData effect = Calculated();
+		effect.Modifiers![0].CustomCalculatorClass =
+			new GDScriptCustomCalculator { Calculator = (Resource)script.New().AsGodotObject() };
+		ForgeEntity entity = Entity();
+
+		try
+		{
+			entity.ApplyEffect(effect, null);
+
+			entity.GetAttributeValue("TestScriptAttributes.Health").Should().Be(101);
+			((ForgeCalculatorContext)script.Get("kept").AsGodotObject()).Target.Should().BeNull();
 		}
 		finally
 		{
@@ -181,6 +223,26 @@ public class GDScriptCalculatorAndComponentTests
 			Name = "Persistent",
 			DurationType = DurationType.Infinite,
 			Components = [new GDScriptEffectComponent { Component = component }],
+		};
+	}
+
+	private static ForgeEffectData Calculated()
+	{
+		return new ForgeEffectData
+		{
+			Name = "Calculated",
+			DurationType = DurationType.Infinite,
+			Modifiers =
+			[
+				new ForgeModifier
+				{
+					Attribute = "TestScriptAttributes.Health",
+					Operation = ModifierOperation.FlatBonus,
+					CalculationType = MagnitudeCalculationType.CustomCalculatorClass,
+					CustomCalculatorClass =
+						new GDScriptCustomCalculator { Calculator = New("recording_calculator.gd") },
+				},
+			],
 		};
 	}
 

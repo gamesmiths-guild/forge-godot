@@ -17,6 +17,7 @@ using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
+using Gamesmiths.Forge.Godot.Scripting;
 using Gamesmiths.Forge.Networking;
 using Gamesmiths.Forge.Networking.Messages;
 using Gamesmiths.Forge.Networking.Replication;
@@ -866,6 +867,229 @@ public class ForgeNetworkSessionTests
 		{
 			return (int)reader.ReadVarInt();
 		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task Context_data_from_gdscript_reaches_a_mirror_when_both_ends_replicate_it()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+		pair.Server.ReplicateScriptContextData = true;
+		pair.Client.ReplicateScriptContextData = true;
+		await pair.Connect();
+
+		ForgeEntity Spawn(Variant contextData)
+		{
+			CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+			ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
+			pair.ServerBranch.AddChild(body);
+			ResourceLoader.Load<ForgeEffectData>(Fallen).CreateEffect(entity, entity, 1).ApplyTo(entity, contextData);
+			return entity;
+		}
+
+		ForgeEntity scaled = Spawn(2.5);
+		ForgeEntity tagged = Spawn(new global::Godot.Collections.Dictionary { ["kind"] = "fire" });
+
+		await Pair.RunUntil(
+			() => Mirrored(pair, scaled)?.EffectsManager.GetActiveEffects().Any() == true
+				&& Mirrored(pair, tagged)?.EffectsManager.GetActiveEffects().Any() == true,
+			frames: 300);
+
+		Mirrored(pair, scaled)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out float amount).Should().BeTrue();
+		amount.Should().Be(2.5f);
+		Mirrored(pair, tagged)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out Variant data).Should().BeTrue();
+		data.AsGodotDictionary()["kind"].AsString().Should().Be("fire");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task An_input_event_a_client_raises_reaches_its_player_on_both_ends_when_it_s_allowed()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity predicted) = await JoinPlayer(pair, _ => { });
+		TagsManager tags = ForgeManagers.Instance.TagsManager;
+		int servedHeard = 0;
+		int predictedHeard = 0;
+		served.Events.Subscribe(Tag.RequestTag(tags, "event.arena.frag"), _ => servedHeard++);
+		predicted.Events.Subscribe(Tag.RequestTag(tags, "event.arena.frag"), _ => predictedHeard++);
+		served.Events.Subscribe(Tag.RequestTag(tags, "event.death"), _ => servedHeard += 100);
+		predicted.Events.Subscribe(Tag.RequestTag(tags, "event.death"), _ => predictedHeard += 100);
+
+		pair.Client.RaiseInputEvent("event.arena.frag");
+		pair.Client.RaiseInputEvent("event.death");
+		await Pair.RunUntil(() => servedHeard > 0, frames: 300);
+		await Pair.RunUntil(() => false, frames: 10);
+
+		servedHeard.Should().Be(1, "the server raises the allowed event once, and never the other");
+		predictedHeard.Should().BeGreaterThanOrEqualTo(1, "the client raises it as the tick begins")
+			.And.BeLessThan(100, "a tag outside Input Event Tags isn't raised");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task Replacing_a_codec_leaves_its_old_type_to_the_script_context_data()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+
+		foreach (ForgeNetworkSession session in new[] { pair.Server, pair.Client })
+		{
+			session.ReplicateScriptContextData = true;
+			session.RegisterEffectContext("custom", (w, x) => w.WriteFloat(x), reader => reader.ReadFloat());
+			session.RegisterEffectContext("custom", (w, x) => w.WriteVarInt(x), reader => reader.ReadVarInt());
+		}
+
+		await pair.Connect();
+		CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+		ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
+		pair.ServerBranch.AddChild(body);
+		ResourceLoader.Load<ForgeEffectData>(Fallen).CreateEffect(entity, entity, 1).ApplyTo(entity, 2.5);
+
+		await Pair.RunUntil(() => Mirrored(pair, entity)?.EffectsManager.GetActiveEffects().Any() == true, frames: 300);
+
+		Mirrored(pair, entity)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out float amount).Should().BeTrue();
+		amount.Should().Be(2.5f);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void A_codec_cannot_take_a_key_of_the_script_context_data()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+
+		Action register = () => pair.Server.RegisterEffectContext(
+			"forge.script.int",
+			(w, x) => w.WriteFloat(x),
+			reader => reader.ReadFloat());
+
+		register.Should().Throw<ArgumentException>();
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_long_string_from_gdscript_reaches_a_mirror()
+	{
+		using var pair = new Pair(EffectsManifest(), EffectsManifest(), withPlayer: false);
+		pair.Server.ReplicateScriptContextData = true;
+		pair.Client.ReplicateScriptContextData = true;
+		await pair.Connect();
+		CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+		ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
+		pair.ServerBranch.AddChild(body);
+		string text = new('x', 5000);
+		ResourceLoader.Load<ForgeEffectData>(Fallen).CreateEffect(entity, entity, 1).ApplyTo(entity, text);
+
+		await Pair.RunUntil(() => Mirrored(pair, entity)?.EffectsManager.GetActiveEffects().Any() == true, frames: 300);
+
+		Mirrored(pair, entity).Should().NotBeNull("the packet that carries it isn't malformed");
+		Mirrored(pair, entity)!.EffectsManager.GetActiveEffects().Single()
+			.TryGetContextData(out string? data).Should().BeTrue();
+		data.Should().Be(text);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void Variant_context_data_longer_than_its_packet_is_malformed()
+	{
+		var writer = new BitWriter();
+		writer.WriteVarUInt(1UL << 40);
+
+		Action read = () => ScriptContextCodecs.ReadVariant(new BitReader(writer.WrittenBytes.ToArray()));
+
+		read.Should().Throw<MalformedPacketException>("the length is checked before the bytes are allocated");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task More_input_events_than_a_command_carries_go_out_over_the_next_ticks()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		await pair.Connect();
+		(ForgeEntity served, _) = await JoinPlayer(pair, _ => { });
+		int heard = 0;
+		served.Events.Subscribe(
+			Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag"),
+			_ => heard++);
+		const int raised = InputCodec.MaxEventsPerCommand + 4;
+
+		for (int i = 0; i < raised; i++)
+		{
+			pair.Client.RaiseInputEvent("event.arena.frag");
+		}
+
+		await Pair.RunUntil(() => heard >= raised, frames: 300);
+		await Pair.RunUntil(() => false, frames: 10);
+
+		heard.Should().Be(raised);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task An_input_event_raised_as_the_player_appears_reaches_the_server_s_copy()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		pair.Client.LatencyMs = 100;
+
+		// Its own clock, which starts behind the server's until the first clock estimate places it ahead, with room for
+		// the test runner's bursts.
+		pair.Client.ClockOverride = null;
+		pair.Client.LeadMarginTicks = 20;
+		pair.Client.LocalPlayerChanged += player =>
+		{
+			if (player is not null)
+			{
+				pair.Client.RaiseInputEvent("event.arena.frag");
+			}
+		};
+		CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+		ForgeEntity served = body.GetNode<ForgeEntity>("Forge Entity");
+		int heard = 0;
+		pair.Server.PeerJoined += peer =>
+		{
+			served.NetworkOwner = (int)peer;
+			pair.ServerBranch.AddChild(body);
+			served.Events.Subscribe(
+				Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag"),
+				_ => heard++);
+		};
+
+		await pair.Connect();
+		await Pair.RunUntil(() => heard > 0, frames: 300);
+		await Pair.RunUntil(() => false, frames: 10);
+
+		heard.Should().Be(1);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task An_input_event_does_not_wait_for_another_player()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		await pair.Connect();
+		int heard = 0;
+
+		pair.Client.RaiseInputEvent("event.arena.frag");
+		await JoinPlayer(pair, entity => entity.Events.Subscribe(
+			Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag"),
+			_ => heard++));
+		await Pair.RunUntil(() => heard > 0, frames: 60);
+
+		heard.Should().Be(0, "it was raised before this player was there");
 	}
 
 	[TestCase]

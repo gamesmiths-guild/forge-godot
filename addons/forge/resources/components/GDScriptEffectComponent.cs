@@ -3,7 +3,6 @@
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Components;
-using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Scripting;
 using Godot;
 
@@ -114,7 +113,7 @@ public partial class GDScriptEffectComponent : ForgeEffectComponent
 
 		private static Variant Entity(IForgeEntity target)
 		{
-			return Variant.From(target as ForgeEntity);
+			return Variant.From(ScriptValues.ToObject(target));
 		}
 
 		private static ForgeEffectSpec Spec(Effect effect)

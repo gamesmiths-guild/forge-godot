@@ -42,7 +42,7 @@ public partial class GDScriptCueHandler : ForgeCueHandler
 		_handler?.Call(
 			_onApply,
 			this,
-			Variant.From(forgeEntity as ForgeEntity),
+			Variant.From(ScriptValues.ToObject(forgeEntity)),
 			Variant.From(ForgeCueParameters.From(parameters)));
 	}
 
@@ -51,7 +51,7 @@ public partial class GDScriptCueHandler : ForgeCueHandler
 		_handler?.Call(
 			_onExecute,
 			this,
-			Variant.From(forgeEntity as ForgeEntity),
+			Variant.From(ScriptValues.ToObject(forgeEntity)),
 			Variant.From(ForgeCueParameters.From(parameters)));
 	}
 
@@ -60,13 +60,13 @@ public partial class GDScriptCueHandler : ForgeCueHandler
 		_handler?.Call(
 			_onUpdate,
 			this,
-			Variant.From(forgeEntity as ForgeEntity),
+			Variant.From(ScriptValues.ToObject(forgeEntity)),
 			Variant.From(ForgeCueParameters.From(parameters)));
 	}
 
 	public override void _CueOnRemove(IForgeEntity forgeEntity, bool interrupted)
 	{
-		_handler?.Call(_onRemove, this, Variant.From(forgeEntity as ForgeEntity), interrupted);
+		_handler?.Call(_onRemove, this, Variant.From(ScriptValues.ToObject(forgeEntity)), interrupted);
 	}
 #pragma warning restore CA1707, IDE1006, SA1300 // Identifiers should not contain underscores
 }

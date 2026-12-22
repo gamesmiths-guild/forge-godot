@@ -3,32 +3,32 @@
 using System;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
-using Gamesmiths.Forge.Godot.Nodes;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Scripting;
 
 /// <summary>
-/// What a <c>ForgeCalculatorScript</c> reads while it calculates a magnitude for one application of its effect.
+/// What a <c>ForgeCalculatorScript</c> reads while it calculates a magnitude for one application of its effect. It
+/// holds for the call only: the next call reuses it.
 /// </summary>
 [GlobalClass]
 public partial class ForgeCalculatorContext : RefCounted
 {
-	public ForgeEntity? Owner => Effect.Ownership.Owner as ForgeEntity;
+	public GodotObject? Owner => ScriptValues.ToObject(Effect.Ownership.Owner);
 
-	public ForgeEntity? Source => Effect.Ownership.Source as ForgeEntity;
+	public GodotObject? Source => ScriptValues.ToObject(Effect.Ownership.Source);
 
-	public ForgeEntity? Target => TargetEntity as ForgeEntity;
+	public GodotObject? Target => ScriptValues.ToObject(TargetEntity);
 
 	public int Level => Effect.Level;
 
-	internal Effect Effect { get; init; } = null!;
+	internal Effect Effect { get; set; } = null!;
 
-	internal IForgeEntity TargetEntity { get; init; } = null!;
+	internal IForgeEntity TargetEntity { get; set; } = null!;
 
-	internal EffectEvaluatedData? EvaluatedData { get; init; }
+	internal EffectEvaluatedData? EvaluatedData { get; set; }
 
-	internal Func<int, int> Capture { get; init; } = null!;
+	internal Func<int, int> Capture { get; set; } = null!;
 
 	/// <summary>
 	/// Reads an attribute the script captured.
@@ -43,10 +43,10 @@ public partial class ForgeCalculatorContext : RefCounted
 	/// <summary>
 	/// Gets the data the effect was applied with from GDScript.
 	/// </summary>
-	/// <returns>The data, or <see langword="null"/> when it was applied without any, or with typed data from
-	/// C#.</returns>
+	/// <returns>The data, converted for GDScript when it was applied from C#, or <see langword="null"/> when it was
+	/// applied without any.</returns>
 	public Variant GetContextData()
 	{
-		return EvaluatedData?.TryGetContextData(out Variant data) == true ? data : default;
+		return ScriptValues.ToVariant(EvaluatedData?.UntypedContextData);
 	}
 }
