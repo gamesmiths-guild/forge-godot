@@ -52,7 +52,8 @@ internal static class ScriptValues
 		return entity switch
 		{
 			null => null,
-			ForgeEntity x => GodotObject.IsInstanceValid(x) ? x : null,
+			GodotObject x when !GodotObject.IsInstanceValid(x) => null,
+			ForgeEntity x => x,
 			_ => ForgeEntityRef.For(entity),
 		};
 	}

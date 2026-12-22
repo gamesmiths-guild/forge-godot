@@ -89,8 +89,11 @@ public class ScriptValuesTests
 	{
 		ForgeEntity entity = Entity();
 		entity.Free();
+		var other = new TestAbilityEntity();
+		other.Free();
 
 		ScriptValues.ToObject(entity).Should().BeNull();
+		ScriptValues.ToObject(other).Should().BeNull();
 	}
 
 	[TestCase]
