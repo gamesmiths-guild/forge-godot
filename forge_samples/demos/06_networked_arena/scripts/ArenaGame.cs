@@ -44,6 +44,8 @@ public partial class ArenaGame : Node
 
 	private const string ReplacedRootMeta = "arena_replaced_root";
 
+	private const string Joining = "Joining...";
+
 	// Below the limbo the dead wait in, so only a player who left the arena, by a rocket jump over a wall, gets there.
 	private const float FallLimit = -60;
 
@@ -327,6 +329,11 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public void Host()
 	{
+		if (Status.Text == Joining)
+		{
+			return;
+		}
+
 		if (!CheckName())
 		{
 			return;
@@ -352,6 +359,11 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public void HostDedicated()
 	{
+		if (Status.Text == Joining)
+		{
+			return;
+		}
+
 		Session.MaxClients = (int)PlayersField.Value;
 
 		if (Session.Host(dedicated: true) != Error.Ok)
@@ -368,6 +380,11 @@ public partial class ArenaGame : Node
 	/// </summary>
 	public void Join()
 	{
+		if (Status.Text == Joining)
+		{
+			return;
+		}
+
 		if (!CheckName())
 		{
 			return;
@@ -381,7 +398,7 @@ public partial class ArenaGame : Node
 			return;
 		}
 
-		Status.Text = "Joining...";
+		Status.Text = Joining;
 	}
 
 	private static int NumberOf(Node3D player)
@@ -530,7 +547,7 @@ public partial class ArenaGame : Node
 		LastName = NameField.Text;
 		LastStatus = Status.Text switch
 		{
-			"Joining..." => "Couldn't reach the server.",
+			Joining => "Couldn't reach the server.",
 			"" => "The connection to the server ended.",
 			_ => Status.Text,
 		};

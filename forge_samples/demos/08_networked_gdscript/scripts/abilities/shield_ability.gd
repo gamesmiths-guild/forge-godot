@@ -28,6 +28,8 @@ func _on_started(context: ForgeAbilityContext) -> void:
 	owner.ApplyCue("cue.vfx.shield")
 	owner.ApplyCue("cue.sfx.shield")
 	_subscribe()
+	# Raising it may already have spent the last of the mana.
+	_on_mana_changed(owner.GetAttributeValue(MANA), 0)
 
 
 func _on_fixed_update(_delta: float) -> void:

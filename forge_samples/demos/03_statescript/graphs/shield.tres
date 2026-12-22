@@ -5,11 +5,10 @@
 [ext_resource type="Script" uid="uid://dlo2ir5oqf48y" path="res://addons/forge/resources/statescript/StatescriptNodeProperty.cs" id="3_binding"]
 [ext_resource type="Script" uid="uid://c3w8w5eh6qxub" path="res://addons/forge/resources/statescript/StatescriptConnection.cs" id="4_connection"]
 [ext_resource type="Script" uid="uid://b83hf13nj37k3" path="res://addons/forge/resources/ForgeEffectData.cs" id="5_0noie"]
-[ext_resource type="Script" uid="uid://doh71xlxr3vqs" path="res://addons/forge/resources/statescript/StatescriptGraphVariable.cs" id="5_variable_definition"]
 [ext_resource type="Script" uid="uid://b8sny7pwgn1jf" path="res://addons/forge/resources/statescript/resolvers/EffectResolverResource.cs" id="6_effect"]
 [ext_resource type="Script" uid="uid://dhce7g73rk5vm" path="res://addons/forge/resources/statescript/resolvers/AbilityOwnerResolverResource.cs" id="7_owner"]
 [ext_resource type="Script" uid="uid://g18m0p6lipo6" path="res://addons/forge/resources/statescript/resolvers/TagResolverResource.cs" id="8_tag"]
-[ext_resource type="Script" uid="uid://bso385kpryjl" path="res://addons/forge/resources/statescript/resolvers/VariableResolverResource.cs" id="9_variable"]
+[ext_resource type="Script" uid="uid://cyiritjnyt65r" path="res://addons/forge/resources/statescript/resolvers/AttributeResolverResource.cs" id="9_attribute"]
 [ext_resource type="Script" uid="uid://c3hb4x0majsfa" path="res://addons/forge/resources/statescript/resolvers/ComparisonResolverResource.cs" id="10_comparison"]
 [ext_resource type="Script" uid="uid://db2rt0n3jtytf" path="res://addons/forge/resources/statescript/resolvers/VariantResolverResource.cs" id="11_variant"]
 [ext_resource type="Script" uid="uid://cqh4gqydenqoe" path="res://addons/forge/resources/statescript/StatescriptRegion.cs" id="12_gexgi"]
@@ -78,6 +77,11 @@ ToNode = "node_4"
 script = ExtResource("4_connection")
 FromNode = "node_10"
 ToNode = "node_5"
+
+[sub_resource type="Resource" id="Resource_low_mana"]
+script = ExtResource("4_connection")
+FromNode = "node_1"
+ToNode = "node_7"
 
 [sub_resource type="Resource" id="Resource_entry"]
 script = ExtResource("2_node")
@@ -192,15 +196,6 @@ script = ExtResource("7_owner")
 script = ExtResource("3_binding")
 Resolver = SubResource("Resource_mana_entity")
 
-[sub_resource type="Resource" id="Resource_mana_output"]
-script = ExtResource("9_variable")
-VariableName = "mana"
-
-[sub_resource type="Resource" id="Resource_mana_output_binding"]
-script = ExtResource("3_binding")
-Direction = 1
-Resolver = SubResource("Resource_mana_output")
-
 [sub_resource type="Resource" id="Resource_mana_listener"]
 script = ExtResource("2_node")
 NodeId = "node_6"
@@ -211,11 +206,12 @@ PositionOffset = Vector2(1040, 780)
 CustomData = Dictionary[String, Variant]({
 "attributeKey": "CharacterAttributes.Mana"
 })
-PropertyBindings = Array[ExtResource("3_binding")]([SubResource("Resource_mana_entity_binding"), SubResource("Resource_mana_output_binding")])
+PropertyBindings = Array[ExtResource("3_binding")]([SubResource("Resource_mana_entity_binding")])
 
 [sub_resource type="Resource" id="Resource_mana_value"]
-script = ExtResource("9_variable")
-VariableName = "mana"
+script = ExtResource("9_attribute")
+AttributeSetClass = "CharacterAttributes"
+AttributeName = "Mana"
 
 [sub_resource type="Resource" id="Resource_mana_floor"]
 script = ExtResource("11_variant")
@@ -271,15 +267,9 @@ CustomData = Dictionary[String, Variant]({
 "playerPath": "ShieldHitSfx"
 })
 
-[sub_resource type="Resource" id="Resource_mana_variable"]
-script = ExtResource("5_variable_definition")
-VariableName = "mana"
-InitialValue = 0
-
 [resource]
 script = ExtResource("1_graph")
 StatescriptName = "Shield"
 Nodes = Array[ExtResource("2_node")]([SubResource("Resource_entry"), SubResource("Resource_commit"), SubResource("Resource_protection"), SubResource("Resource_shield_cue"), SubResource("Resource_damage_taken"), SubResource("Resource_pay_per_hit"), SubResource("Resource_mana_listener"), SubResource("Resource_out_of_mana"), SubResource("Resource_toggle_key"), SubResource("Resource_exit"), SubResource("Resource_absorb")])
-Connections = Array[ExtResource("4_connection")]([SubResource("Resource_0noie"), SubResource("Resource_gexgi"), SubResource("Resource_1dttu"), SubResource("Resource_soou3"), SubResource("Resource_tibfq"), SubResource("Resource_88x0m"), SubResource("Resource_06s6r"), SubResource("Resource_lrwhl"), SubResource("Resource_eqhqm"), SubResource("Resource_62yj7"), SubResource("Resource_f5nwf"), SubResource("Resource_hj8co")])
-Variables = Array[ExtResource("5_variable_definition")]([SubResource("Resource_mana_variable")])
+Connections = Array[ExtResource("4_connection")]([SubResource("Resource_0noie"), SubResource("Resource_gexgi"), SubResource("Resource_1dttu"), SubResource("Resource_soou3"), SubResource("Resource_tibfq"), SubResource("Resource_88x0m"), SubResource("Resource_06s6r"), SubResource("Resource_lrwhl"), SubResource("Resource_eqhqm"), SubResource("Resource_62yj7"), SubResource("Resource_f5nwf"), SubResource("Resource_hj8co"), SubResource("Resource_low_mana")])
 metadata/_custom_type_script = "uid://fj6yp4h5mkl6"

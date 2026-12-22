@@ -24,6 +24,7 @@ namespace Gamesmiths.Forge.Example;
 public partial class NetworkedLevel : Node
 {
 	private const int MostPlayers = 20;
+	private const string Joining = "Joining...";
 
 	// The first player stands where the Statescript demo's does, and the others beside it, in two rows of ten.
 	private static readonly Vector3[] _spawns =
@@ -162,6 +163,11 @@ public partial class NetworkedLevel : Node
 	/// </summary>
 	public void Host()
 	{
+		if (Status.Text == Joining)
+		{
+			return;
+		}
+
 		// This machine's player is one of them.
 		Session.MaxClients = (int)PlayersField.Value - 1;
 
@@ -181,6 +187,11 @@ public partial class NetworkedLevel : Node
 	/// </summary>
 	public void HostDedicated()
 	{
+		if (Status.Text == Joining)
+		{
+			return;
+		}
+
 		Session.MaxClients = (int)PlayersField.Value;
 
 		if (Session.Host(dedicated: true) != Error.Ok)
@@ -197,6 +208,11 @@ public partial class NetworkedLevel : Node
 	/// </summary>
 	public void Join()
 	{
+		if (Status.Text == Joining)
+		{
+			return;
+		}
+
 		string address = Address.Text.Trim();
 
 		if (Session.Join(address.Length > 0 ? address : "127.0.0.1") != Error.Ok)
@@ -205,7 +221,7 @@ public partial class NetworkedLevel : Node
 			return;
 		}
 
-		Status.Text = "Joining...";
+		Status.Text = Joining;
 	}
 
 	private void SpawnPlayer(int peer)
@@ -258,7 +274,7 @@ public partial class NetworkedLevel : Node
 		LastPlayers = PlayersField.Value;
 		LastStatus = Status.Text switch
 		{
-			"Joining..." => "Couldn't reach the server.",
+			Joining => "Couldn't reach the server.",
 			"" => "The connection to the server ended.",
 			_ => Status.Text,
 		};

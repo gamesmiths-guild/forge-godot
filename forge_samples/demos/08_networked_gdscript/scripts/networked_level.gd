@@ -4,6 +4,7 @@ extends Node
 
 const MOST_PLAYERS := 20
 const SERVER_PEER := 1
+const JOINING := "Joining..."
 
 # Kept across the reload a disconnect makes.
 static var _last_address := ""
@@ -75,6 +76,9 @@ func _ready() -> void:
 
 
 func host() -> void:
+	if status.text == JOINING:
+		return
+
 	# This machine's player is one of them.
 	session.MaxClients = int(players_field.value) - 1
 	if session.Host(false) != OK:
@@ -85,6 +89,9 @@ func host() -> void:
 
 
 func host_dedicated() -> void:
+	if status.text == JOINING:
+		return
+
 	session.MaxClients = int(players_field.value)
 	if session.Host(true) != OK:
 		status.text = "Couldn't host on port %d." % session.Port
@@ -93,11 +100,14 @@ func host_dedicated() -> void:
 
 
 func join() -> void:
+	if status.text == JOINING:
+		return
+
 	var server := address.text.strip_edges()
 	if session.Join(server if not server.is_empty() else "127.0.0.1") != OK:
 		status.text = "Couldn't start joining."
 		return
-	status.text = "Joining..."
+	status.text = JOINING
 
 
 func _spawn_player(peer: int) -> void:
@@ -152,7 +162,7 @@ func _on_disconnected() -> void:
 	_last_port = port_field.value
 	_last_players = players_field.value
 	match status.text:
-		"Joining...":
+		JOINING:
 			_last_status = "Couldn't reach the server."
 		"":
 			_last_status = "The connection to the server ended."
