@@ -461,6 +461,12 @@ Stream = ExtResource("37_shield_sfx")
 CueTag = "cue.sfx.shield"
 metadata/_custom_type_script = "uid://bxw5ax6u4m82n"
 
+[node name="Absorb SFX" type="Node" parent="." unique_id=1808080809]
+script = ExtResource("30_audio_cue")
+PlayerPath = "ShieldHitSfx"
+CueTag = "cue.sfx.absorb"
+metadata/_custom_type_script = "uid://bxw5ax6u4m82n"
+
 [node name="Reflect SFX" type="Node" parent="." unique_id=521978773]
 script = ExtResource("30_audio_cue")
 Stream = ExtResource("38_reflect_sfx")

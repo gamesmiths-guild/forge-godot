@@ -1,9 +1,9 @@
 extends ForgeEffectComponentScript
 ## Activates thorns from every melee hit the player takes, with the damage as its data.
 ##
-## A GDScript ability's event trigger only fires on events GDScript raises, and the enemies' melee hit is raised by the
-## C# RaiseEvent component, so this component listens for it instead. It runs on the server, and on the player's own
-## client, where no melee hit is ever raised: a correction lets go of the subscription and takes it again.
+## Thorns could trigger on the hit itself, and read the damage from `context.Magnitude`. This shows a GDScript effect
+## component instead. It runs on the server, and on the player's own client, where no melee hit is ever raised: a
+## correction lets go of the subscription and takes it again.
 
 @export var thorns_ability: ForgeAbilityData
 

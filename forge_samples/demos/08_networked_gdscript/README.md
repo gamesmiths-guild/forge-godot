@@ -9,14 +9,14 @@ The projectile, the enemies, the brazier and the dummies are still demo 05's gra
 | Script | What it shows |
 | --- | --- |
 | `abilities/dash_ability.gd` | A predicted ability (`_is_predicted`). It reads the aim from `context.Data`, which `AimInputActivationData` fills with `origin`, `direction` and `target_point`, and moves the body in `_on_fixed_update`, so a correction can run its ticks again. The roll and the woosh are a cue, since a predicted script only shows things through cues. |
-| `abilities/shield_ability.gd` | A predicted toggle. Its key raises it through the ability's **Input Action**, and the script lowers it when the owner's `WasInputPressed("skill_3")` comes true on a later tick. That's the input both machines tick with, not this machine's keyboard. It lets go of its subscriptions in `_on_restore_detach` and takes them again in `_on_restore_attach`. |
+| `abilities/shield_ability.gd` | A predicted toggle. Its key raises it through the ability's **Input Action**, and the script lowers it when the owner's `WasInputPressed("skill_3")` comes true on a later tick. That's the input both machines tick with, not this machine's keyboard. Each hit it absorbs plays a cue, for the same reason the dash does. It lets go of its subscriptions in `_on_restore_detach` and takes them again in `_on_restore_attach`. |
 | `shield_reduction.gd` | A `ForgeCalculatorScript` for the protection's modifier: from 50% to 80% less damage, by mana, captured live. |
 | `abilities/thorns_ability.gd` | A **Server Only** ability: it reads the enemies around the player, which a client sees a moment behind. It gets the damage taken as `context.Data`. |
 | `thorns_relay.gd` | A `ForgeEffectComponentScript` on the player's grant effect. It subscribes to the enemies' melee hit and activates thorns with the hit's damage. |
 | `cues/dash_cue.gd` | The `ForgeCueScript` behind `cue.dash`. |
 | `networked_level.gd`, `player_hud.gd`, `live_bar.gd` | The menu, the session's signals, the HUD and the bars over each player. |
 
-Thorns could trigger on the enemies' melee hit with its own event trigger, even though that hit is raised by the C# `RaiseEvent` component. The relay activates it instead, so the demo also runs a GDScript effect component over the network.
+Thorns could trigger on the enemies' melee hit with its own event trigger, even though that hit is raised by the C# `RaiseEvent` component. It would then read the damage from `context.Magnitude`, since the event has no payload to arrive as `context.Data`. The relay activates it instead, so the demo also runs a GDScript effect component over the network.
 
 ## Running it
 

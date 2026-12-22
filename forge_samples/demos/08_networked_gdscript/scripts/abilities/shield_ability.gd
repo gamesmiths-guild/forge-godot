@@ -86,4 +86,5 @@ func _on_mana_changed(value: int, _change: int) -> void:
 # Hits are the server's, so only the server's run hears them; the mana they cost reaches the client as the player's
 # state.
 func _on_damage_taken(_source: ForgeEntity, _target: ForgeEntity, _magnitude: float, _payload: Variant) -> void:
+	_context.Owner.ExecuteCue("cue.sfx.absorb")
 	_context.CommitCost()

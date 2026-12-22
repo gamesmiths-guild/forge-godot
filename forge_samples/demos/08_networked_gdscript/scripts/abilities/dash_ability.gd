@@ -34,6 +34,11 @@ func _on_fixed_update(delta: float) -> void:
 	if _context == null:
 		return
 
+	_time_left -= delta
+	if _time_left <= 0:
+		_context.End()
+		return
+
 	var body := _context.Owner.get_parent() as CharacterBody3D
 	var offset := _destination - body.global_position
 	var step := SPEED * delta
@@ -41,7 +46,5 @@ func _on_fixed_update(delta: float) -> void:
 	var collision := body.move_and_collide(offset if arrives else offset.normalized() * step)
 	if collision != null:
 		body.move_and_collide(collision.get_remainder().slide(collision.get_normal()))
-
-	_time_left -= delta
-	if (arrives and collision == null) or _time_left <= 0:
+	elif arrives:
 		_context.End()
