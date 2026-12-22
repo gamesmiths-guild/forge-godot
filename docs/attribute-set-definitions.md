@@ -124,7 +124,7 @@ public partial class ItemAttributes
 }
 ```
 
-The namespace has to match. `AttributeOnValueChanged`, `PreEffectExecute` and `PostEffectExecute` are all `protected virtual` on `AttributeSet` and available to override.
+The namespace has to match. `AttributeOnValueChanged`, `PreEffectExecute` and `PostEffectExecute` are all `protected virtual` on `AttributeSet` and available to override. The last two take the execution's `EffectEvaluatedData` and run around every execution of an effect on the entity.
 
 Put this file outside `res://forge_generated/`, since that folder is rewritten on every run.
 
