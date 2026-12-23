@@ -28,7 +28,7 @@ Open `forge_samples/Main.tscn` and run it. The hub scene lists every demo and lo
 & ".\Forge Godot Plugin.exe" --headless -- --demo=6 --dedicated
 ```
 
-The two networked demos listen on different ports, 7777 and 7778, so both servers can run on one machine. See each demo's README for the arguments it reads.
+The networked demos listen on different ports, 7777 to 7779, so a server of each can run on one machine. See each demo's README for the arguments it reads.
 
 ## Layout
 
