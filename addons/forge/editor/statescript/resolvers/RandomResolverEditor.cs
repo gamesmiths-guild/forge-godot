@@ -84,7 +84,7 @@ internal sealed partial class RandomResolverEditor : NodeEditorProperty
 			typeRow.AddChild(new Label
 			{
 				Text = "Type:",
-				CustomMinimumSize = new GodotVector2(45, 0),
+				CustomMinimumSize = EditorScale.Apply(new GodotVector2(45, 0)),
 				HorizontalAlignment = HorizontalAlignment.Right,
 			});
 

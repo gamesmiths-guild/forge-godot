@@ -109,7 +109,7 @@ internal sealed partial class VariableResolverEditor : NodeEditorProperty
 			_sharedVariableDropdown,
 			LabelWidth);
 
-		CustomMinimumSize = new GodotVector2(200, 40);
+		CustomMinimumSize = EditorScale.Apply(new GodotVector2(200, 40));
 
 		root.AddChild(_sharedVariableRow);
 

@@ -118,7 +118,7 @@ internal sealed partial class StatescriptVariablePanel
 			Icon = _addIcon,
 			Flat = true,
 			TooltipText = "Add Element",
-			CustomMinimumSize = new Vector2(24, 24),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(24, 24)),
 		};
 
 		addElementButton.SetMeta(ArrayVariableMetaKey, variable);
@@ -215,7 +215,7 @@ internal sealed partial class StatescriptVariablePanel
 		{
 			Icon = _removeIcon,
 			Flat = true,
-			CustomMinimumSize = new Vector2(24, 24),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(24, 24)),
 		};
 
 		removeElementButton.SetMeta(ArrayVariableMetaKey, variable);

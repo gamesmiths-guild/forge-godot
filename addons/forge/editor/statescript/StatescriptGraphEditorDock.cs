@@ -907,6 +907,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 			ShowZoomLabel = true,
 			RightDisconnects = true,
 			GridPattern = GraphEdit.GridPatternEnum.Dots,
+			SnappingDistance = EditorScale.Apply(20),
 		};
 
 		_splitContainer.AddChild(_graphEdit);
@@ -927,7 +928,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		menuHBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		var parent = (PanelContainer)menuHBox.GetParent();
-		parent.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide, LayoutPresetMode.Minsize, 10);
+		parent.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide, LayoutPresetMode.Minsize, EditorScale.Apply(10));
 
 		_fileMenuButton = new MenuButton
 		{
@@ -1476,12 +1477,15 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 				continue;
 			}
 
-			if (sgn.NodeResource.PositionOffset == sgn.PositionOffset)
+			Vector2 position = EditorScale.Remove(sgn.PositionOffset);
+
+			// Scaling back and forth can lose a last digit, which is not a move.
+			if (sgn.NodeResource.PositionOffset.IsEqualApprox(position))
 			{
 				continue;
 			}
 
-			sgn.NodeResource.PositionOffset = sgn.PositionOffset;
+			sgn.NodeResource.PositionOffset = position;
 			sgn.NodeResource.EmitChanged();
 			changed = true;
 		}

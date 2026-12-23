@@ -31,9 +31,7 @@ internal static class SearchablePopup
 		popup.SearchBarMinItemCount = MinItemCountForSearch;
 
 		Rect2I usableScreen = DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
-		popup.MaxSize = new Vector2I(
-			usableScreen.Size.X,
-			(int)(MaxPopupHeight * EditorInterface.Singleton.GetEditorScale()));
+		popup.MaxSize = new Vector2I(usableScreen.Size.X, EditorScale.Apply(MaxPopupHeight));
 	}
 }
 #endif

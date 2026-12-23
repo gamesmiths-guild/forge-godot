@@ -43,7 +43,7 @@ public partial class TagsEditorDock
 		{
 			// A fixed height keeps the dialog's minimum size predictable. An autowrapping label with none reports a
 			// minimum height computed against a near-zero width, which is what makes a popup open full-screen tall.
-			CustomMinimumSize = new Vector2(0, 28),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(0, 28)),
 		};
 
 		vBox.AddChild(_scanSummary);
@@ -120,7 +120,7 @@ public partial class TagsEditorDock
 		GD.Print(
 			$"Scanned for tag sources in {stopwatch.ElapsedMilliseconds} ms, found {found.Count}.");
 
-		_scanDialog.PopupCentered(_scanDialogSize);
+		_scanDialog.PopupCentered(EditorScale.Apply(_scanDialogSize));
 	}
 
 	private void OnScanConfirmed()

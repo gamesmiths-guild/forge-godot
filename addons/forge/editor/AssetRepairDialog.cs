@@ -63,7 +63,7 @@ public sealed partial class AssetRepairDialog : ConfirmationDialog
 
 		// An explicit size is required, not just polite: MinSize is a floor, so a long findings list would otherwise
 		// grow the dialog past the screen and push its own buttons out of reach.
-		PopupCentered(_dialogSize);
+		PopupCentered(EditorScale.Apply(_dialogSize));
 	}
 
 	/// <summary>

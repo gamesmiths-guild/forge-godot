@@ -48,7 +48,7 @@ public partial class TagContainerSelectionControl : VBoxContainer, ISerializatio
 		_scroll = new ScrollContainer
 		{
 			Visible = false,
-			CustomMinimumSize = new Vector2(0, 220),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(0, 220)),
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 		};

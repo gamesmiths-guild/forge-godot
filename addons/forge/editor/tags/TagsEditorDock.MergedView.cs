@@ -28,7 +28,7 @@ public partial class TagsEditorDock
 		tree.SetColumnExpand(1, true);
 		tree.SetColumnExpandRatio(0, TagColumnRatio);
 		tree.SetColumnExpandRatio(1, DeclaredByColumnRatio);
-		tree.SetColumnCustomMinimumWidth(1, DeclaredByMinimumWidth);
+		tree.SetColumnCustomMinimumWidth(1, EditorScale.Apply(DeclaredByMinimumWidth));
 		tree.ColumnTitlesVisible = true;
 		tree.SetColumnTitle(0, "Tag");
 		tree.SetColumnTitle(1, "Declared by");

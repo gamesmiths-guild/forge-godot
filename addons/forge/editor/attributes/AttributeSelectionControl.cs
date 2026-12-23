@@ -330,7 +330,7 @@ internal sealed partial class AttributeSelectionControl : VBoxContainer, ISerial
 
 		if (LabelWidth > 0.0f)
 		{
-			label.CustomMinimumSize = new Vector2(LabelWidth, 0);
+			label.CustomMinimumSize = EditorScale.Apply(new Vector2(LabelWidth, 0));
 			label.HorizontalAlignment = HorizontalAlignment.Right;
 		}
 		else if (UseInspectorStyling)

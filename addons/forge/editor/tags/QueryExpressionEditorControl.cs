@@ -67,7 +67,7 @@ public partial class QueryExpressionEditorControl : VBoxContainer, ISerializatio
 		row.AddChild(new Label
 		{
 			Text = labelText,
-			CustomMinimumSize = new Vector2(LabelWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(LabelWidth, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 		row.AddChild(editor);
@@ -79,7 +79,7 @@ public partial class QueryExpressionEditorControl : VBoxContainer, ISerializatio
 		var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		row.AddChild(new Label
 		{
-			CustomMinimumSize = new Vector2(LabelWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(LabelWidth, 0)),
 		});
 		row.AddChild(editor);
 		return row;
@@ -229,7 +229,7 @@ public partial class QueryExpressionEditorControl : VBoxContainer, ISerializatio
 			headerRow.AddChild(new Label
 			{
 				Text = $"Item {i + 1}:",
-				CustomMinimumSize = new Vector2(LabelWidth, 0),
+				CustomMinimumSize = EditorScale.Apply(new Vector2(LabelWidth, 0)),
 				HorizontalAlignment = HorizontalAlignment.Right,
 			});
 

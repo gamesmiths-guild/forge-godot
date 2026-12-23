@@ -45,7 +45,7 @@ public partial class TagEditorProperty : EditorProperty, ISerializationListener
 		_scroll = new ScrollContainer
 		{
 			Visible = false,
-			CustomMinimumSize = new Vector2(0, 220),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(0, 220)),
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 		};

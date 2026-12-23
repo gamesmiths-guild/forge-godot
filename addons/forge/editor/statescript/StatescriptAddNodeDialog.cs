@@ -60,8 +60,8 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		Title = "Add Statescript Node";
 		Exclusive = true;
 		Unresizable = false;
-		MinSize = new Vector2I(DialogWidth, DialogHeight);
-		Size = new Vector2I(DialogWidth, DialogHeight);
+		MinSize = EditorScale.Apply(new Vector2I(DialogWidth, DialogHeight));
+		Size = EditorScale.Apply(new Vector2I(DialogWidth, DialogHeight));
 		OkButtonText = "Create";
 	}
 
@@ -128,7 +128,7 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		UpdateDescription(null);
 
 		Position = screenPosition;
-		Size = new Vector2I(DialogWidth, DialogHeight);
+		Size = EditorScale.Apply(new Vector2I(DialogWidth, DialogHeight));
 		Popup();
 
 		_searchBar?.GrabFocus();
@@ -216,7 +216,7 @@ internal sealed partial class StatescriptAddNodeDialog : ConfirmationDialog, ISe
 		{
 			BbcodeEnabled = true,
 			ScrollActive = true,
-			CustomMinimumSize = new Vector2(0, 70),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(0, 70)),
 		};
 
 		vBox.AddChild(_descriptionLabel);

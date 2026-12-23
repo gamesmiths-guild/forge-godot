@@ -74,7 +74,7 @@ internal sealed partial class EventPayloadResolverEditor : NodeEditorProperty
 		providerRow.AddChild(new Label
 		{
 			Text = "Provider:",
-			CustomMinimumSize = new Vector2(75, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(75, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 

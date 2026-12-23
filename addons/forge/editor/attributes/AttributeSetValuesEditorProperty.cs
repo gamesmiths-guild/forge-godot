@@ -220,7 +220,7 @@ public partial class AttributeSetValuesEditorProperty : EditorProperty, ISeriali
 	{
 		var headerPanel = new PanelContainer
 		{
-			CustomMinimumSize = new Vector2(0, 28),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(0, 28)),
 		};
 
 		var style = new StyleBoxFlat
@@ -236,7 +236,7 @@ public partial class AttributeSetValuesEditorProperty : EditorProperty, ISeriali
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
 			SizeFlagsHorizontal = (SizeFlags)(int)SizeFlags.ExpandFill,
-			CustomMinimumSize = new Vector2(0, 22),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(0, 22)),
 			AutowrapMode = TextServer.AutowrapMode.Off,
 		};
 
@@ -251,7 +251,7 @@ public partial class AttributeSetValuesEditorProperty : EditorProperty, ISeriali
 		hBox.AddChild(new Label
 		{
 			Text = label,
-			CustomMinimumSize = new Vector2(80, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(80, 0)),
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 		});
 
@@ -278,7 +278,7 @@ public partial class AttributeSetValuesEditorProperty : EditorProperty, ISeriali
 		return new Label
 		{
 			Text = ReadingText(rawValue, decimalPlaces),
-			CustomMinimumSize = new Vector2(ReadingLabelWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(ReadingLabelWidth, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 			VerticalAlignment = VerticalAlignment.Center,
 			AutowrapMode = TextServer.AutowrapMode.Off,

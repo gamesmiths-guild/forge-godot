@@ -85,14 +85,14 @@ internal sealed partial class SharedVariableSetEditorProperty : EditorProperty, 
 		var panelStyle = new StyleBoxFlat
 		{
 			BgColor = EditorInterface.Singleton.GetEditorTheme().GetColor("base_color", "Editor"),
-			ContentMarginLeft = 6,
-			ContentMarginRight = 6,
-			ContentMarginTop = 4,
-			ContentMarginBottom = 4,
-			CornerRadiusTopLeft = 3,
-			CornerRadiusTopRight = 3,
-			CornerRadiusBottomLeft = 3,
-			CornerRadiusBottomRight = 3,
+			ContentMarginLeft = EditorScale.Apply(6),
+			ContentMarginRight = EditorScale.Apply(6),
+			ContentMarginTop = EditorScale.Apply(4),
+			ContentMarginBottom = EditorScale.Apply(4),
+			CornerRadiusTopLeft = EditorScale.Apply(3),
+			CornerRadiusTopRight = EditorScale.Apply(3),
+			CornerRadiusBottomLeft = EditorScale.Apply(3),
+			CornerRadiusBottomRight = EditorScale.Apply(3),
 		};
 
 		backgroundPanel.AddThemeStyleboxOverride("panel", panelStyle);
@@ -440,7 +440,7 @@ internal sealed partial class SharedVariableSetEditorProperty : EditorProperty, 
 			Icon = _removeIcon,
 			Flat = true,
 			TooltipText = "Remove Variable",
-			CustomMinimumSize = new Vector2(28, 28),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(28, 28)),
 		};
 
 		deleteButton.SetMeta(VariableIndexMetaKey, index);
@@ -622,7 +622,7 @@ internal sealed partial class SharedVariableSetEditorProperty : EditorProperty, 
 			Icon = _addIcon,
 			Flat = true,
 			TooltipText = "Add Element",
-			CustomMinimumSize = new Vector2(24, 24),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(24, 24)),
 		};
 
 		addElementButton.SetMeta(ArrayVariableMetaKey, def);
@@ -716,7 +716,7 @@ internal sealed partial class SharedVariableSetEditorProperty : EditorProperty, 
 		{
 			Icon = _removeIcon,
 			Flat = true,
-			CustomMinimumSize = new Vector2(24, 24),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(24, 24)),
 		};
 
 		removeElementButton.SetMeta(ArrayVariableMetaKey, def);
@@ -916,7 +916,7 @@ internal sealed partial class SharedVariableSetEditorProperty : EditorProperty, 
 		_creationDialog = new AcceptDialog
 		{
 			Title = "Add Shared Variable",
-			Size = new Vector2I(300, 130),
+			Size = EditorScale.Apply(new Vector2I(300, 130)),
 			Exclusive = true,
 		};
 
@@ -925,7 +925,7 @@ internal sealed partial class SharedVariableSetEditorProperty : EditorProperty, 
 
 		var nameRow = new HBoxContainer();
 		vBox.AddChild(nameRow);
-		nameRow.AddChild(new Label { Text = "Name:", CustomMinimumSize = new Vector2(60, 0) });
+		nameRow.AddChild(new Label { Text = "Name:", CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)) });
 
 		_newNameEdit = new LineEdit
 		{
@@ -936,9 +936,9 @@ internal sealed partial class SharedVariableSetEditorProperty : EditorProperty, 
 		nameRow.AddChild(_newNameEdit);
 
 		var typeRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		typeRow.AddThemeConstantOverride("separation", 5);
+		typeRow.AddThemeConstantOverride("separation", EditorScale.Apply(5));
 		vBox.AddChild(typeRow);
-		typeRow.AddChild(new Label { Text = "Type:", CustomMinimumSize = new Vector2(60, 0) });
+		typeRow.AddChild(new Label { Text = "Type:", CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)) });
 
 		_newTypeDropdown = StatescriptEditorControls.CreateVariableTypeDropdown(
 			VariableTypeSelection.Primitive(StatescriptVariableType.Int));

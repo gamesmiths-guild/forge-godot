@@ -65,8 +65,8 @@ internal sealed partial class ExpressionNodeEditor : CustomNodeEditor
 			BorderColor = editorTheme.GetColor("dark_color_3", "Editor"),
 		};
 
-		style.SetBorderWidthAll(1);
-		style.SetCornerRadiusAll(4);
+		style.SetBorderWidthAll(EditorScale.Apply(1));
+		style.SetCornerRadiusAll(EditorScale.Apply(4));
 		return style;
 	}
 
@@ -76,10 +76,10 @@ internal sealed partial class ExpressionNodeEditor : CustomNodeEditor
 		panel.AddThemeStyleboxOverride("panel", CreateFormulaStyleBox());
 
 		var margin = new MarginContainer();
-		margin.AddThemeConstantOverride("margin_left", 8);
-		margin.AddThemeConstantOverride("margin_right", 8);
-		margin.AddThemeConstantOverride("margin_top", 5);
-		margin.AddThemeConstantOverride("margin_bottom", 5);
+		margin.AddThemeConstantOverride("margin_left", EditorScale.Apply(8));
+		margin.AddThemeConstantOverride("margin_right", EditorScale.Apply(8));
+		margin.AddThemeConstantOverride("margin_top", EditorScale.Apply(5));
+		margin.AddThemeConstantOverride("margin_bottom", EditorScale.Apply(5));
 		panel.AddChild(margin);
 
 		_formulaLabel = new RichTextLabel
@@ -89,9 +89,9 @@ internal sealed partial class ExpressionNodeEditor : CustomNodeEditor
 			ScrollActive = false,
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-			CustomMinimumSize = new Vector2(170, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(170, 0)),
 		};
-		_formulaLabel.AddThemeFontSizeOverride("normal_font_size", 12);
+		_formulaLabel.AddThemeFontSizeOverride("normal_font_size", EditorScale.Apply(12));
 		_formulaLabel.AddThemeColorOverride("default_color", new Color(0xc8ccd4ff));
 		margin.AddChild(_formulaLabel);
 

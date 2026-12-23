@@ -420,8 +420,8 @@ public partial class StatescriptGraphEditorDock
 			Vector2 newPos = sgn.PositionOffset;
 			if (oldPos != newPos)
 			{
-				movedNodes[sgn.Name] = newPos;
-				oldPositions[sgn.Name] = oldPos;
+				movedNodes[sgn.Name] = EditorScale.Remove(newPos);
+				oldPositions[sgn.Name] = EditorScale.Remove(oldPos);
 			}
 		}
 
@@ -468,7 +468,7 @@ public partial class StatescriptGraphEditorDock
 			{
 				if (child is StatescriptGraphNode sgn && positions.TryGetValue(sgn.Name, out Vector2 pos))
 				{
-					sgn.PositionOffset = pos;
+					sgn.PositionOffset = EditorScale.Apply(pos);
 				}
 			}
 		}
@@ -494,7 +494,7 @@ public partial class StatescriptGraphEditorDock
 			Title = title,
 			NodeType = nodeType,
 			RuntimeTypeName = runtimeTypeName,
-			PositionOffset = position,
+			PositionOffset = EditorScale.Remove(position),
 		};
 
 		SeedDefaultBindings(graph, nodeResource);

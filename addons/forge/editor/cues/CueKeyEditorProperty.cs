@@ -30,13 +30,13 @@ public partial class CueKeyEditorProperty : EditorProperty, ISerializationListen
 
 		var hbox = new HBoxContainer();
 		_label = new Label { Text = "None", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		_button = new Button { Icon = dropdownIcon, CustomMinimumSize = new Vector2(ButtonSize, 0) };
+		_button = new Button { Icon = dropdownIcon, CustomMinimumSize = EditorScale.Apply(new Vector2(ButtonSize, 0)) };
 
 		hbox.AddChild(_label);
 		hbox.AddChild(_button);
 		AddChild(hbox);
 
-		_popup = new Popup { Size = new Vector2I(PopupSize, PopupSize) };
+		_popup = new Popup { Size = EditorScale.Apply(new Vector2I(PopupSize, PopupSize)) };
 
 		var popupBox = new VBoxContainer
 		{
@@ -151,7 +151,7 @@ public partial class CueKeyEditorProperty : EditorProperty, ISerializationListen
 		Window win = GetWindow();
 		_popup.Position = (Vector2I)_button.GlobalPosition
 			+ win.Position
-			- new Vector2I(PopupSize - ButtonSize, -30);
+			- EditorScale.Apply(new Vector2I(PopupSize - ButtonSize, -30));
 		_popup.Popup();
 	}
 

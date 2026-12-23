@@ -45,7 +45,7 @@ internal abstract partial class ScalarConstantResolverEditorBase : NodeEditorPro
 		row.AddChild(new Label
 		{
 			Text = "Type:",
-			CustomMinimumSize = new Vector2(45, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(45, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 

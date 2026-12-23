@@ -160,10 +160,10 @@ public partial class StatescriptGraphNode
 			Color highlightColor = StatescriptEditorControls.GetHighlightColor();
 			var highlightStyle = (StyleBoxFlat)baseStyle.Duplicate();
 			highlightStyle.BorderColor = highlightColor;
-			highlightStyle.BorderWidthTop = 2;
-			highlightStyle.BorderWidthBottom = 2;
-			highlightStyle.BorderWidthLeft = 2;
-			highlightStyle.BorderWidthRight = 2;
+			highlightStyle.BorderWidthTop = EditorScale.Apply(2);
+			highlightStyle.BorderWidthBottom = EditorScale.Apply(2);
+			highlightStyle.BorderWidthLeft = EditorScale.Apply(2);
+			highlightStyle.BorderWidthRight = EditorScale.Apply(2);
 			highlightStyle.BgColor = baseStyle.BgColor.Lerp(highlightColor, 0.15f);
 
 			AddThemeStyleboxOverride("panel", highlightStyle);
@@ -377,10 +377,10 @@ public partial class StatescriptGraphNode
 		var style = (StyleBoxFlat)storedBase.Duplicate();
 		if (isMatch)
 		{
-			style.BorderWidthLeft = Math.Max(style.BorderWidthLeft, 2);
-			style.BorderWidthTop = Math.Max(style.BorderWidthTop, 2);
-			style.BorderWidthRight = Math.Max(style.BorderWidthRight, 2);
-			style.BorderWidthBottom = Math.Max(style.BorderWidthBottom, 2);
+			style.BorderWidthLeft = Math.Max(style.BorderWidthLeft, EditorScale.Apply(2));
+			style.BorderWidthTop = Math.Max(style.BorderWidthTop, EditorScale.Apply(2));
+			style.BorderWidthRight = Math.Max(style.BorderWidthRight, EditorScale.Apply(2));
+			style.BorderWidthBottom = Math.Max(style.BorderWidthBottom, EditorScale.Apply(2));
 			Color highlightColor = StatescriptEditorControls.GetHighlightColor();
 			style.BorderColor = highlightColor;
 			style.BgColor = highlightColor;

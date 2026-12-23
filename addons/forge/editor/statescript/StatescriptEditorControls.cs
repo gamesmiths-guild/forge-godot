@@ -241,7 +241,7 @@ internal static partial class StatescriptEditorControls
 		const float minimumWidth = 33;
 		var dropdown = new OptionButton
 		{
-			CustomMinimumSize = new Vector2(minimumWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(minimumWidth, 0)),
 			SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
 			FitToLongestItem = false,
 			Alignment = HorizontalAlignment.Center,
@@ -263,7 +263,7 @@ internal static partial class StatescriptEditorControls
 			{
 				Texture2D singleIcon = theme.GetIcon("KeyValue", "EditorIcons");
 				Texture2D arrayIcon = theme.GetIcon("Array", "EditorIcons");
-				dropdown.CustomMinimumSize = new Vector2(minimumWidth, 0);
+				dropdown.CustomMinimumSize = EditorScale.Apply(new Vector2(minimumWidth, 0));
 
 				dropdown.AddIconItem(singleIcon, string.Empty, 0);
 				dropdown.SetItemTooltip(0, "Single value");
@@ -399,7 +399,7 @@ internal static partial class StatescriptEditorControls
 				ControlState = EditorSpinSlider.ControlStateEnum.Hide,
 				SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 				SizeFlagsStretchRatio = 1,
-				CustomMinimumSize = new Vector2(71, 0),
+				CustomMinimumSize = EditorScale.Apply(new Vector2(71, 0)),
 				Value = values[i],
 			};
 

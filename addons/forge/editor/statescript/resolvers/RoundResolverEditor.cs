@@ -73,7 +73,7 @@ internal sealed partial class RoundResolverEditor : NodeEditorProperty
 		digitsRow.AddChild(new Label
 		{
 			Text = "Digits:",
-			CustomMinimumSize = new GodotVector2(55, 0),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(55, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 
@@ -94,7 +94,7 @@ internal sealed partial class RoundResolverEditor : NodeEditorProperty
 		modeRow.AddChild(new Label
 		{
 			Text = "Mode:",
-			CustomMinimumSize = new GodotVector2(55, 0),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(55, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 
