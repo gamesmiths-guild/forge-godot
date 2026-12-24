@@ -51,7 +51,11 @@ internal sealed partial class SetByCallerMagnitudeResolverEditor : NodeEditorPro
 		var root = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		AddChild(root);
 
-		_tagControl = new TagContainerSelectionControl { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		_tagControl = new TagContainerSelectionControl
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			SingleTag = true,
+		};
 		root.AddChild(_tagControl);
 		_tagControl.SetValue(
 			string.IsNullOrEmpty(_identifierTag) ? [] : [_identifierTag]);

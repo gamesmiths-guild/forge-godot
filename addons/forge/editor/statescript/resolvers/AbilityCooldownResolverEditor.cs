@@ -70,7 +70,11 @@ internal sealed partial class AbilityCooldownResolverEditor : NodeEditorProperty
 		};
 		root.AddChild(ResolverEditorLayoutUtilities.CreateLabeledRow("Data:", dataDropdown, LabelWidth));
 
-		_tagControl = new TagContainerSelectionControl { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		_tagControl = new TagContainerSelectionControl
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			SingleTag = true,
+		};
 		root.AddChild(_tagControl);
 		_tagControl.SetValue(
 			string.IsNullOrEmpty(_cooldownTag) ? [] : [_cooldownTag]);

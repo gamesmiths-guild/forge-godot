@@ -8,6 +8,7 @@ using FluentAssertions;
 using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Editor.Statescript;
 using Gamesmiths.Forge.Godot.Editor.Statescript.Resolvers;
+using Gamesmiths.Forge.Godot.Editor.Tags;
 using Gamesmiths.Forge.Godot.Resources.Statescript;
 using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers;
 using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers.Bases;
@@ -144,6 +145,42 @@ internal static class EffectInputTests
 			.Should().Contain("Entity Position 3D").And.NotContain(_elementResolvers);
 	}
 
+	/// <summary>
+	/// A magnitude is stored under one tag, so picking another one replaces it.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void Caller_magnitude_holds_the_last_tag_picked(EditorTestContext context)
+	{
+		SetByCallerMagnitudeResolverEditor editor = Open<SetByCallerMagnitudeResolverEditor>(
+			context,
+			typeof(ApplyEffectNode),
+			ContextDataInput,
+			ContextData(new SetByCallerMagnitudeResolverResource { IdentifierTag = "cooldown" }));
+
+		PickTag(editor, "set_by_caller");
+
+		Save<SetByCallerMagnitudeResolverResource>(editor).IdentifierTag.Should().Be("set_by_caller");
+	}
+
+	/// <summary>
+	/// A cooldown is read for one tag, so picking another one replaces it.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void Ability_cooldown_holds_the_last_tag_picked(EditorTestContext context)
+	{
+		AbilityCooldownResolverEditor editor = Open<AbilityCooldownResolverEditor>(
+			context,
+			typeof(ApplyEffectNode),
+			ContextDataInput,
+			ContextData(new AbilityCooldownResolverResource { CooldownTag = "cooldown" }));
+
+		PickTag(editor, "cooldown.heal");
+
+		Save<AbilityCooldownResolverResource>(editor).CooldownTag.Should().Be("cooldown.heal");
+	}
+
 	private static string Describe(StatescriptResolverResource? resolver)
 	{
 		return resolver switch
@@ -164,6 +201,12 @@ internal static class EffectInputTests
 			InputNames = [FloatContextDataProvider.ValueInput],
 			InputResolvers = [value],
 		};
+	}
+
+	private static void PickTag(NodeEditorProperty editor, string tag)
+	{
+		TagContainerSelectionControl picker = FindAll<TagContainerSelectionControl>(editor).Single();
+		picker.TestOnlyClickTag(tag);
 	}
 
 	private static List<string> OfferedResolvers<TEditor>(
