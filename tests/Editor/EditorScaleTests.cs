@@ -147,7 +147,7 @@ internal static class EditorScaleTests
 
 		EditorScale.TestOnlyScale = 2f;
 		Restore();
-		context.Dock.TestOnlyScrollOffset = new Vector2(1800, 600);
+		context.Dock.TestOnlyScrollTo(new Vector2(1800, 600));
 		context.Dock.GetViewStates(out Vector2[] scrollOffsets, out float[] zooms);
 		context.Dock.CloseCurrentTab();
 
@@ -181,7 +181,7 @@ internal static class EditorScaleTests
 
 		StatescriptGraph graph = context.OpenNewGraph();
 		context.Dock.TestOnlyMoveNode(graph.Nodes[0].NodeId, new Vector2(4000, 4000));
-		context.Dock.TestOnlyScrollOffset = new Vector2(1800, 600);
+		context.Dock.TestOnlyScrollTo(new Vector2(1800, 600));
 
 		// A graph without a file goes from Save to the Save As dialog.
 		context.Dock.TestOnlyPressFileMenu(2);

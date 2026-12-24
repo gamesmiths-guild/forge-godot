@@ -29,12 +29,20 @@ namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 public partial class StatescriptGraphEditorDock
 {
 	/// <summary>
-	/// Gets or sets where the graph edit is scrolled to, as panning does.
+	/// Gets where the graph edit is scrolled to.
 	/// </summary>
-	internal Vector2 TestOnlyScrollOffset
+	/// <remarks>
+	/// Read-only because an assembly reload restores every settable property, before <c>_graphEdit</c> is back.
+	/// </remarks>
+	internal Vector2 TestOnlyScrollOffset => _graphEdit!.ScrollOffset;
+
+	/// <summary>
+	/// Scrolls the graph edit, as panning does.
+	/// </summary>
+	/// <param name="offset">The new scroll offset.</param>
+	internal void TestOnlyScrollTo(Vector2 offset)
 	{
-		get => _graphEdit!.ScrollOffset;
-		set => _graphEdit!.ScrollOffset = value;
+		_graphEdit!.ScrollOffset = offset;
 	}
 
 	/// <summary>
