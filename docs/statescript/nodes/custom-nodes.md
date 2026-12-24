@@ -1,6 +1,6 @@
 # Custom Nodes
 
-For now statescript ships with a small set of built-in nodes (`SetVariableNode`, `ExpressionNode`, `TimerNode`), but the system is designed to be extended. This page explains how to create custom Action, Condition, and State nodes for your game.
+Statescript ships with a [library of built-in nodes](README.md), and it's designed to be extended. This page explains how to create custom Action, Condition, and State nodes for your game.
 
 For additional code examples, see the [core Nodes documentation](https://github.com/gamesmiths-guild/forge/blob/main/docs/statescript/nodes/README.md).
 
@@ -356,12 +356,9 @@ public class TickingNode : StateNode<TickingNodeContext>
         var ctx = graphContext.GetNodeContext<TickingNodeContext>(NodeID);
         ctx.ElapsedTime = 0;
         ctx.TimeSinceLastTick = 0;
-
-        if (graphContext.TryResolve(InputProperties[DurationInput].BoundName, out double duration))
-        {
-            ctx.Interval = 1.0; // default
-            graphContext.TryResolve(InputProperties[IntervalInput].BoundName, out ctx.Interval);
-        }
+        ctx.Interval = graphContext.TryResolve(InputProperties[IntervalInput].BoundName, out double interval)
+            ? interval
+            : 1.0;
     }
 
     protected override void OnDeactivate(GraphContext graphContext)
@@ -412,15 +409,6 @@ public class RandomRouteNode(int outputCount = 2) : Node
 
     public override string Description => "Routes the incoming message to a random output port.";
 
-    // Tells the graph which ports a message can reach, for loop validation.
-    internal override IEnumerable<int> GetReachableOutputPorts(byte inputPortIndex)
-    {
-        for (var i = 0; i < _outputCount; i++)
-        {
-            yield return i;
-        }
-    }
-
     protected override void DefinePorts(List<InputPort> inputPorts, List<OutputPort> outputPorts)
     {
         inputPorts.Add(CreatePort<InputPort>(InputPort, "Input"));
@@ -433,7 +421,9 @@ public class RandomRouteNode(int outputCount = 2) : Node
 
     protected override void HandleMessage(InputPort receiverPort, GraphContext graphContext)
     {
-        OutputPorts[Random.Shared.Next(_outputCount)].EmitMessage(graphContext);
+        // The graph's own random rolls the same on every machine that simulates its owner.
+        int port = graphContext.Random?.NextInt(_outputCount) ?? Random.Shared.Next(_outputCount);
+        EmitMessage(graphContext, port);
     }
 }
 ```

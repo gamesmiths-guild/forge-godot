@@ -1,6 +1,6 @@
 # Networking
 
-Forge for Godot plays a game over the network with one server in charge: the server simulates every entity from the players' input, each client sends only what its player pressed, and the server sends the world back down to every client. This page is the setup. The design, the protocol and what each piece does are in the core's [networking](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/README.md), [replication](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/replication.md) and [effects on the network](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/effects.md) pages. The Networked Statescript sample in `forge_samples/demos/05_networked_statescript/` puts it together, and the Networked Arena sample in `forge_samples/demos/06_networked_arena/` does with abilities written in C#.
+Forge for Godot plays a game over the network with one server in charge: the server simulates every entity from the players' input, each client sends only what its player pressed, and the server sends the world back down to every client. This page is the setup. The design, the protocol and what each piece does are in the core's [networking](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/README.md), [replication](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/replication.md) and [effects on the network](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/effects.md) pages. The Networked Statescript sample in `forge_samples/demos/05_networked_statescript/` puts it together, the Networked Arena sample in `forge_samples/demos/06_networked_arena/` does with abilities written in C#, and the Networked GDScript sample in `forge_samples/demos/08_networked_gdscript/` with abilities in GDScript.
 
 ## Setup
 
@@ -135,7 +135,7 @@ Two settings trade bytes for precision or cost nothing at all:
 - **Body precision.** The session node's `Body Position Steps`, `Body Velocity Steps` and `Body Rotation Bits` say how finely bodies are rounded as they travel: 1000 steps is a thousandth of a unit. A 2D game whose unit is a pixel can do with far fewer. Both ends must use the same values, or the client is refused.
 - **Commonly replicated tags.** A tag travels in one byte while its index is under 128, and two from there. A project with more tags than that lists the ones it sends most in `forge/networking/commonly_replicated_tags` in Project Settings, most common first, and they keep the lowest indices. Every machine must list the same ones. The overlay's **F5** prints the tags a machine sent, most sent first, to copy from.
 
-The Networked Statescript sample, with four players and six enemies fighting, sends each client about 2 to 3 KB a second and takes under 2 KB a second of input from each.
+The Networked Statescript sample, with four players and six enemies fighting, sends each client about 5 KB a second and takes about 6 KB a second of input from each, not counting packet headers.
 
 ## Dedicated servers
 
@@ -179,6 +179,8 @@ It shows the tick and tick rate, the mode and state, and:
 - On a client: the round trip, the server's estimated tick, how many ticks ahead this client runs, how many of its input ticks the server holds in hand, how many entities it mirrors, the tick of the newest state it has, and how many state packets came late; and for the entities it predicts, how many checked ticks agreed with the server, how many were corrected, and how many ticks the last correction ran again.
 - On a server: how many entities it replicates, and each client's input depth and how many of its ticks were received, lost or late.
 - On both: bytes up and down per second, and the conditioner's settings.
+
+<img src="images/networking/overlay.png" alt="The overlay on a client over a far link: a 165 ms round trip, one entity predicted, 509 ticks confirmed and 8 corrected" width="640">
 
 ## Hits
 
@@ -232,6 +234,18 @@ session.InputTaken += (peer, command, delivery) =>
     command.SubmitEvents(PlayerOf(peer.Id), inputEvents);
 };
 ```
+
+## Packets of your own
+
+Forge leaves one channel to the game, `Protocol.FirstGameChannel`, for traffic it doesn't carry, such as a swarm of simple enemies the game replicates itself. C# sends and receives on it through the core session, `ForgeNetworkSession.Session`, which exists once `Host` or `Join` returns `Ok`:
+
+```csharp
+session.Session.GamePacketReceived += (peer, channel, payload) => swarm.Read(peer, payload.Span);
+
+session.Session.Transport.Send(PeerId.Server, Protocol.FirstGameChannel, reliable: true, bytes);
+```
+
+See the core's [Transport](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/README.md#transport) for when a packet arrives and how to refuse one that makes no sense.
 
 ## The clock
 

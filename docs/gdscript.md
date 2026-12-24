@@ -4,7 +4,7 @@ Forge for Godot is written in C#, but a game built on it doesn't have to be. GDS
 
 The project still has to be a .NET one, because the plugin is C#: the .NET build of Godot, the .NET SDK and a `.csproj`, built once (see [Installation](installation.md)). After that you can write the rest in GDScript.
 
-The GDScript 3D sample in `forge_samples/demos/07_gdscript_3d/` is the Real-Time 3D demo rebuilt this way, and everything on this page appears in it.
+The GDScript 3D sample in `forge_samples/demos/07_gdscript_3d/` is the Real-Time 3D demo rebuilt this way. The Networked GDScript sample in `forge_samples/demos/08_networked_gdscript/` adds a calculator, an effect component and predicted abilities.
 
 ## Calling Forge from GDScript
 

@@ -4,7 +4,7 @@
 
 - Godot 4.8 or later, .NET version.
 - .NET SDK 10.0 or later.
-- **C# only.** Forge does not support GDScript-only projects.
+- A C# solution, even for a game written in [GDScript](gdscript.md), since the plugin is C#. Step 2 creates it.
 
 ## From the Asset Store
 
@@ -37,7 +37,7 @@ Then follow steps 2–4 above.
 
 ## Sample Project
 
-The `forge_samples` folder contains the Quick Start's finished scene plus 2D and 3D demos of attributes, effects, abilities, cues and Statescript in a running game. It is optional — skip it during import if you don't want sample code compiled into your project, along with the two sample attribute sets in `forge_generated/attribute_sets/` (`HeroAttributes` and `MovementAttributes`), which the plugin generated from the samples' definitions.
+The `forge_samples` folder contains the Quick Start's finished scene plus 2D and 3D demos of attributes, effects, abilities, cues, Statescript, GDScript, rewind and networking in a running game. It is optional — skip it during import if you don't want sample code compiled into your project, along with the two sample attribute sets in `forge_generated/attribute_sets/` (`HeroAttributes` and `MovementAttributes`), which the plugin generated from the samples' definitions.
 
 The samples declare their own gameplay tags in `forge_samples/forge_samples_tags.tres`. To run them, open the **Tags** dock and click **Find Sources**, which will offer to add it. Then open `forge_samples/Main.tscn` and run it to pick a demo from the hub.
 
