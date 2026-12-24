@@ -19,8 +19,8 @@ namespace Gamesmiths.Forge.Godot.Core.Shots;
 /// </summary>
 /// <remarks>
 /// <para>Fire them from an entity's tick, as an ability's behavior runs, so the server and the client that predicts the
-/// entity fire them alike: a <see cref="RollbackBehavior{TContext}"/>'s fixed update, or a graph's node. On the server,
-/// a client's shot meets the other entities where that client was shown them, and its blast too.</para>
+/// entity fire them alike: a <see cref="Abilities.RollbackBehavior{TContext}"/>'s fixed update, or a graph's node. On
+/// the server, a client's shot meets the other entities where that client was shown them, and its blast too.</para>
 /// <para>A shot hits what is on its line in order, going through what its penetration lets it, and applies its effects
 /// once to each entity it hits, with the share of its strength it had left as float context data, scaled by a hitbox's
 /// <see cref="ForgeHitbox3D.StrengthScale"/> and by the shot's falloff at the distance from where it started.</para>

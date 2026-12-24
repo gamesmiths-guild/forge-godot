@@ -542,7 +542,7 @@ internal static class StatescriptNodeDiscovery
 
 		/// <summary>
 		/// Gets a brief description for this node type, shown in the Add Node dialog.
-		/// Read from the <see cref="Node.Description"/> property at discovery time.
+		/// Read from the <see cref="ForgeNode.Description"/> property at discovery time.
 		/// </summary>
 		public string Description { get; }
 

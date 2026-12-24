@@ -6,7 +6,7 @@ using Godot;
 namespace Gamesmiths.Forge.Godot.Core.Statescript.Nodes.State;
 
 /// <summary>
-/// The context for a <see cref="SceneNode"/>. Holds the instance the node owns so it can free exactly that one
+/// The context for a <see cref="SceneNodeBase"/>. Holds the instance the node owns so it can free exactly that one
 /// on deactivation.
 /// </summary>
 public class SceneNodeContext : StateNodeContext
