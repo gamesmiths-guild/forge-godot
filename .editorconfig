@@ -528,3 +528,15 @@ dotnet_diagnostic.SA1402.severity = none
 # IDE0130: Namespace does not match folder structure
 # Test seams are partials of plugin classes, so they keep the plugin's namespace while living under tests/.
 dotnet_diagnostic.IDE0130.severity = none
+
+##########################################
+# gdUnit4 test runner, which its adapter writes on every run
+##########################################
+
+[gdunit4_testadapter_v5/**.cs]
+
+generated_code = true
+
+# T0032: Move the expression body to the next line
+# Sonar's styling rules check generated code too.
+dotnet_diagnostic.T0032.severity = none
