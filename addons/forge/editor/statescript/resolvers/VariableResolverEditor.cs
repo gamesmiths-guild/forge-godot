@@ -476,20 +476,11 @@ internal sealed partial class VariableResolverEditor : NodeEditorProperty
 
 	private void UpdateRowVisibility()
 	{
-		if (_graphRow is not null)
-		{
-			_graphRow.Visible = _selectedScope == VariableScope.Graph;
-		}
+		_graphRow?.Visible = _selectedScope == VariableScope.Graph;
 
-		if (_setRow is not null)
-		{
-			_setRow.Visible = _selectedScope == VariableScope.Shared;
-		}
+		_setRow?.Visible = _selectedScope == VariableScope.Shared;
 
-		if (_sharedVariableRow is not null)
-		{
-			_sharedVariableRow.Visible = _selectedScope == VariableScope.Shared;
-		}
+		_sharedVariableRow?.Visible = _selectedScope == VariableScope.Shared;
 	}
 
 	private readonly record struct VariableOption(

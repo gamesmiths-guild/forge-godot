@@ -13,16 +13,14 @@ namespace Gamesmiths.Forge.Godot.Resources;
 [Icon("uid://dscm401i41h52")]
 public partial class ForgeQueryExpression : Resource
 {
-	private TagQueryExpressionType _expressionType;
-
 	[Export]
 	public TagQueryExpressionType ExpressionType
 	{
-		get => _expressionType;
+		get;
 
 		set
 		{
-			_expressionType = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -61,7 +59,7 @@ public partial class ForgeQueryExpression : Resource
 
 		var expression = new TagQueryExpression(ForgeManagers.Instance.TagsManager);
 
-		switch (_expressionType)
+		switch (ExpressionType)
 		{
 			case TagQueryExpressionType.AnyExpressionsMatch:
 				expression = expression.AnyExpressionsMatch();

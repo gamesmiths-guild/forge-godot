@@ -116,7 +116,7 @@ public partial class ForgeEntityTickTests
 
 			spawner.EffectsAfterItsStep.Should().Be(
 				0,
-				"the tick its step began is one it runs, as a server's spawn sent then says to the client predicting it");
+				"the tick its step began is one it runs, as a server's spawn sent then tells the client predicting it");
 		}
 		finally
 		{

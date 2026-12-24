@@ -17,8 +17,9 @@ namespace Gamesmiths.Forge.Godot.Core.Statescript.Resolvers;
 /// any for a library with no engine behind it. Godot's forward is −Z, and everything here that reads or writes a
 /// facing follows the engine: Entity Direction 3D, Set Rotation Toward 3D, Look At 3D, a <c>ForgeProjectile3D</c> in
 /// flight. Written to a node as-is, core's answer faces exactly away from the target, so a projectile spawned with it
-/// flies backwards. This builds the rotation with <see cref="Basis.LookingAt"/>, the same call the facing nodes make,
-/// so its answer can be written to a node and agrees with what Entity Rotation 3D reads back.</para>
+/// flies backwards. This builds the rotation with <see cref="Basis.LookingAt(Vector3, Vector3?, bool)"/>, the same
+/// call the facing nodes make, so its answer can be written to a node and agrees with what Entity Rotation 3D reads
+/// back.</para>
 /// <para>The fallbacks for an unusable up vector are core's: one along the line of sight gives way to world up, and a
 /// vertical line of sight to world right. A zero-length line of sight resolves to identity, as it does in core.</para>
 /// </remarks>

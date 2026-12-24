@@ -36,10 +36,7 @@ public partial class AttributeBar : ProgressBar
 
 	public override void _ExitTree()
 	{
-		if (_attribute is not null)
-		{
-			_attribute.OnValueChanged -= OnAttributeChanged;
-		}
+		_attribute?.OnValueChanged -= OnAttributeChanged;
 	}
 
 	private void OnAttributeChanged(EntityAttribute attribute, int change)

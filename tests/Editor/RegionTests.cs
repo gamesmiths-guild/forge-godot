@@ -233,10 +233,7 @@ internal static class RegionTests
 		{
 			StatescriptGraphNode? visual = context.Dock.TestOnlyNodeVisual(graph, node.NodeId);
 
-			if (visual is not null)
-			{
-				visual.Selected = nodeIds.Contains(node.NodeId);
-			}
+			visual?.Selected = nodeIds.Contains(node.NodeId);
 		}
 	}
 

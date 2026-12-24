@@ -39,9 +39,7 @@ public partial class ForgeCharacterMovement2D : Node, IEntityMover
 
 	private ForgeEntity? _entity;
 	private CharacterBody2D? _body;
-	private string _speedAttribute = string.Empty;
 	private EntityAttribute? _speed;
-	private ForgeTagContainer _blockingTagsSource = new();
 	private TagContainer? _blockingTags;
 	private bool _grounded;
 	private bool _reportedMissingSpeed;
@@ -56,14 +54,14 @@ public partial class ForgeCharacterMovement2D : Node, IEntityMover
 	[Export]
 	public string SpeedAttribute
 	{
-		get => _speedAttribute;
+		get;
 		set
 		{
-			_speedAttribute = value;
+			field = value;
 			_speed = null;
 			_reportedMissingSpeed = false;
 		}
-	}
+	} = string.Empty;
 
 	/// <summary>
 	/// Gets or sets how fast the body speeds up toward the move vector, in pixels per second squared.
@@ -83,13 +81,13 @@ public partial class ForgeCharacterMovement2D : Node, IEntityMover
 	[Export]
 	public ForgeTagContainer BlockingTags
 	{
-		get => _blockingTagsSource;
+		get;
 		set
 		{
-			_blockingTagsSource = value;
+			field = value;
 			_blockingTags = null;
 		}
-	}
+	} = new();
 
 	/// <summary>
 	/// Gets or sets a value indicating whether the body turns to face the input's aim.

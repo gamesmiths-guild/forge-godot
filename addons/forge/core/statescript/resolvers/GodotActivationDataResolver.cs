@@ -90,7 +90,7 @@ internal sealed class GodotActivationDataResolver : IPropertyResolver
 			return default;
 		}
 
-		_dataProperty ??= activationContext.GetType().GetProperty(nameof(AbilityBehaviorContext<int>.Data))!;
+		_dataProperty ??= activationContext.GetType().GetProperty(nameof(AbilityBehaviorContext<>.Data))!;
 		object? data = _dataProperty.GetValue(activationContext);
 		if (data is null)
 		{

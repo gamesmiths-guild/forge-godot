@@ -248,7 +248,8 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 		{
 			for (int i = 0; i < _levelFactories.Count; i++)
 			{
-				if (StatescriptResolverRegistry.GetResolverTypeId(_levelFactories[i]) == existingResolver.ResolverTypeId)
+				if (StatescriptResolverRegistry.GetResolverTypeId(_levelFactories[i])
+					== existingResolver.ResolverTypeId)
 				{
 					return i;
 				}

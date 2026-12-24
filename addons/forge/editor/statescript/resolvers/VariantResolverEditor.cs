@@ -387,10 +387,7 @@ internal sealed partial class VariantResolverEditor : NodeEditorProperty
 
 	private void OnArrayToggled(bool toggled)
 	{
-		if (_elementsContainer is not null)
-		{
-			_elementsContainer.Visible = toggled;
-		}
+		_elementsContainer?.Visible = toggled;
 
 		_isArrayExpanded = toggled;
 		_onChanged?.Invoke();
@@ -403,10 +400,7 @@ internal sealed partial class VariantResolverEditor : NodeEditorProperty
 		_arrayValues.Add(defaultValue);
 		_onChanged?.Invoke();
 
-		if (_elementsContainer is not null)
-		{
-			_elementsContainer.Visible = true;
-		}
+		_elementsContainer?.Visible = true;
 
 		_isArrayExpanded = true;
 		RebuildArrayElements();

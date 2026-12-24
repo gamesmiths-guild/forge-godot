@@ -1,6 +1,5 @@
 // Copyright © Gamesmiths Guild.
 
-using System;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers.Bases;

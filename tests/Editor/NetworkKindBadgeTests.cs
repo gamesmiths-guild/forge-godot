@@ -56,7 +56,9 @@ internal static class NetworkKindBadgeTests
 	public static void The_badge_follows_the_switch_a_node_enabled_override_holds(EditorTestContext context)
 	{
 		StatescriptGraph graph = context.OpenNewGraph();
-		string nodeId = context.Dock.TestOnlyAddNode("Node Enabled Override", typeof(NodeEnabledOverrideNode).FullName!);
+		string nodeId = context.Dock.TestOnlyAddNode(
+			"Node Enabled Override",
+			typeof(NodeEnabledOverrideNode).FullName!);
 		Badge(context, graph, nodeId).Should().Be("Presentation", "visibility only changes what is seen");
 
 		context.Dock.TestOnlyNodeVisual(graph, nodeId)!.TestOnlySetNodeConfig("aspect", "Monitoring");

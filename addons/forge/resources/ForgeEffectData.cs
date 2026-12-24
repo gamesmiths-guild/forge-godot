@@ -29,14 +29,8 @@ public partial class ForgeEffectData : Resource
 	private EffectData? _data;
 	private bool _building;
 
-	private DurationType _durationType;
 	private bool _hasPeriodicApplication;
 	private bool _canStack;
-
-	private StackPolicy _sourcePolicy;
-	private StackLevelPolicy _levelPolicy;
-	private StackOwnerOverridePolicy _instigatorOverridePolicy;
-	private LevelComparison _levelOverridePolicy;
 
 	[Export]
 	public string Name { get; set; } = "New Effect";
@@ -66,11 +60,11 @@ public partial class ForgeEffectData : Resource
 	[Export]
 	public DurationType DurationType
 	{
-		get => _durationType;
+		get;
 
 		set
 		{
-			_durationType = value;
+			field = value;
 
 			if (value == DurationType.Instant)
 			{
@@ -127,11 +121,11 @@ public partial class ForgeEffectData : Resource
 	[Export]
 	public StackPolicy SourcePolicy
 	{
-		get => _sourcePolicy;
+		get;
 
 		set
 		{
-			_sourcePolicy = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -143,11 +137,11 @@ public partial class ForgeEffectData : Resource
 	[Export]
 	public StackOwnerOverridePolicy InstigatorOverridePolicy
 	{
-		get => _instigatorOverridePolicy;
+		get;
 
 		set
 		{
-			_instigatorOverridePolicy = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -158,11 +152,11 @@ public partial class ForgeEffectData : Resource
 	[Export]
 	public StackLevelPolicy LevelPolicy
 	{
-		get => _levelPolicy;
+		get;
 
 		set
 		{
-			_levelPolicy = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -174,11 +168,11 @@ public partial class ForgeEffectData : Resource
 	[Export]
 	public LevelComparison LevelOverridePolicy
 	{
-		get => _levelOverridePolicy;
+		get;
 
 		set
 		{
-			_levelOverridePolicy = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}

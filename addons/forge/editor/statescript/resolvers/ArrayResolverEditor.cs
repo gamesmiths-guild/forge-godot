@@ -337,10 +337,7 @@ internal sealed partial class ArrayResolverEditor : NodeEditorProperty
 	{
 		_isExpanded = expanded;
 
-		if (_elementsContainer is not null)
-		{
-			_elementsContainer.Visible = expanded;
-		}
+		_elementsContainer?.Visible = expanded;
 
 		_onChanged?.Invoke();
 		RaiseLayoutSizeChanged();
@@ -360,10 +357,7 @@ internal sealed partial class ArrayResolverEditor : NodeEditorProperty
 		_elementFoldedStates.Add(false);
 		_isExpanded = true;
 
-		if (_elementsContainer is not null)
-		{
-			_elementsContainer.Visible = true;
-		}
+		_elementsContainer?.Visible = true;
 
 		RebuildElementRows();
 		_onChanged?.Invoke();
@@ -543,10 +537,7 @@ internal sealed partial class ArrayResolverEditor : NodeEditorProperty
 
 	private void UpdateHeaderText()
 	{
-		if (_toggleButton is not null)
-		{
-			_toggleButton.Text = GetHeaderText();
-		}
+		_toggleButton?.Text = GetHeaderText();
 	}
 
 	private string GetHeaderText()

@@ -7,7 +7,6 @@ using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Godot.Editor.Statescript.Resolvers.Bases;
 using Gamesmiths.Forge.Godot.Resources.Statescript;
 using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers;
-using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers.Bases;
 using Godot;
 using ForgeVariant128 = Gamesmiths.Forge.Statescript.Variant128;
 

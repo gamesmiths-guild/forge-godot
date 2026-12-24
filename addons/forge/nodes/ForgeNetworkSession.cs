@@ -138,9 +138,9 @@ public partial class ForgeNetworkSession : Node
 	public delegate void ConnectedEventHandler();
 
 	/// <summary>
-	/// Raised on a client when the server refuses it, with the <see cref="RefusalReason"/>.
+	/// Raised on a client when the server refuses it, with the <see cref="Forge.Networking.Messages.RefusalReason"/>.
 	/// </summary>
-	/// <param name="reason">Why, as a <see cref="RefusalReason"/>.</param>
+	/// <param name="reason">Why, as a <see cref="Forge.Networking.Messages.RefusalReason"/>.</param>
 	[Signal]
 	public delegate void RefusedEventHandler(int reason);
 
@@ -765,7 +765,8 @@ public partial class ForgeNetworkSession : Node
 	}
 
 	/// <summary>
-	/// Puts the bodies <see cref="BeginLagCompensation"/> put back where they are. Does nothing when none were.
+	/// Puts the bodies <see cref="BeginLagCompensation(int, double)"/> put back where they are. Does nothing when none
+	/// were.
 	/// </summary>
 	public void EndLagCompensation()
 	{

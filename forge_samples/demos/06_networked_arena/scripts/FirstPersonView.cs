@@ -141,10 +141,7 @@ public partial class FirstPersonView : Node3D
 		SetProcessUnhandledInput(active);
 		Camera.Current = active;
 
-		if (ViewModel is not null)
-		{
-			ViewModel.Visible = active;
-		}
+		ViewModel?.Visible = active;
 
 		foreach (Node3D hidden in HiddenInFirstPerson)
 		{

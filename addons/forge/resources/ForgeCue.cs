@@ -11,8 +11,6 @@ namespace Gamesmiths.Forge.Godot.Resources;
 [Icon("uid://din7fexs0x53h")]
 public partial class ForgeCue : Resource
 {
-	private CueMagnitudeType _magnitudeType;
-
 	[Export]
 	public required ForgeTagContainer CueKeys { get; set; }
 
@@ -25,11 +23,11 @@ public partial class ForgeCue : Resource
 	[Export]
 	public CueMagnitudeType MagnitudeType
 	{
-		get => _magnitudeType;
+		get;
 
 		set
 		{
-			_magnitudeType = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}

@@ -359,10 +359,10 @@ dotnet_diagnostic.IDE0053.severity = none
 dotnet_diagnostic.IDE0010.severity = none
 
 # IDE0047: Remove unnecessary parentheses
-dotnet_diagnostic.IDE0047.severity = suggestion
+dotnet_diagnostic.IDE0047.severity = none
 
 # IDE0072: Add missing cases
-dotnet_diagnostic.IDE0072.severity = suggestion
+dotnet_diagnostic.IDE0072.severity = none
 
 # CA1711: Identifiers should not have incorrect suffix
 dotnet_diagnostic.CA1711.severity = none
@@ -387,6 +387,36 @@ dotnet_diagnostic.RCS1181.severity = none
 
 # RCS1043: Remove 'partial' modifier from type with a single part
 dotnet_diagnostic.RCS1043.severity = none
+
+### Menees ###
+
+# MEN002: Line is too long
+# The other analyzers' length rules count a tab as one column.
+menees_analyzers.max_line_columns = 120
+
+# The exemption for URLs also takes a named argument, such as "period: new ScalableFloat(1)", for one.
+menees_analyzers.allow_long_uri_lines = false
+
+# MEN003 to MEN020: Every other rule of the package
+dotnet_diagnostic.MEN003.severity = none
+dotnet_diagnostic.MEN004.severity = none
+dotnet_diagnostic.MEN005.severity = none
+dotnet_diagnostic.MEN007.severity = none
+dotnet_diagnostic.MEN008.severity = none
+dotnet_diagnostic.MEN009.severity = none
+dotnet_diagnostic.MEN010.severity = none
+dotnet_diagnostic.MEN011.severity = none
+dotnet_diagnostic.MEN012.severity = none
+dotnet_diagnostic.MEN013.severity = none
+dotnet_diagnostic.MEN014.severity = none
+dotnet_diagnostic.MEN015.severity = none
+dotnet_diagnostic.MEN016.severity = none
+dotnet_diagnostic.MEN017.severity = none
+dotnet_diagnostic.MEN018.severity = none
+dotnet_diagnostic.MEN019.severity = none
+dotnet_diagnostic.MEN020B.severity = none
+dotnet_diagnostic.MEN020E.severity = none
+dotnet_diagnostic.MEN020S.severity = none
 
 ### StyleCop ###
 
@@ -432,7 +462,7 @@ dotnet_diagnostic.S3236.severity = none
 dotnet_diagnostic.RCS1170.severity = none
 
 # IDE0270: Use coalesce expression
-dotnet_diagnostic.IDE0270.severity = suggestion
+dotnet_diagnostic.IDE0270.severity = none
 
 # T0010: Internal Styling Rule T0010
 dotnet_diagnostic.T0010.severity = none
@@ -498,3 +528,15 @@ dotnet_diagnostic.SA1402.severity = none
 # IDE0130: Namespace does not match folder structure
 # Test seams are partials of plugin classes, so they keep the plugin's namespace while living under tests/.
 dotnet_diagnostic.IDE0130.severity = none
+
+##########################################
+# gdUnit4 test runner, which its adapter writes on every run
+##########################################
+
+[gdunit4_testadapter_v5/**.cs]
+
+generated_code = true
+
+# T0032: Move the expression body to the next line
+# Sonar's styling rules check generated code too.
+dotnet_diagnostic.T0032.severity = none

@@ -3,7 +3,6 @@
 using System;
 using System.Globalization;
 using Gamesmiths.Forge.Statescript;
-using Gamesmiths.Forge.Statescript.Properties;
 
 namespace Gamesmiths.Forge.Godot.Resources.Statescript;
 

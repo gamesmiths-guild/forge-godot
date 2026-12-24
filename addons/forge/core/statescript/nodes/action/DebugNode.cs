@@ -13,7 +13,7 @@ namespace Gamesmiths.Forge.Godot.Core.Statescript.Nodes.Action;
 
 /// <summary>
 /// Action node that resolves an input value of any supported type and prints it through
-/// <see cref="GD.Print(params Variant[])"/>.
+/// <see cref="GD.Print(object[])"/>.
 /// Useful for validating resolver chains while testing Statescript graphs in the editor.
 /// </summary>
 /// <remarks>
@@ -66,7 +66,9 @@ public sealed class DebugNode(
 		StringKey boundName = InputProperties[0].BoundName;
 
 		if (!string.IsNullOrEmpty(_objectTypeId)
-			&& StatescriptObjectVariableTypeRegistry.TryGet(_objectTypeId, out StatescriptObjectVariableType? descriptor))
+			&& StatescriptObjectVariableTypeRegistry.TryGet(
+				_objectTypeId,
+				out StatescriptObjectVariableType? descriptor))
 		{
 			if (graphContext.TryResolveObjectArray(boundName, descriptor.ClrType, out object?[]? objectValues))
 			{

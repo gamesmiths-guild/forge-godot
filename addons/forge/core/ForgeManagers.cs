@@ -10,7 +10,6 @@ namespace Gamesmiths.Forge.Godot.Core;
 public class ForgeManagers
 {
 	private long? _nextTick;
-	private bool _hasViewer = true;
 
 	public static ForgeManagers Instance { get; private set; } = null!;
 
@@ -31,13 +30,13 @@ public class ForgeManagers
 	/// </summary>
 	public bool HasViewer
 	{
-		get => _hasViewer;
+		get;
 		set
 		{
-			_hasViewer = value;
+			field = value;
 			CuesManager.Presents = value;
 		}
-	}
+	} = true;
 
 	public ForgeManagers(string[] registeredTags, int tickRate = 60, string[]? commonlyReplicatedTags = null)
 	{

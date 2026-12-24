@@ -161,7 +161,8 @@ public class ForgeEntityPresentationTests
 		try
 		{
 			ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
-			var dash = GD.Load<ForgeAbilityData>("res://forge_samples/demos/03_statescript/abilities/player/dash.tres");
+			ForgeAbilityData dash =
+				GD.Load<ForgeAbilityData>("res://forge_samples/demos/03_statescript/abilities/player/dash.tres");
 			entity.Abilities.TryGetAbility(dash.GetAbilityData(), out AbilityHandle? handle, entity).Should().BeTrue();
 			double roll = body.GetNode<AnimationPlayer>("AnimationPlayer").GetAnimation("roll").Length;
 

@@ -1,6 +1,5 @@
 // Copyright © Gamesmiths Guild.
 
-using System;
 using System.Collections.Generic;
 using Gamesmiths.Forge.Godot.Core.Statescript.Interop;
 using Gamesmiths.Forge.Statescript;

@@ -132,10 +132,7 @@ internal sealed partial class AttributeResolverEditor : EntityScopedResolverEdit
 
 	private void UpdateFinalChannelVisibility()
 	{
-		if (_finalChannelRow is not null)
-		{
-			_finalChannelRow.Visible = _calculationType == AttributeCalculationType.MagnitudeEvaluatedUpToChannel;
-		}
+		_finalChannelRow?.Visible = _calculationType == AttributeCalculationType.MagnitudeEvaluatedUpToChannel;
 	}
 }
 #endif

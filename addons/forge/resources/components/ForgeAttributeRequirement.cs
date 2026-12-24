@@ -12,10 +12,6 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 [GlobalClass]
 public partial class ForgeAttributeRequirement : Resource
 {
-	private AttributeCalculationType _calculationType;
-	private bool _hasMinValue;
-	private bool _hasMaxValue;
-
 	[ExportGroup("Attribute")]
 	[Export]
 	public string? Attribute { get; set; }
@@ -25,11 +21,11 @@ public partial class ForgeAttributeRequirement : Resource
 	[Export]
 	public bool HasMinValue
 	{
-		get => _hasMinValue;
+		get;
 
 		set
 		{
-			_hasMinValue = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -40,11 +36,11 @@ public partial class ForgeAttributeRequirement : Resource
 	[Export]
 	public bool HasMaxValue
 	{
-		get => _hasMaxValue;
+		get;
 
 		set
 		{
-			_hasMaxValue = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -59,11 +55,11 @@ public partial class ForgeAttributeRequirement : Resource
 	[Export]
 	public AttributeCalculationType CalculationType
 	{
-		get => _calculationType;
+		get;
 
 		set
 		{
-			_calculationType = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
