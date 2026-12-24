@@ -43,15 +43,15 @@ public partial class EffectResolverResource : StatescriptResolverResource
 	public bool IsArray { get; set; }
 
 	/// <summary>
-	/// Gets or sets the nested resolver used for the effect level. When <see langword="null"/>, the effect falls back to
-	/// the ability context level, or <c>1</c> without an ability context.
+	/// Gets or sets the nested resolver used for the effect level. When <see langword="null"/>, the effect falls back
+	/// to the ability context level, or <c>1</c> without an ability context.
 	/// </summary>
 	[Export]
 	public StatescriptResolverResource? LevelResolver { get; set; }
 
 	/// <summary>
-	/// Gets or sets the nested resolver used for the effect ownership. When <see langword="null"/>, the effect falls back
-	/// to the ability context ownership, or an empty ownership without an ability context.
+	/// Gets or sets the nested resolver used for the effect ownership. When <see langword="null"/>, the effect falls
+	/// back to the ability context ownership, or an empty ownership without an ability context.
 	/// </summary>
 	[Export]
 	public OwnershipResolverResource? Ownership { get; set; }

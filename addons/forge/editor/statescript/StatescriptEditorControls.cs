@@ -96,7 +96,8 @@ internal static partial class StatescriptEditorControls
 	}
 
 	/// <summary>
-	/// Creates a dropdown for choosing a Statescript variable type (Variant128 primitives plus registered object types).
+	/// Creates a dropdown for choosing a Statescript variable type (Variant128 primitives plus registered object
+	/// types).
 	/// </summary>
 	/// <param name="selectedType">The initial selected type.</param>
 	/// <param name="onChanged">An action invoked when the type changes.</param>

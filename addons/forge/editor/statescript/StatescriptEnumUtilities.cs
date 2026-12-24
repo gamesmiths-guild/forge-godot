@@ -107,8 +107,8 @@ internal static class StatescriptEnumUtilities
 	}
 
 	/// <summary>
-	/// Formats a member for display as <c>Name (value)</c>, making the ordinal the graph actually stores visible next to
-	/// the name.
+	/// Formats a member for display as <c>Name (value)</c>, making the ordinal the graph actually stores visible next
+	/// to the name.
 	/// </summary>
 	/// <param name="enumDefinition">The enum the member belongs to.</param>
 	/// <param name="value">The member's value.</param>

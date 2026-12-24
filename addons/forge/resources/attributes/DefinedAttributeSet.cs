@@ -85,7 +85,8 @@ internal sealed class DefinedAttributeSet : AttributeSet
 
 			if (attribute.AttributeName.Contains('.'))
 			{
-				return $"{definition.AttributeSetName}'s attribute \"{attribute.AttributeName}\" has a '.' in its name.";
+				return $"{definition.AttributeSetName}'s attribute \"{attribute.AttributeName}\" has a '.' "
+					+ "in its name.";
 			}
 
 			if (!names.Add(attribute.AttributeName))

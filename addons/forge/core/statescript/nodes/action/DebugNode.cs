@@ -66,7 +66,9 @@ public sealed class DebugNode(
 		StringKey boundName = InputProperties[0].BoundName;
 
 		if (!string.IsNullOrEmpty(_objectTypeId)
-			&& StatescriptObjectVariableTypeRegistry.TryGet(_objectTypeId, out StatescriptObjectVariableType? descriptor))
+			&& StatescriptObjectVariableTypeRegistry.TryGet(
+				_objectTypeId,
+				out StatescriptObjectVariableType? descriptor))
 		{
 			if (graphContext.TryResolveObjectArray(boundName, descriptor.ClrType, out object?[]? objectValues))
 			{

@@ -222,7 +222,8 @@ public class PresentationNodeTests
 
 		try
 		{
-			// Already playing, so the pass stops it before playing it again, and a listener on that stop ends the graph.
+			// Already playing, so the pass stops it before playing it again, and a listener on that stop ends the
+			// graph.
 			player.Play("swing");
 
 			var graph = new ForgeGraph();
@@ -591,7 +592,8 @@ public class PresentationNodeTests
 			processor.FixedUpdateGraph(0.125);
 			processor.Present();
 
-			player.CurrentAnimationPosition.Should().BeApproximately(0.25, 1e-6, "an eighth of a second at double speed");
+			player.CurrentAnimationPosition
+				.Should().BeApproximately(0.25, 1e-6, "an eighth of a second at double speed");
 		}
 		finally
 		{
@@ -673,7 +675,8 @@ public class PresentationNodeTests
 			processor.RestoreSnapshot(half);
 			processor.Present();
 
-			player.GetPlaybackPosition().Should().BeLessThan(0.1f, "a sound is left where it is while its player can't play");
+			player.GetPlaybackPosition()
+				.Should().BeLessThan(0.1f, "a sound is left where it is while its player can't play");
 
 			player.ProcessMode = Node.ProcessModeEnum.Inherit;
 			processor.Present();

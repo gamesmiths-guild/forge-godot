@@ -144,7 +144,8 @@ public static class StatescriptGraphBuilder
 				{
 					node.BindInput(index, new StringKey(variable.VariableName));
 				}
-				else if (binding.Direction == StatescriptPropertyDirection.Output && index < node.OutputVariables.Length)
+				else if (binding.Direction == StatescriptPropertyDirection.Output
+					&& index < node.OutputVariables.Length)
 				{
 					node.BindOutput(index, new StringKey(variable.VariableName));
 				}

@@ -356,7 +356,11 @@ internal abstract partial class TernaryNestedResolverEditorBase : NodeEditorProp
 
 	private void OnSecondResolverDropdownItemSelected(long index)
 	{
-		HandleResolverDropdownChanged(ResolverSlot.Second, (int)index, _secondFactories, GetSecondAllowedExpectedTypes());
+		HandleResolverDropdownChanged(
+			ResolverSlot.Second,
+			(int)index,
+			_secondFactories,
+			GetSecondAllowedExpectedTypes());
 	}
 
 	private void OnThirdResolverDropdownItemSelected(long index)

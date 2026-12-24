@@ -182,8 +182,8 @@ public partial class NetworkedLevel : Node
 	}
 
 	/// <summary>
-	/// Hosts a session with nobody playing on this machine. Connected to the menu's Dedicated button, and run on its own
-	/// when the game is started with <c>-- --dedicated</c>.
+	/// Hosts a session with nobody playing on this machine. Connected to the menu's Dedicated button, and run on its
+	/// own when the game is started with <c>-- --dedicated</c>.
 	/// </summary>
 	public void HostDedicated()
 	{

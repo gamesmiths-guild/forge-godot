@@ -63,7 +63,9 @@ public class PlayAudioOneShotNode(string playerPath = "") : ActionNode
 			return;
 		}
 
-		double? volumeDb = PresentationNodeInputs.ResolveOptional(graphContext, InputProperties[VolumeDbInput].BoundName);
+		double? volumeDb = PresentationNodeInputs.ResolveOptional(
+			graphContext,
+			InputProperties[VolumeDbInput].BoundName);
 		double? pitch = PresentationNodeInputs.ResolveOptional(graphContext, InputProperties[PitchInput].BoundName);
 
 		// A correction runs again a tick that played the sound already. It still resolves the inputs, so a random one

@@ -8,7 +8,6 @@ using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Editor.Statescript.Resolvers.Bases;
 using Gamesmiths.Forge.Godot.Resources.Statescript;
 using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers;
-using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers.Bases;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript.Resolvers;
@@ -211,7 +210,8 @@ internal sealed partial class OwnershipResolverEditor : NodeEditorProperty
 		{
 			for (int i = 0; i < _entityFactories.Count; i++)
 			{
-				if (StatescriptResolverRegistry.GetResolverTypeId(_entityFactories[i]) == existingResolver.ResolverTypeId)
+				if (StatescriptResolverRegistry.GetResolverTypeId(_entityFactories[i])
+					== existingResolver.ResolverTypeId)
 				{
 					return i;
 				}
