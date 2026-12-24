@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Xml;
+using Gamesmiths.Forge.Godot.Editor;
 using Gamesmiths.Forge.Godot.Editor.Statescript;
 using Godot;
 
@@ -112,6 +113,9 @@ internal static class EditorTestRunner
 	{
 		string name = $"{test.DeclaringType!.Name}.{test.Name}";
 		var stopwatch = Stopwatch.StartNew();
+
+		// The tests count in plain pixels, whatever the display scale of the editor running them.
+		EditorScale.TestOnlyScale = 1f;
 
 		try
 		{

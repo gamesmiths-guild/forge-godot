@@ -71,7 +71,7 @@ internal sealed partial class InputActionNameField : HBoxContainer
 		_baseTooltip = field.TooltipText;
 
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		AddThemeConstantOverride("separation", 2);
+		AddThemeConstantOverride("separation", EditorScale.Apply(2));
 		AddChild(field);
 
 		field.TextChanged += _ => UpdateValidationCue();
@@ -79,7 +79,7 @@ internal sealed partial class InputActionNameField : HBoxContainer
 		var dropdown = new MenuButton
 		{
 			Text = "▾",
-			CustomMinimumSize = new Vector2(DropdownWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(DropdownWidth, 0)),
 			TooltipText = "Pick one of the project's input actions.",
 		};
 

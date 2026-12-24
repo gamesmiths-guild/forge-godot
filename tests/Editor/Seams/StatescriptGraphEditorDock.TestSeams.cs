@@ -8,9 +8,9 @@ using GodotCollections = Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
-/// <summary>
+/// <content>
 /// Entry points used by the editor test suite to drive the dock the way a user would.
-/// </summary>
+/// </content>
 /// <remarks>
 /// <para>
 /// These exist so the tests exercise the real recording paths - the same methods the UI signals call - rather than a
@@ -28,6 +28,15 @@ namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 /// </remarks>
 public partial class StatescriptGraphEditorDock
 {
+	/// <summary>
+	/// Gets or sets where the graph edit is scrolled to, as panning does.
+	/// </summary>
+	internal Vector2 TestOnlyScrollOffset
+	{
+		get => _graphEdit!.ScrollOffset;
+		set => _graphEdit!.ScrollOffset = value;
+	}
+
 	/// <summary>
 	/// Adds a node at the origin, as the add-node dialog does.
 	/// </summary>

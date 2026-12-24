@@ -90,7 +90,7 @@ internal sealed partial class VariantResolverEditor : NodeEditorProperty
 			_currentValue = StatescriptVariableTypeConverter.CreateDefaultGodotVariant(_valueType);
 		}
 
-		CustomMinimumSize = new GodotVector2(200, 40);
+		CustomMinimumSize = EditorScale.Apply(new GodotVector2(200, 40));
 
 		var root = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		AddChild(root);
@@ -189,7 +189,7 @@ internal sealed partial class VariantResolverEditor : NodeEditorProperty
 		row.AddChild(new Label
 		{
 			Text = "Type:",
-			CustomMinimumSize = new GodotVector2(45, 0),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(45, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 
@@ -371,7 +371,7 @@ internal sealed partial class VariantResolverEditor : NodeEditorProperty
 			Icon = addIcon,
 			Flat = true,
 			TooltipText = "Add Element",
-			CustomMinimumSize = new GodotVector2(24, 24),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(24, 24)),
 		};
 
 		addButton.Pressed += OnAddElementPressed;
@@ -513,7 +513,7 @@ internal sealed partial class VariantResolverEditor : NodeEditorProperty
 			Icon = removeIcon,
 			Flat = true,
 			TooltipText = "Remove Element",
-			CustomMinimumSize = new GodotVector2(24, 24),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(24, 24)),
 		};
 
 		var handler = new ArrayRemoveHandler(this, elementIndex);

@@ -176,7 +176,7 @@ internal abstract partial class StandardNodeEditorBase : CustomNodeEditor
 		return new Label
 		{
 			Text = $"{parameter.Label}:",
-			CustomMinimumSize = new Vector2(SettingsLabelMinWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(SettingsLabelMinWidth, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 			VerticalAlignment = VerticalAlignment.Center,
 		};
@@ -243,7 +243,7 @@ internal abstract partial class StandardNodeEditorBase : CustomNodeEditor
 			Columns = 2,
 			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 		};
-		grid.AddThemeConstantOverride("h_separation", 5);
+		grid.AddThemeConstantOverride("h_separation", EditorScale.Apply(5));
 		root.AddChild(grid);
 
 		foreach (NodeConfigParam parameter in parameters)

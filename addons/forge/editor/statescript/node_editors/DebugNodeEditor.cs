@@ -91,13 +91,13 @@ internal sealed partial class DebugNodeEditor : CustomNodeEditor
 		_typeFoldable.AddChild(container);
 
 		var headerRow = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		headerRow.AddThemeConstantOverride("separation", 5);
+		headerRow.AddThemeConstantOverride("separation", EditorScale.Apply(5));
 		container.AddChild(headerRow);
 
 		OptionButton typeDropdown = StatescriptEditorControls.CreateVariableTypeDropdown(
 			CurrentSelection(),
 			OnTypeChanged);
-		typeDropdown.CustomMinimumSize = new Vector2(80, 0);
+		typeDropdown.CustomMinimumSize = EditorScale.Apply(new Vector2(80, 0));
 		headerRow.AddChild(typeDropdown);
 
 		OptionButton shapeDropdown = StatescriptEditorControls.CreateValueShapeDropdown(

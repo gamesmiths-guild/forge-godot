@@ -71,7 +71,7 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 		_removeIcon = EditorInterface.Singleton.GetEditorTheme().GetIcon("Remove", "EditorIcons");
 
 		SizeFlagsVertical = SizeFlags.ExpandFill;
-		CustomMinimumSize = new Vector2(360, 0);
+		CustomMinimumSize = EditorScale.Apply(new Vector2(360, 0));
 
 		var headerHBox = new HBoxContainer { Name = HeaderRowNodeName };
 		AddChild(headerHBox);
@@ -90,7 +90,7 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 			Icon = _addIcon,
 			Flat = true,
 			TooltipText = "Add Variable",
-			CustomMinimumSize = new Vector2(28, 28),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(28, 28)),
 		};
 
 		headerHBox.AddChild(_addButton);
@@ -404,7 +404,7 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 			Icon = _removeIcon,
 			Flat = true,
 			TooltipText = "Remove Variable",
-			CustomMinimumSize = new Vector2(28, 28),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(28, 28)),
 		};
 
 		deleteButton.SetMeta(VariableIndexMetaKey, index);
@@ -491,7 +491,7 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 		_creationDialog = new AcceptDialog
 		{
 			Title = "Add Variable",
-			Size = new Vector2I(300, 130),
+			Size = EditorScale.Apply(new Vector2I(300, 130)),
 			Exclusive = true,
 		};
 
@@ -500,7 +500,7 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 		var nameRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		vBox.AddChild(nameRow);
 
-		nameRow.AddChild(new Label { Text = "Name:", CustomMinimumSize = new Vector2(60, 0) });
+		nameRow.AddChild(new Label { Text = "Name:", CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)) });
 
 		_newNameEdit = new LineEdit
 		{
@@ -511,10 +511,10 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 		nameRow.AddChild(_newNameEdit);
 
 		var typeRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		typeRow.AddThemeConstantOverride("separation", 5);
+		typeRow.AddThemeConstantOverride("separation", EditorScale.Apply(5));
 		vBox.AddChild(typeRow);
 
-		typeRow.AddChild(new Label { Text = "Type:", CustomMinimumSize = new Vector2(60, 0) });
+		typeRow.AddChild(new Label { Text = "Type:", CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)) });
 
 		_newTypeDropdown = StatescriptEditorControls.CreateVariableTypeDropdown(
 			VariableTypeSelection.Primitive(StatescriptVariableType.Int));

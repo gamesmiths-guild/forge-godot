@@ -96,7 +96,7 @@ public partial class TagsSourceEditorProperty : EditorProperty, ISerializationLi
 		_tree = new Tree
 		{
 			HideRoot = true,
-			CustomMinimumSize = new Vector2(0, 220),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(0, 220)),
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 		};

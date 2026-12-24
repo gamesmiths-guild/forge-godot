@@ -9,9 +9,9 @@ using GodotCollections = Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
-/// <summary>
+/// <content>
 /// Undo/redo replay callbacks for per-node edits (config, width, resolver bindings, layout).
-/// </summary>
+/// </content>
 /// <remarks>
 /// <para>
 /// These live on the dock rather than on the <see cref="StatescriptGraphNode"/> visual, which is freed when the node

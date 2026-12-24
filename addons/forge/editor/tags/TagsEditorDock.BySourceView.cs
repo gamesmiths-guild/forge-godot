@@ -8,9 +8,9 @@ using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Tags;
 
-/// <summary>
+/// <content>
 /// The dock's editable view: one collapsible section per tag source.
-/// </summary>
+/// </content>
 public partial class TagsEditorDock
 {
 	private static string SourceCollapseKey(SourceEntry entry)

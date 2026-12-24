@@ -50,7 +50,7 @@ public partial class StatescriptGraphNode
 		propertyFoldable.AddChild(container);
 
 		var headerRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		headerRow.AddThemeConstantOverride("separation", 5);
+		headerRow.AddThemeConstantOverride("separation", EditorScale.Apply(5));
 		container.AddChild(headerRow);
 
 		Action<bool>? onShapeChanged = shapeCustomDataKey is null
@@ -98,7 +98,7 @@ public partial class StatescriptGraphNode
 		var resolverDropdown = new SearchableOptionButton
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			CustomMinimumSize = new Vector2(80, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(80, 0)),
 		};
 
 		// An optional input gets an explicit (None) entry ahead of the resolvers. Leaving the slot unbound is the only

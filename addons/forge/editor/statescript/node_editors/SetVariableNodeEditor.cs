@@ -340,7 +340,7 @@ internal sealed partial class SetVariableNodeEditor : CustomNodeEditor
 		var nameLabel = new Label
 		{
 			Text = varInfo.Label,
-			CustomMinimumSize = new Vector2(60, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)),
 		};
 
 		nameLabel.AddThemeColorOverride("font_color", OutputVariableColor);
@@ -395,7 +395,7 @@ internal sealed partial class SetVariableNodeEditor : CustomNodeEditor
 		var nameLabel = new Label
 		{
 			Text = varInfo.Label,
-			CustomMinimumSize = new Vector2(60, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)),
 		};
 
 		nameLabel.AddThemeColorOverride("font_color", OutputVariableColor);
@@ -408,7 +408,7 @@ internal sealed partial class SetVariableNodeEditor : CustomNodeEditor
 		setRow.AddChild(new Label
 		{
 			Text = "Set:",
-			CustomMinimumSize = new Vector2(60, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 
@@ -423,7 +423,7 @@ internal sealed partial class SetVariableNodeEditor : CustomNodeEditor
 		varRow.AddChild(new Label
 		{
 			Text = "Var:",
-			CustomMinimumSize = new Vector2(60, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(60, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 

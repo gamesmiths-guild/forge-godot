@@ -37,7 +37,7 @@ internal static class NestedResolverEditorUtilities
 	public static HBoxContainer CreateResolverSelectorRow(OptionButton resolverDropdown, bool isArray = false)
 	{
 		var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		row.AddThemeConstantOverride("separation", 5);
+		row.AddThemeConstantOverride("separation", EditorScale.Apply(5));
 		row.AddChild(resolverDropdown);
 
 		OptionButton valueShapeDropdown = StatescriptEditorControls.CreateValueShapeDropdown(isArray);

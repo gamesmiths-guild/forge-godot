@@ -43,7 +43,7 @@ public partial class StatescriptGraphEditorDock
 		_newStatescriptDialog = new AcceptDialog
 		{
 			Title = "Create Statescript",
-			Size = new Vector2I(400, 140),
+			Size = EditorScale.Apply(new Vector2I(400, 140)),
 			Exclusive = true,
 		};
 
@@ -51,7 +51,7 @@ public partial class StatescriptGraphEditorDock
 		var pathRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		vBox.AddChild(pathRow);
 
-		pathRow.AddChild(new Label { Text = "Path:", CustomMinimumSize = new Vector2(50, 0) });
+		pathRow.AddChild(new Label { Text = "Path:", CustomMinimumSize = EditorScale.Apply(new Vector2(50, 0)) });
 
 		_newStatescriptPathEdit = new LineEdit
 		{
@@ -143,7 +143,7 @@ public partial class StatescriptGraphEditorDock
 		dialog.Canceled += dialog.QueueFree;
 
 		AddChild(dialog);
-		dialog.PopupCentered(new Vector2I(700, 500));
+		dialog.PopupCentered(EditorScale.Apply(new Vector2I(700, 500)));
 	}
 
 	private void OnLoadDialogFileSelected(string path, EditorFileDialog dialog)
@@ -186,7 +186,7 @@ public partial class StatescriptGraphEditorDock
 		dialog.Canceled += dialog.QueueFree;
 
 		AddChild(dialog);
-		dialog.PopupCentered(new Vector2I(700, 500));
+		dialog.PopupCentered(EditorScale.Apply(new Vector2I(700, 500)));
 	}
 
 	private void OnSaveAsDialogFileSelected(string path, EditorFileDialog dialog)
@@ -195,7 +195,7 @@ public partial class StatescriptGraphEditorDock
 
 		if (_graphEdit is not null)
 		{
-			graph.ScrollOffset = _graphEdit.ScrollOffset;
+			graph.ScrollOffset = EditorScale.Remove(_graphEdit.ScrollOffset);
 			graph.Zoom = _graphEdit.Zoom;
 			SyncVisualNodePositionsToGraph();
 			SyncConnectionsToCurrentGraph();
@@ -232,7 +232,7 @@ public partial class StatescriptGraphEditorDock
 			return;
 		}
 
-		graph.ScrollOffset = _graphEdit.ScrollOffset;
+		graph.ScrollOffset = EditorScale.Remove(_graphEdit.ScrollOffset);
 		graph.Zoom = _graphEdit.Zoom;
 		SyncVisualNodePositionsToGraph();
 		SyncConnectionsToCurrentGraph();

@@ -208,13 +208,13 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 		return new StyleBoxFlat
 		{
 			BgColor = viewColor,
-			ContentMarginLeft = 4,
-			ContentMarginTop = 4,
-			ContentMarginRight = 4,
-			ContentMarginBottom = 4,
-			CornerRadiusTopRight = 3,
-			CornerRadiusBottomLeft = 3,
-			CornerRadiusBottomRight = 3,
+			ContentMarginLeft = EditorScale.Apply(4),
+			ContentMarginTop = EditorScale.Apply(4),
+			ContentMarginRight = EditorScale.Apply(4),
+			ContentMarginBottom = EditorScale.Apply(4),
+			CornerRadiusTopRight = EditorScale.Apply(3),
+			CornerRadiusBottomLeft = EditorScale.Apply(3),
+			CornerRadiusBottomRight = EditorScale.Apply(3),
 		};
 	}
 
@@ -232,12 +232,12 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 		return new StyleBoxFlat
 		{
 			BgColor = viewColor,
-			ContentMarginLeft = 10,
-			ContentMarginTop = 4,
-			ContentMarginRight = 10,
-			ContentMarginBottom = 4,
-			CornerRadiusTopLeft = 3,
-			CornerRadiusTopRight = 3,
+			ContentMarginLeft = EditorScale.Apply(10),
+			ContentMarginTop = EditorScale.Apply(4),
+			ContentMarginRight = EditorScale.Apply(10),
+			ContentMarginBottom = EditorScale.Apply(4),
+			CornerRadiusTopLeft = EditorScale.Apply(3),
+			CornerRadiusTopRight = EditorScale.Apply(3),
 		};
 	}
 
@@ -254,10 +254,10 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 		return new StyleBoxFlat
 		{
 			BgColor = new Color(0, 0, 0, 0),
-			ContentMarginLeft = 10,
-			ContentMarginTop = 4,
-			ContentMarginRight = 10,
-			ContentMarginBottom = 4,
+			ContentMarginLeft = EditorScale.Apply(10),
+			ContentMarginTop = EditorScale.Apply(4),
+			ContentMarginRight = EditorScale.Apply(10),
+			ContentMarginBottom = EditorScale.Apply(4),
 		};
 	}
 
@@ -615,7 +615,7 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 
 	private void OnNewSourcePressed()
 	{
-		_newSourceDialog?.PopupCentered(new Vector2I(700, 500));
+		_newSourceDialog?.PopupCentered(EditorScale.Apply(new Vector2I(700, 500)));
 	}
 
 	private void OnRepairPressed()
@@ -625,7 +625,7 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 
 	private void OnAddExistingPressed()
 	{
-		_addExistingDialog?.PopupCentered(new Vector2I(700, 500));
+		_addExistingDialog?.PopupCentered(EditorScale.Apply(new Vector2I(700, 500)));
 	}
 
 	// The dialog handlers stay instance methods on purpose: the delegate's target is what binds the connection to this

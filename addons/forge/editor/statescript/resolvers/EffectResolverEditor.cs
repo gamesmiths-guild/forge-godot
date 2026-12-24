@@ -73,7 +73,7 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 		_levelFactories.RemoveAll(factory => !StatescriptResolverRegistry.SupportsScalarValues(factory));
 
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		CustomMinimumSize = new Vector2(220, 40);
+		CustomMinimumSize = EditorScale.Apply(new Vector2(220, 40));
 
 		var root = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		AddChild(root);
@@ -431,7 +431,7 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 			row.AddChild(new Label
 			{
 				Text = $"[{i}]",
-				CustomMinimumSize = new Vector2(28, 0),
+				CustomMinimumSize = EditorScale.Apply(new Vector2(28, 0)),
 				HorizontalAlignment = HorizontalAlignment.Right,
 			});
 

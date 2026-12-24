@@ -328,7 +328,7 @@ internal static class InlineConstantSummaryFormatter
 			MouseFilter = Control.MouseFilterEnum.Ignore,
 			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 		};
-		row.AddThemeConstantOverride("separation", 4);
+		row.AddThemeConstantOverride("separation", EditorScale.Apply(4));
 		badge.AddChild(row);
 
 		var iconLabel = new Label
@@ -397,18 +397,18 @@ internal static class InlineConstantSummaryFormatter
 		{
 			BgColor = badgeData.BackgroundColor,
 			BorderColor = badgeData.BorderColor,
-			CornerRadiusTopLeft = 8,
-			CornerRadiusTopRight = 8,
-			CornerRadiusBottomRight = 8,
-			CornerRadiusBottomLeft = 8,
-			BorderWidthLeft = 1,
-			BorderWidthTop = 1,
-			BorderWidthRight = 1,
-			BorderWidthBottom = 1,
-			ContentMarginLeft = 8,
-			ContentMarginTop = 3,
-			ContentMarginRight = 8,
-			ContentMarginBottom = 3,
+			CornerRadiusTopLeft = EditorScale.Apply(8),
+			CornerRadiusTopRight = EditorScale.Apply(8),
+			CornerRadiusBottomRight = EditorScale.Apply(8),
+			CornerRadiusBottomLeft = EditorScale.Apply(8),
+			BorderWidthLeft = EditorScale.Apply(1),
+			BorderWidthTop = EditorScale.Apply(1),
+			BorderWidthRight = EditorScale.Apply(1),
+			BorderWidthBottom = EditorScale.Apply(1),
+			ContentMarginLeft = EditorScale.Apply(8),
+			ContentMarginTop = EditorScale.Apply(3),
+			ContentMarginRight = EditorScale.Apply(8),
+			ContentMarginBottom = EditorScale.Apply(3),
 		};
 
 		badge.AddThemeStyleboxOverride("panel", styleBox);
@@ -436,10 +436,10 @@ internal static class InlineConstantSummaryFormatter
 			if (!string.IsNullOrEmpty(selectedVariableName)
 				&& selectedVariableName == badgeData.HighlightVariableName)
 			{
-				styleBox.BorderWidthLeft = Math.Max(styleBox.BorderWidthLeft, 2);
-				styleBox.BorderWidthTop = Math.Max(styleBox.BorderWidthTop, 2);
-				styleBox.BorderWidthRight = Math.Max(styleBox.BorderWidthRight, 2);
-				styleBox.BorderWidthBottom = Math.Max(styleBox.BorderWidthBottom, 2);
+				styleBox.BorderWidthLeft = Math.Max(styleBox.BorderWidthLeft, EditorScale.Apply(2));
+				styleBox.BorderWidthTop = Math.Max(styleBox.BorderWidthTop, EditorScale.Apply(2));
+				styleBox.BorderWidthRight = Math.Max(styleBox.BorderWidthRight, EditorScale.Apply(2));
+				styleBox.BorderWidthBottom = Math.Max(styleBox.BorderWidthBottom, EditorScale.Apply(2));
 				styleBox.BorderColor = new Color(0x56b6c2ff);
 				styleBox.BgColor = new Color(0x56b6c2ff);
 				iconLabel.AddThemeColorOverride("font_color", Colors.Black);
@@ -460,10 +460,10 @@ internal static class InlineConstantSummaryFormatter
 				&& selectedSharedVariableSetPath == badgeData.HighlightSharedVariableSetPath
 				&& selectedSharedVariableName == badgeData.HighlightSharedVariableName)
 			{
-				styleBox.BorderWidthLeft = Math.Max(styleBox.BorderWidthLeft, 2);
-				styleBox.BorderWidthTop = Math.Max(styleBox.BorderWidthTop, 2);
-				styleBox.BorderWidthRight = Math.Max(styleBox.BorderWidthRight, 2);
-				styleBox.BorderWidthBottom = Math.Max(styleBox.BorderWidthBottom, 2);
+				styleBox.BorderWidthLeft = Math.Max(styleBox.BorderWidthLeft, EditorScale.Apply(2));
+				styleBox.BorderWidthTop = Math.Max(styleBox.BorderWidthTop, EditorScale.Apply(2));
+				styleBox.BorderWidthRight = Math.Max(styleBox.BorderWidthRight, EditorScale.Apply(2));
+				styleBox.BorderWidthBottom = Math.Max(styleBox.BorderWidthBottom, EditorScale.Apply(2));
 				styleBox.BorderColor = new Color(0x56b6c2ff);
 				styleBox.BgColor = new Color(0x56b6c2ff);
 				iconLabel.AddThemeColorOverride("font_color", Colors.Black);
@@ -635,8 +635,8 @@ internal static class InlineConstantSummaryFormatter
 		// labels don't fit, this clamps near 50/50, with the center nudge shifting the split toward the pill to offset
 		// the fold arrow on the label side (so the two columns read evenly); labels ellipsize.
 		float labelColumnWidth = Math.Min(
-			longestLabelWidth + LabelColumnGap,
-			Math.Max(0f, (narrowestRowWidth / 2f) - LabelColumnCenterNudge));
+			longestLabelWidth + EditorScale.Apply(LabelColumnGap),
+			Math.Max(0f, (narrowestRowWidth / 2f) - EditorScale.Apply(LabelColumnCenterNudge)));
 
 		foreach (FoldableContainer columned in group)
 		{
@@ -646,7 +646,7 @@ internal static class InlineConstantSummaryFormatter
 			}
 
 			badge.CustomMinimumSize = new Vector2(
-				Math.Max(MinimumBadgeWidth, RowContentWidth(columned) - labelColumnWidth),
+				Math.Max(EditorScale.Apply(MinimumBadgeWidth), RowContentWidth(columned) - labelColumnWidth),
 				0);
 
 			columned.QueueRedraw();
@@ -687,7 +687,8 @@ internal static class InlineConstantSummaryFormatter
 
 	private static float RowContentWidth(FoldableContainer foldable)
 	{
-		return foldable.Size.X - FoldableTitleChromeWidth - FoldableTitleBadgeGap - FoldableTitleRightPadding;
+		return foldable.Size.X
+			- EditorScale.Apply(FoldableTitleChromeWidth + FoldableTitleBadgeGap + FoldableTitleRightPadding);
 	}
 
 	private static float MeasureFoldableTitleWidth(FoldableContainer foldable)

@@ -5,9 +5,9 @@ using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
-/// <summary>
+/// <content>
 /// Entry points used by the editor test suite to drive the add-node dialog the way a user would.
-/// </summary>
+/// </content>
 /// <remarks>
 /// Like the dock's seams, this is a partial of the shipping dialog that lives under <c>tests/</c>, so it compiles only
 /// for this repository's own Debug builds.

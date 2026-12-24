@@ -63,7 +63,7 @@ internal sealed partial class VectorComponentResolverEditor : NodeEditorProperty
 		typeRow.AddChild(new Label
 		{
 			Text = "Type:",
-			CustomMinimumSize = new GodotVector2(45, 0),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(45, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 
@@ -100,7 +100,7 @@ internal sealed partial class VectorComponentResolverEditor : NodeEditorProperty
 		componentRow.AddChild(new Label
 		{
 			Text = "Comp:",
-			CustomMinimumSize = new GodotVector2(45, 0),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(45, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 

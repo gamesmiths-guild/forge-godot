@@ -36,7 +36,7 @@ public partial class StatescriptGraphNode
 
 	private void SetupEntryNode()
 	{
-		CustomMinimumSize = new Vector2(100, 0);
+		CustomMinimumSize = EditorScale.Apply(new Vector2(100, 0));
 
 		var label = new Label { Text = "Start" };
 		AddChild(label);
@@ -48,7 +48,7 @@ public partial class StatescriptGraphNode
 
 	private void SetupExitNode()
 	{
-		CustomMinimumSize = new Vector2(100, 0);
+		CustomMinimumSize = EditorScale.Apply(new Vector2(100, 0));
 
 		var label = new Label { Text = "End" };
 		AddChild(label);
@@ -75,7 +75,7 @@ public partial class StatescriptGraphNode
 	private void SetupFlowNode()
 	{
 		var hBox = new HBoxContainer();
-		hBox.AddThemeConstantOverride("separation", 16);
+		hBox.AddThemeConstantOverride("separation", EditorScale.Apply(16));
 		AddChild(hBox);
 
 		var inputLabel = new Label { Text = "Input" };
@@ -100,7 +100,7 @@ public partial class StatescriptGraphNode
 	private void SetupConditionNode()
 	{
 		var hBox = new HBoxContainer();
-		hBox.AddThemeConstantOverride("separation", 16);
+		hBox.AddThemeConstantOverride("separation", EditorScale.Apply(16));
 		AddChild(hBox);
 
 		var inputLabel = new Label { Text = "Condition" };
@@ -135,7 +135,7 @@ public partial class StatescriptGraphNode
 	private void SetupStateNode()
 	{
 		var hBox1 = new HBoxContainer();
-		hBox1.AddThemeConstantOverride("separation", 16);
+		hBox1.AddThemeConstantOverride("separation", EditorScale.Apply(16));
 		AddChild(hBox1);
 
 		var inputLabel = new Label { Text = "Begin" };
@@ -155,7 +155,7 @@ public partial class StatescriptGraphNode
 		SetSlotColorRight(0, _eventColor);
 
 		var hBox2 = new HBoxContainer();
-		hBox2.AddThemeConstantOverride("separation", 16);
+		hBox2.AddThemeConstantOverride("separation", EditorScale.Apply(16));
 		AddChild(hBox2);
 
 		var abortLabel = new Label { Text = "Abort" };
@@ -226,12 +226,12 @@ public partial class StatescriptGraphNode
 		var style = new StyleBoxFlat
 		{
 			BgColor = presentation ? _presentationColor : _authorityColor,
-			ContentMarginLeft = 6,
-			ContentMarginRight = 6,
-			CornerRadiusTopLeft = 6,
-			CornerRadiusTopRight = 6,
-			CornerRadiusBottomLeft = 6,
-			CornerRadiusBottomRight = 6,
+			ContentMarginLeft = EditorScale.Apply(6),
+			ContentMarginRight = EditorScale.Apply(6),
+			CornerRadiusTopLeft = EditorScale.Apply(6),
+			CornerRadiusTopRight = EditorScale.Apply(6),
+			CornerRadiusBottomLeft = EditorScale.Apply(6),
+			CornerRadiusBottomRight = EditorScale.Apply(6),
 		};
 
 		_networkKindBadge = new Label
@@ -250,7 +250,7 @@ public partial class StatescriptGraphNode
 		};
 
 		_networkKindBadge.AddThemeStyleboxOverride("normal", style);
-		_networkKindBadge.AddThemeFontSizeOverride("font_size", 11);
+		_networkKindBadge.AddThemeFontSizeOverride("font_size", EditorScale.Apply(11));
 		GetTitlebarHBox().AddChild(_networkKindBadge);
 	}
 
@@ -275,12 +275,12 @@ public partial class StatescriptGraphNode
 		var titleBarStyleBox = new StyleBoxFlat
 		{
 			BgColor = color,
-			ContentMarginLeft = 12,
-			ContentMarginRight = 12,
-			ContentMarginTop = 6,
-			ContentMarginBottom = 6,
-			CornerRadiusTopLeft = 4,
-			CornerRadiusTopRight = 4,
+			ContentMarginLeft = EditorScale.Apply(12),
+			ContentMarginRight = EditorScale.Apply(12),
+			ContentMarginTop = EditorScale.Apply(6),
+			ContentMarginBottom = EditorScale.Apply(6),
+			CornerRadiusTopLeft = EditorScale.Apply(4),
+			CornerRadiusTopRight = EditorScale.Apply(4),
 		};
 
 		AddThemeStyleboxOverride("titlebar", titleBarStyleBox);
@@ -297,7 +297,7 @@ public partial class StatescriptGraphNode
 		if (existing is not null)
 		{
 			var panelStyle = (StyleBox)existing.Duplicate();
-			panelStyle.ContentMarginBottom = 10;
+			panelStyle.ContentMarginBottom = EditorScale.Apply(10);
 			AddThemeStyleboxOverride("panel", panelStyle);
 		}
 
@@ -306,7 +306,7 @@ public partial class StatescriptGraphNode
 		if (selectedExisting is not null)
 		{
 			var selectedPanelStyle = (StyleBox)selectedExisting.Duplicate();
-			selectedPanelStyle.ContentMarginBottom = 10;
+			selectedPanelStyle.ContentMarginBottom = EditorScale.Apply(10);
 			AddThemeStyleboxOverride("panel_selected", selectedPanelStyle);
 		}
 	}

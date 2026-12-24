@@ -69,7 +69,7 @@ internal sealed partial class EulerAnglesFromQuaternionResolverEditor : NodeEdit
 		orderRow.AddChild(new Label
 		{
 			Text = "Order:",
-			CustomMinimumSize = new GodotVector2(55, 0),
+			CustomMinimumSize = EditorScale.Apply(new GodotVector2(55, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 

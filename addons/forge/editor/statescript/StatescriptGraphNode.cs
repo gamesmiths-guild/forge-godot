@@ -166,8 +166,8 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 
 		Name = resource.NodeId;
 		Title = resource.Title;
-		PositionOffset = resource.PositionOffset;
-		CustomMinimumSize = new Vector2(260, 0);
+		PositionOffset = EditorScale.Apply(resource.PositionOffset);
+		CustomMinimumSize = EditorScale.Apply(new Vector2(260, 0));
 		Resizable = true;
 
 		RestoreCustomWidth();
@@ -342,7 +342,7 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 	/// <summary>
 	/// Applies a width change on this live visual during a replay.
 	/// </summary>
-	/// <param name="width">The width to restore.</param>
+	/// <param name="width">The width to restore, on a 100% display.</param>
 	internal void ApplyCustomWidthInternal(float width)
 	{
 		ApplyCustomWidthCore(width);
@@ -616,7 +616,7 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 		for (int slot = 0; slot < maxSlots; slot++)
 		{
 			var hBox = new HBoxContainer();
-			hBox.AddThemeConstantOverride("separation", 16);
+			hBox.AddThemeConstantOverride("separation", EditorScale.Apply(16));
 			AddChild(hBox);
 
 			if (slot < typeInfo.InputPortLabels.Length)
@@ -791,14 +791,14 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 		string foldKey,
 		bool folded)
 	{
-		var divider = new HSeparator { CustomMinimumSize = new Vector2(0, 4) };
+		var divider = new HSeparator { CustomMinimumSize = EditorScale.Apply(new Vector2(0, 4)) };
 		AddChild(divider);
 
 		var sectionContainer = new FoldableContainer
 		{
 			Title = sectionTitle,
 			Folded = folded,
-			CustomMinimumSize = new Vector2(192, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(192, 0)),
 		};
 
 		sectionContainer.AddThemeColorOverride("font_color", color);
@@ -1009,7 +1009,7 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 	{
 		CustomMinimumSize = new Vector2(newMinSize.X, 0);
 		Size = new Vector2(newMinSize.X, 0);
-		SaveCustomWidth(newMinSize.X);
+		SaveCustomWidth(EditorScale.Remove(newMinSize.X));
 	}
 
 	private void OnResizeEnd(Vector2 newSize)
@@ -1018,7 +1018,8 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 
 		if (NodeResource is not null && !Mathf.IsEqualApprox(_widthBeforeResize, newWidth))
 		{
-			float oldWidth = _widthBeforeResize;
+			float savedNewWidth = EditorScale.Remove(newWidth);
+			float savedOldWidth = EditorScale.Remove(_widthBeforeResize);
 			string nodeId = NodeResource.NodeId;
 
 			EditorUndoRedoUtils.Record(
@@ -1032,13 +1033,13 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 						StatescriptGraphEditorDock.MethodName.ReplayNodeWidth,
 						_graph!,
 						nodeId,
-						newWidth);
+						savedNewWidth);
 					undo.AddUndoMethod(
 						_replayHost!,
 						StatescriptGraphEditorDock.MethodName.ReplayNodeWidth,
 						_graph!,
 						nodeId,
-						oldWidth);
+						savedOldWidth);
 				});
 		}
 
@@ -1047,8 +1048,8 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 
 	private void ApplyCustomWidthCore(float width)
 	{
-		CustomMinimumSize = new Vector2(width, 0);
-		Size = new Vector2(width, 0);
+		CustomMinimumSize = EditorScale.Apply(new Vector2(width, 0));
+		Size = CustomMinimumSize;
 		SaveCustomWidth(width);
 	}
 
@@ -1061,7 +1062,7 @@ public partial class StatescriptGraphNode : GraphNode, ISerializationListener
 
 			if (width > 0)
 			{
-				CustomMinimumSize = new Vector2(width, 0);
+				CustomMinimumSize = EditorScale.Apply(new Vector2(width, 0));
 			}
 		}
 	}

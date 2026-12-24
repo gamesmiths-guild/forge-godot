@@ -86,7 +86,7 @@ internal sealed partial class AbilityActivationDataResolverEditor : NodeEditorPr
 		providerRow.AddChild(new Label
 		{
 			Text = "Provider:",
-			CustomMinimumSize = new Vector2(75, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(75, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 
@@ -103,7 +103,7 @@ internal sealed partial class AbilityActivationDataResolverEditor : NodeEditorPr
 		fieldRow.AddChild(new Label
 		{
 			Text = "Field:",
-			CustomMinimumSize = new Vector2(75, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(75, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 

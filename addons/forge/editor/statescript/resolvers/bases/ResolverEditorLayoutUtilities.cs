@@ -50,7 +50,7 @@ internal static class ResolverEditorLayoutUtilities
 		row.AddChild(new Label
 		{
 			Text = labelText,
-			CustomMinimumSize = new Vector2(labelWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(labelWidth, 0)),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		});
 		row.AddChild(editor);
@@ -62,7 +62,7 @@ internal static class ResolverEditorLayoutUtilities
 		var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		row.AddChild(new Label
 		{
-			CustomMinimumSize = new Vector2(labelWidth, 0),
+			CustomMinimumSize = EditorScale.Apply(new Vector2(labelWidth, 0)),
 		});
 		row.AddChild(editor);
 		return row;

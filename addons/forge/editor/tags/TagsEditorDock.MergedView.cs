@@ -7,9 +7,9 @@ using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Tags;
 
-/// <summary>
+/// <content>
 /// The dock's read-only view: every source merged into the hierarchy the runtime actually resolves.
-/// </summary>
+/// </content>
 /// <remarks>
 /// Read-only on purpose. A tag here can come from several sources at once, so "remove" would have to ask which source
 /// it meant, and "add" would have no obvious destination - both questions the By Source view answers by construction.
@@ -28,7 +28,7 @@ public partial class TagsEditorDock
 		tree.SetColumnExpand(1, true);
 		tree.SetColumnExpandRatio(0, TagColumnRatio);
 		tree.SetColumnExpandRatio(1, DeclaredByColumnRatio);
-		tree.SetColumnCustomMinimumWidth(1, DeclaredByMinimumWidth);
+		tree.SetColumnCustomMinimumWidth(1, EditorScale.Apply(DeclaredByMinimumWidth));
 		tree.ColumnTitlesVisible = true;
 		tree.SetColumnTitle(0, "Tag");
 		tree.SetColumnTitle(1, "Declared by");

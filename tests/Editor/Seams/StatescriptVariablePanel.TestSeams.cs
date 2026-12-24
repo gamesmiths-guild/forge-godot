@@ -7,9 +7,9 @@ using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
-/// <summary>
+/// <content>
 /// Entry points used by the editor test suite to drive the variables panel the way its controls do.
-/// </summary>
+/// </content>
 /// <remarks>
 /// A partial of the shipping panel, kept under <c>tests/</c> so it compiles only for this repository's own Debug
 /// builds and never reaches an installed copy of the plugin.

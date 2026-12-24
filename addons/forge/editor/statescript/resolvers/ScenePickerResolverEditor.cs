@@ -227,7 +227,7 @@ internal sealed partial class ScenePickerResolverEditor : NodeEditorProperty
 			row.AddChild(new Label
 			{
 				Text = $"[{i}]",
-				CustomMinimumSize = new Vector2(28, 0),
+				CustomMinimumSize = EditorScale.Apply(new Vector2(28, 0)),
 				HorizontalAlignment = HorizontalAlignment.Right,
 			});
 
