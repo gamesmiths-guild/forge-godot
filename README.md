@@ -131,7 +131,7 @@ The Forge NuGet package ships with [Source Link](https://learn.microsoft.com/en-
 
 ## Contributing
 
-This project is not currently accepting contributions as it's still in early development. If you have suggestions or questions, feel free to reach out through GitHub issues or discussions.
+Pull requests are welcome. [CONTRIBUTING](CONTRIBUTING.md) explains how to set up, test and send a change. For questions and ideas, use the [discussions](https://github.com/gamesmiths-guild/forge-godot/discussions).
 
 ## License
 
