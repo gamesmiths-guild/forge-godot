@@ -160,7 +160,7 @@ That opens the project's main scene. Godot's editor binary also takes a scene's 
 & ".\Forge Godot Plugin.exe" --headless -- --demo=6 --dedicated
 ```
 
-To run two servers on one machine, give each its own `Port`. The two networked samples listen on 7777 and 7778, and read `--port=` to change it.
+To run two servers on one machine, give each its own `Port`. The networked samples listen on 7777, 7778 and 7779, and read `--port=` to change it.
 
 ## Trying it on one machine
 

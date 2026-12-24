@@ -547,6 +547,7 @@ script = ExtResource("11_quit")
 
 [node name="Session" type="Node" parent="." unique_id=1214945757]
 script = ExtResource("53_session")
+Port = 7779
 Manifest = ExtResource("52_manifest")
 InterpolationMode = 1
 metadata/_custom_type_script = "uid://q6o53xlqjkod"
@@ -600,7 +601,7 @@ text = "Port"
 layout_mode = 2
 min_value = 1.0
 max_value = 65535.0
-value = 7777.0
+value = 7779.0
 
 [node name="PlayersLabel" type="Label" parent="Menu/Panel/Box/Settings" unique_id=1149738443]
 layout_mode = 2

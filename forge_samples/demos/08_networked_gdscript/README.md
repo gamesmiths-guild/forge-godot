@@ -20,7 +20,7 @@ Thorns could trigger on the enemies' melee hit with its own event trigger, even 
 
 ## Running it
 
-From the hub, or with `-- --demo=8`. Like demo 05, it takes `--host`, `--join=<address>`, `--dedicated`, `--port=<port>` and `--max-players=<count>` after `--`.
+From the hub, or with `-- --demo=8`. Its port is 7779, so a server of each demo can run on one machine. Like demo 05, it takes `--host`, `--join=<address>`, `--dedicated`, `--port=<port>` and `--max-players=<count>` after `--`.
 
 ## Layout
 
