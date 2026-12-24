@@ -156,7 +156,7 @@ Refer to your IDE's documentation for the specific settings locations. Most mode
 - [GDScript](gdscript.md): Use Forge from GDScript, and write ability behaviors, custom executions and calculators, effect components and cue handlers in it.
 - [Forge Nodes Documentation](nodes.md): Learn about the Forge nodes provided by the plugin.
 - [Resources Documentation](resources.md): Explore all configurable resource types—effects, abilities, tags, cues, and more.
-- [Networking](networking.md): Host or join a session, networked entities and what a client sees, effects and graphs on a client, regions, the asset manifest, dedicated servers, the conditioner and the F3 overlay.
+- [Networking](networking.md): Host or join a session, networked entities and what a client sees, effects and graphs on a client, regions, the asset manifest, dedicated servers, the conditioner and the network overlay.
 - [Shots](shots.md): Hitscans, lightweight projectiles and blasts, with penetration, hitboxes and knockback.
 - [Statescript Documentation](statescript/README.md): Learn how to build ability behaviors visually with Statescript graphs.
 - [Helper Classes](helper-classes.md): Find utility classes to streamline effect application, manager access, and integration patterns.
