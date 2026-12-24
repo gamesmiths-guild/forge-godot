@@ -16,7 +16,6 @@ namespace Gamesmiths.Forge.Godot.Resources.Abilities;
 public partial class ForgeAbilityData : Resource
 {
 	private AbilityData? _data;
-	private AbilityInstancingPolicy _instancingPolicy;
 
 	[Export]
 	public string Name { get; set; } = "New Ability";
@@ -24,11 +23,11 @@ public partial class ForgeAbilityData : Resource
 	[Export]
 	public AbilityInstancingPolicy InstancingPolicy
 	{
-		get => _instancingPolicy;
+		get;
 
 		set
 		{
-			_instancingPolicy = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}

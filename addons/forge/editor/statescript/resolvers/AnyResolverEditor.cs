@@ -84,10 +84,7 @@ internal sealed partial class AnyResolverEditor : ArrayReductionResolverEditorBa
 		{
 			_usePredicate = toggledOn;
 
-			if (_predicatePicker is not null)
-			{
-				_predicatePicker.Visible = toggledOn;
-			}
+			_predicatePicker?.Visible = toggledOn;
 
 			onChanged();
 			RaiseLayoutSizeChanged();

@@ -92,20 +92,11 @@ internal sealed partial class AddTagBar : HBoxContainer, ISerializationListener
 			}
 		}
 
-		if (_tagField is not null)
-		{
-			_tagField.TextSubmitted += OnTagSubmitted;
-		}
+		_tagField?.TextSubmitted += OnTagSubmitted;
 
-		if (_addButton is not null)
-		{
-			_addButton.Pressed += OnAddPressed;
-		}
+		_addButton?.Pressed += OnAddPressed;
 
-		if (_destinationPicker is not null)
-		{
-			_destinationPicker.ItemSelected += OnDestinationSelected;
-		}
+		_destinationPicker?.ItemSelected += OnDestinationSelected;
 	}
 
 	/// <summary>

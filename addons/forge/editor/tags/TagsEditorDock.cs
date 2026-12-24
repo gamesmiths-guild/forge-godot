@@ -499,55 +499,25 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 			_tree.ItemCollapsed += OnItemCollapsed;
 		}
 
-		if (_viewTabs is not null)
-		{
-			_viewTabs.TabChanged += OnViewTabChanged;
-		}
+		_viewTabs?.TabChanged += OnViewTabChanged;
 
-		if (_searchBar is not null)
-		{
-			_searchBar.FilterChanged += OnFilterChanged;
-		}
+		_searchBar?.FilterChanged += OnFilterChanged;
 
-		if (_newSourceButton is not null)
-		{
-			_newSourceButton.Pressed += OnNewSourcePressed;
-		}
+		_newSourceButton?.Pressed += OnNewSourcePressed;
 
-		if (_addExistingButton is not null)
-		{
-			_addExistingButton.Pressed += OnAddExistingPressed;
-		}
+		_addExistingButton?.Pressed += OnAddExistingPressed;
 
-		if (_findSourcesButton is not null)
-		{
-			_findSourcesButton.Pressed += OnFindSourcesPressed;
-		}
+		_findSourcesButton?.Pressed += OnFindSourcesPressed;
 
-		if (_repairButton is not null)
-		{
-			_repairButton.Pressed += OnRepairPressed;
-		}
+		_repairButton?.Pressed += OnRepairPressed;
 
-		if (_scanDialog is not null)
-		{
-			_scanDialog.Confirmed += OnScanConfirmed;
-		}
+		_scanDialog?.Confirmed += OnScanConfirmed;
 
-		if (_addTagBar is not null)
-		{
-			_addTagBar.AddRequested += OnAddTagRequested;
-		}
+		_addTagBar?.AddRequested += OnAddTagRequested;
 
-		if (_newSourceDialog is not null)
-		{
-			_newSourceDialog.FileSelected += OnNewSourceFileSelected;
-		}
+		_newSourceDialog?.FileSelected += OnNewSourceFileSelected;
 
-		if (_addExistingDialog is not null)
-		{
-			_addExistingDialog.FileSelected += OnAddExistingFileSelected;
-		}
+		_addExistingDialog?.FileSelected += OnAddExistingFileSelected;
 
 		ForgeTagsRegistry.Changed += OnRegisteredTagsChanged;
 	}
@@ -560,55 +530,25 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 			_tree.ItemCollapsed -= OnItemCollapsed;
 		}
 
-		if (_viewTabs is not null)
-		{
-			_viewTabs.TabChanged -= OnViewTabChanged;
-		}
+		_viewTabs?.TabChanged -= OnViewTabChanged;
 
-		if (_searchBar is not null)
-		{
-			_searchBar.FilterChanged -= OnFilterChanged;
-		}
+		_searchBar?.FilterChanged -= OnFilterChanged;
 
-		if (_newSourceButton is not null)
-		{
-			_newSourceButton.Pressed -= OnNewSourcePressed;
-		}
+		_newSourceButton?.Pressed -= OnNewSourcePressed;
 
-		if (_addExistingButton is not null)
-		{
-			_addExistingButton.Pressed -= OnAddExistingPressed;
-		}
+		_addExistingButton?.Pressed -= OnAddExistingPressed;
 
-		if (_findSourcesButton is not null)
-		{
-			_findSourcesButton.Pressed -= OnFindSourcesPressed;
-		}
+		_findSourcesButton?.Pressed -= OnFindSourcesPressed;
 
-		if (_repairButton is not null)
-		{
-			_repairButton.Pressed -= OnRepairPressed;
-		}
+		_repairButton?.Pressed -= OnRepairPressed;
 
-		if (_scanDialog is not null)
-		{
-			_scanDialog.Confirmed -= OnScanConfirmed;
-		}
+		_scanDialog?.Confirmed -= OnScanConfirmed;
 
-		if (_addTagBar is not null)
-		{
-			_addTagBar.AddRequested -= OnAddTagRequested;
-		}
+		_addTagBar?.AddRequested -= OnAddTagRequested;
 
-		if (_newSourceDialog is not null)
-		{
-			_newSourceDialog.FileSelected -= OnNewSourceFileSelected;
-		}
+		_newSourceDialog?.FileSelected -= OnNewSourceFileSelected;
 
-		if (_addExistingDialog is not null)
-		{
-			_addExistingDialog.FileSelected -= OnAddExistingFileSelected;
-		}
+		_addExistingDialog?.FileSelected -= OnAddExistingFileSelected;
 
 		ForgeTagsRegistry.Changed -= OnRegisteredTagsChanged;
 	}
@@ -738,10 +678,7 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 
 		bool merged = CurrentView == ViewMode.Merged;
 
-		if (_readOnlyHint is not null)
-		{
-			_readOnlyHint.Visible = merged;
-		}
+		_readOnlyHint?.Visible = merged;
 
 		if (_searchBar is not null)
 		{

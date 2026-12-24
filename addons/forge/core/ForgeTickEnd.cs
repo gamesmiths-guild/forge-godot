@@ -36,7 +36,7 @@ internal sealed partial class ForgeTickEnd : Node
 
 		// By index: an entity spawned by one advancing here enters the list too. One that throws keeps neither the
 		// others from advancing nor the clock from moving.
-		for (var i = 0; i < _entered.Count; i++)
+		for (int i = 0; i < _entered.Count; i++)
 		{
 			ForgeEntity entity = _entered[i];
 

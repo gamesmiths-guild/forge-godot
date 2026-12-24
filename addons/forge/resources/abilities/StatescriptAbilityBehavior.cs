@@ -36,8 +36,6 @@ public partial class StatescriptAbilityBehavior : ForgeAbilityBehavior
 
 	private IAbilityActivationDataProvider? _cachedProvider;
 
-	private StatescriptGraph? _statescript;
-
 	private bool _providerResolved;
 
 	/// <summary>
@@ -46,17 +44,17 @@ public partial class StatescriptAbilityBehavior : ForgeAbilityBehavior
 	[Export]
 	public StatescriptGraph? Statescript
 	{
-		get => _statescript;
+		get;
 		set
 		{
-			if (ReferenceEquals(_statescript, value))
+			if (ReferenceEquals(field, value))
 			{
 				return;
 			}
 
-			UnsubscribeFromStatescriptChanged(_statescript);
-			_statescript = value;
-			SubscribeToStatescriptChanged(_statescript);
+			UnsubscribeFromStatescriptChanged(field);
+			field = value;
+			SubscribeToStatescriptChanged(field);
 			InvalidateCachedBehavior();
 			EmitChanged();
 		}

@@ -12,22 +12,20 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 [GlobalClass]
 public partial class RemoveOther : ForgeEffectComponent
 {
-	private bool _removeAllStacks = true;
-
 	[Export]
 	public ForgeEffectQuery[] RemoveQueries { get; set; } = [];
 
 	[Export]
 	public bool RemoveAllStacks
 	{
-		get => _removeAllStacks;
+		get;
 
 		set
 		{
-			_removeAllStacks = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
-	}
+	} = true;
 
 	[Export(PropertyHint.Range, "1,10,1,or_greater")]
 	public int StacksToRemove { get; set; } = 1;

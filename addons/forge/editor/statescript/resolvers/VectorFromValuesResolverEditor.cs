@@ -161,10 +161,7 @@ internal sealed partial class VectorFromValuesResolverEditor : NodeEditorPropert
 
 	private static void SetFoldableVisible(FoldableContainer? foldable, bool visible)
 	{
-		if (foldable is not null)
-		{
-			foldable.Visible = visible;
-		}
+		foldable?.Visible = visible;
 	}
 
 	private static StatescriptResolverResource? SaveNestedEditor(NodeEditorProperty? editor)

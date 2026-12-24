@@ -13,8 +13,6 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 public partial class RaiseEvent : ForgeEffectComponent
 #pragma warning restore CA1716 // Identifiers should not match keywords
 {
-	private bool _hasMagnitude;
-
 	[Export]
 	public ForgeTagContainer? EventTags { get; set; }
 
@@ -35,11 +33,11 @@ public partial class RaiseEvent : ForgeEffectComponent
 	[Export]
 	public bool HasMagnitude
 	{
-		get => _hasMagnitude;
+		get;
 
 		set
 		{
-			_hasMagnitude = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}

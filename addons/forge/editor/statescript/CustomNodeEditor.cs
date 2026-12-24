@@ -35,15 +35,6 @@ internal abstract partial class CustomNodeEditor : RefCounted, ISerializationLis
 	private StatescriptGraphNode? _graphNode;
 
 	[NonSerialized]
-	private StatescriptGraph? _graph;
-
-	[NonSerialized]
-	private StatescriptNode? _nodeResource;
-
-	[NonSerialized]
-	private Dictionary<PropertySlotKey, NodeEditorProperty>? _activeResolverEditors;
-
-	[NonSerialized]
 	private Action? _bindingChangedHandler;
 
 	/// <summary>
@@ -71,17 +62,20 @@ internal abstract partial class CustomNodeEditor : RefCounted, ISerializationLis
 	/// <summary>
 	/// Gets the active resolver editors dictionary.
 	/// </summary>
-	protected Dictionary<PropertySlotKey, NodeEditorProperty> ActiveResolverEditors => _activeResolverEditors!;
+	[field: NonSerialized]
+	protected Dictionary<PropertySlotKey, NodeEditorProperty> ActiveResolverEditors { get; private set; } = null!;
 
 	/// <summary>
 	/// Gets the owning graph resource.
 	/// </summary>
-	protected StatescriptGraph Graph => _graph!;
+	[field: NonSerialized]
+	protected StatescriptGraph Graph { get; private set; } = null!;
 
 	/// <summary>
 	/// Gets the node resource.
 	/// </summary>
-	protected StatescriptNode NodeResource => _nodeResource!;
+	[field: NonSerialized]
+	protected StatescriptNode NodeResource { get; private set; } = null!;
 
 	/// <summary>
 	/// Gets the undo/redo manager, if available.
@@ -149,9 +143,9 @@ internal abstract partial class CustomNodeEditor : RefCounted, ISerializationLis
 		Dictionary<PropertySlotKey, NodeEditorProperty> activeResolverEditors)
 	{
 		_graphNode = graphNode;
-		_graph = graph;
-		_nodeResource = nodeResource;
-		_activeResolverEditors = activeResolverEditors;
+		Graph = graph;
+		NodeResource = nodeResource;
+		ActiveResolverEditors = activeResolverEditors;
 	}
 
 	/// <summary>
@@ -167,9 +161,9 @@ internal abstract partial class CustomNodeEditor : RefCounted, ISerializationLis
 
 		_bindingChangedHandler = null;
 		_graphNode = null;
-		_graph = null;
-		_nodeResource = null;
-		_activeResolverEditors = null;
+		Graph = null!;
+		NodeResource = null!;
+		ActiveResolverEditors = null!;
 	}
 
 	/// <summary>

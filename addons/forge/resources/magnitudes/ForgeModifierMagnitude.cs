@@ -14,17 +14,14 @@ namespace Gamesmiths.Forge.Godot.Resources;
 [Icon("uid://cesj1p71jsco5")]
 public partial class ForgeModifierMagnitude : Resource
 {
-	private MagnitudeCalculationType _calculationType;
-	private AttributeCalculationType _attributeCalculationType;
-
 	[Export]
 	public MagnitudeCalculationType CalculationType
 	{
-		get => _calculationType;
+		get;
 
 		set
 		{
-			_calculationType = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -48,11 +45,11 @@ public partial class ForgeModifierMagnitude : Resource
 	[Export]
 	public AttributeCalculationType AttributeCalculationType
 	{
-		get => _attributeCalculationType;
+		get;
 
 		set
 		{
-			_attributeCalculationType = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}

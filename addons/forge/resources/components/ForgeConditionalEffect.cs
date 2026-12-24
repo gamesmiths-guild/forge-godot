@@ -12,9 +12,6 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 [GlobalClass]
 public partial class ForgeConditionalEffect : Resource
 {
-	private bool _removeAllStacks = true;
-	private ConditionalEffectRemovalPolicy _removalPolicy;
-
 	[Export]
 	public ForgeEffectData? EffectData { get; set; }
 
@@ -35,11 +32,11 @@ public partial class ForgeConditionalEffect : Resource
 	[Export]
 	public ConditionalEffectRemovalPolicy RemovalPolicy
 	{
-		get => _removalPolicy;
+		get;
 
 		set
 		{
-			_removalPolicy = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
 	}
@@ -47,14 +44,14 @@ public partial class ForgeConditionalEffect : Resource
 	[Export]
 	public bool RemoveAllStacks
 	{
-		get => _removeAllStacks;
+		get;
 
 		set
 		{
-			_removeAllStacks = value;
+			field = value;
 			NotifyPropertyListChanged();
 		}
-	}
+	} = true;
 
 	[Export(PropertyHint.Range, "1,10,1,or_greater")]
 	public int StacksToRemove { get; set; } = 1;

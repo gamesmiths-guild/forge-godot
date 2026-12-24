@@ -148,10 +148,7 @@ public partial class CameraShakeCueHandler : ForgeCueHandler
 			return;
 		}
 
-		if (camera2D is not null)
-		{
-			camera2D.Offset = offset;
-		}
+		camera2D?.Offset = offset;
 	}
 
 	private bool TryGetCamera(out Camera3D? camera3D, out Camera2D? camera2D)
