@@ -13,7 +13,8 @@ namespace Gamesmiths.Forge.Godot.Tests.Editor;
 
 /// <summary>
 /// Graphs in an editor that isn't at 100%, as on a 4K screen: the nodes follow the display scale, and the graph keeps
-/// their positions and widths at 100%. Before, it kept what showed, so nodes twice as large opened on top of each other.
+/// their positions and widths at 100%. Before, it kept what showed, so nodes twice as large opened on top of each
+/// other.
 /// </summary>
 internal static class EditorScaleTests
 {
