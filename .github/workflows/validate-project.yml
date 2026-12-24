@@ -51,7 +51,10 @@ jobs:
         run: dotnet restore
 
       - name: Build
-        run: dotnet build --no-restore
+        run: dotnet build --no-restore -warnaserror
+
+      - name: Verify formatting
+        run: dotnet format Gamesmiths.Forge.Godot.sln --verify-no-changes --no-restore
 
   smoke:
     name: Godot boot
