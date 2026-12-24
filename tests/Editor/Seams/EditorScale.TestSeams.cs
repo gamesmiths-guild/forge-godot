@@ -3,9 +3,9 @@
 #if TOOLS
 namespace Gamesmiths.Forge.Godot.Editor;
 
-/// <summary>
+/// <content>
 /// Lets the editor test suite run at another display scale, which the editor itself only reads as it starts.
-/// </summary>
+/// </content>
 /// <remarks>
 /// Like the dock's seams, this is a partial of the shipping class that lives under <c>tests/</c>, so it compiles only
 /// for this repository's own Debug builds.

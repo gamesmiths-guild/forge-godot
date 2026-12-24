@@ -8,12 +8,12 @@ using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
-/// <summary>
+/// <content>
 /// Copy Value and Paste Value on input rows, through the Inspector's property clipboard. A scalar constant travels as
 /// its plain value, so it pastes into any input or Inspector property of the same type. Any other binding travels as a
 /// copy of its resolver and pastes only into an input of the same type and shape, since a resolver cannot say what it
 /// produces.
-/// </summary>
+/// </content>
 public partial class StatescriptGraphNode
 {
 	private const string InputIndexMeta = "_forge_input_index";

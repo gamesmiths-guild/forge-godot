@@ -8,9 +8,9 @@ using GodotCollections = Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
-/// <summary>
+/// <content>
 /// Entry points used by the editor test suite to drive the dock the way a user would.
-/// </summary>
+/// </content>
 /// <remarks>
 /// <para>
 /// These exist so the tests exercise the real recording paths - the same methods the UI signals call - rather than a

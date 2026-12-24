@@ -6,10 +6,10 @@ using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
-/// <summary>
+/// <content>
 /// Signal handler helpers used by <see cref="StatescriptEditorControls"/> to keep C# delegates off Godot signals.
 /// Each handler is a <see cref="Node"/> so it can be parented to its owning control and freed automatically.
-/// </summary>
+/// </content>
 /// <remarks>
 /// <para><b>These are connected by method name, never with <c>+=</c>.</b> A C# event connection is a
 /// <c>Delegate::Invoke</c> callable holding a GC handle, and an assembly reload has to take every one of them down and

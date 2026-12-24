@@ -10,9 +10,9 @@ using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Tags;
 
-/// <summary>
+/// <content>
 /// The dock's on-demand search for tag sources the project is not reading yet.
-/// </summary>
+/// </content>
 public partial class TagsEditorDock
 {
 	private static readonly Vector2I _scanDialogSize = new(560, 250);
