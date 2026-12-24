@@ -261,8 +261,8 @@ internal sealed partial class AbilityActivatorResolverEditor : NodeEditorPropert
 			return;
 		}
 
-		List<Func<NodeEditorProperty>> factories = StatescriptResolverRegistry.GetCompatibleFactories(input.ValueType);
-		factories.RemoveAll(factory => !StatescriptResolverRegistry.SupportsScalarValues(factory));
+		List<Func<NodeEditorProperty>> factories =
+			ResolverEditorFactoryCatalog.GetCompatibleFactories(IterationScope, input.ValueType);
 
 		FoldableContainer foldable = InlineConstantSummaryFormatter.BuildColumnedFoldable(
 			_inputsContainer,

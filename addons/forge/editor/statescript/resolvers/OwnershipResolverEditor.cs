@@ -50,8 +50,7 @@ internal sealed partial class OwnershipResolverEditor : NodeEditorProperty
 	{
 		_graph = graph;
 		_onChanged = onChanged;
-		_entityFactories = StatescriptResolverRegistry.GetCompatibleFactories(typeof(IForgeEntity));
-		_entityFactories.RemoveAll(factory => !StatescriptResolverRegistry.SupportsScalarValues(factory));
+		_entityFactories = ResolverEditorFactoryCatalog.GetCompatibleFactories(IterationScope, typeof(IForgeEntity));
 
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		var root = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
