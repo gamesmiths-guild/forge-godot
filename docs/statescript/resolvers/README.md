@@ -45,7 +45,7 @@ These pages cover authoring details that the Godot editor adds on top of the cor
 | [CurveSampleResolver](curve-sample-resolver.md) | `float` | Samples a Godot `Curve` resource at a resolved position. |
 | [EffectContextDataResolver](effect-context-data-resolver.md) | `EffectApplicationContext` | Selects an `IEffectContextDataProvider` to pass custom context data into effect applications. |
 | [EffectQueryMatchResolver](effect-query-match-resolver.md) | `bool` | Matches a full `ForgeEffectQuery` against an active effect handle. |
-| [EffectResolver](effect-resolver.md) | `Effect` | Authors a single `Effect` (effect data + level + ownership) for `ApplyEffectNode` and `EffectNode`. |
+| [EffectResolver](effect-resolver.md) | `Effect` | Authors a single `Effect` (effect data + level + ownership + SetByCaller magnitudes) for `ApplyEffectNode` and `EffectNode`. |
 | [EffectStackDataResolver](effect-stack-data-resolver.md) | `int` | Aggregates stack/instance/level data (dropdown) over active applications of a `ForgeEffectData`. |
 | [EnumConstantResolver](../enums.md#authoring-values-the-enum-resolver) | `int` | Authors an integer constant by picking a member of a `ForgeStatescriptEnum` by name. |
 | [GetAbilityHandleResolver](get-ability-handle-resolver.md) | `AbilityHandle` | Looks up a granted ability by its `ForgeAbilityData` resource (cross-ability queries). |

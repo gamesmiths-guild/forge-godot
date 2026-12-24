@@ -1,10 +1,14 @@
 // Copyright © Gamesmiths Guild.
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Gamesmiths.Forge.Core;
+using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Core.Statescript.Resolvers;
 using Gamesmiths.Forge.Statescript;
 using Gamesmiths.Forge.Statescript.Properties;
+using Gamesmiths.Forge.Tags;
 using Godot;
 using Godot.Collections;
 
@@ -14,8 +18,8 @@ namespace Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers;
 
 /// <summary>
 /// Resolver resource that authors one or more <see cref="Effect"/> instances for a node input. It combines a
-/// <see cref="ForgeEffectData"/> selection with optional nested level and ownership resolvers and binds a core
-/// <see cref="EffectFromDataResolver"/>/<see cref="EffectArrayFromDataResolver"/> at graph-build time.
+/// <see cref="ForgeEffectData"/> selection with optional nested level, ownership and SetByCaller magnitude resolvers
+/// and binds a core <see cref="EffectFromDataResolver"/>/<see cref="EffectArrayFromDataResolver"/> at graph-build time.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -57,6 +61,19 @@ public partial class EffectResolverResource : StatescriptResolverResource
 	public OwnershipResolverResource? Ownership { get; set; }
 
 	/// <summary>
+	/// Gets or sets the identifier tags of the SetByCaller magnitudes set on the effect, parallel to
+	/// <see cref="SetByCallerMagnitudes"/>.
+	/// </summary>
+	[Export]
+	public Array<string> SetByCallerTags { get; set; } = [];
+
+	/// <summary>
+	/// Gets or sets the nested resolver for the magnitude of each tag in <see cref="SetByCallerTags"/>.
+	/// </summary>
+	[Export]
+	public Array<StatescriptResolverResource> SetByCallerMagnitudes { get; set; } = [];
+
+	/// <summary>
 	/// Gets or sets a value indicating whether the effect-data editor section is folded.
 	/// </summary>
 	[Export]
@@ -74,6 +91,12 @@ public partial class EffectResolverResource : StatescriptResolverResource
 	[Export]
 	public bool OwnershipFolded { get; set; }
 
+	/// <summary>
+	/// Gets or sets a value indicating whether the SetByCaller editor section is folded.
+	/// </summary>
+	[Export]
+	public bool SetByCallerFolded { get; set; } = true;
+
 	/// <inheritdoc/>
 	public override void BindInput(Graph graph, ForgeNode runtimeNode, string nodeId, byte index)
 	{
@@ -85,7 +108,11 @@ public partial class EffectResolverResource : StatescriptResolverResource
 		{
 			graph.VariableDefinitions.DefineObjectArrayProperty(
 				propertyName,
-				new ForgeEffectArrayResolver(BuildEffectResources(), levelResolver, ownershipResolver));
+				new ForgeEffectArrayResolver(
+					BuildEffectResources(),
+					levelResolver,
+					ownershipResolver,
+					BuildSetByCallerMagnitudes(graph)));
 			runtimeNode.BindInput(index, propertyName);
 			return;
 		}
@@ -97,7 +124,7 @@ public partial class EffectResolverResource : StatescriptResolverResource
 
 		graph.VariableDefinitions.DefineObjectProperty(
 			propertyName,
-			new ForgeEffectResolver(Effect, levelResolver, ownershipResolver));
+			new ForgeEffectResolver(Effect, levelResolver, ownershipResolver, BuildSetByCallerMagnitudes(graph)));
 		runtimeNode.BindInput(index, propertyName);
 	}
 
@@ -113,7 +140,11 @@ public partial class EffectResolverResource : StatescriptResolverResource
 
 		IPropertyResolver? levelResolver = LevelResolver?.BuildResolver(graph);
 		OwnershipResolver? ownershipResolver = Ownership?.BuildOwnershipResolver(graph);
-		objectResolver = new ForgeEffectResolver(Effect, levelResolver, ownershipResolver);
+		objectResolver = new ForgeEffectResolver(
+			Effect,
+			levelResolver,
+			ownershipResolver,
+			BuildSetByCallerMagnitudes(graph));
 		return true;
 	}
 
@@ -133,7 +164,11 @@ public partial class EffectResolverResource : StatescriptResolverResource
 
 		IPropertyResolver? levelResolver = LevelResolver?.BuildResolver(graph);
 		OwnershipResolver? ownershipResolver = Ownership?.BuildOwnershipResolver(graph);
-		objectArrayResolver = new ForgeEffectArrayResolver(BuildEffectResources(), levelResolver, ownershipResolver);
+		objectArrayResolver = new ForgeEffectArrayResolver(
+			BuildEffectResources(),
+			levelResolver,
+			ownershipResolver,
+			BuildSetByCallerMagnitudes(graph));
 		return true;
 	}
 
@@ -150,5 +185,27 @@ public partial class EffectResolverResource : StatescriptResolverResource
 		}
 
 		return effectResources;
+	}
+
+	// The tags are requested on first use, so editor-time graph builds never touch the runtime tags manager.
+	private Lazy<IReadOnlyList<KeyValuePair<Tag, IPropertyResolver>>> BuildSetByCallerMagnitudes(Graph graph)
+	{
+		var magnitudes = new List<(string Tag, IPropertyResolver Resolver)>(SetByCallerTags.Count);
+
+		for (int i = 0; i < SetByCallerTags.Count && i < SetByCallerMagnitudes.Count; i++)
+		{
+			if (!string.IsNullOrEmpty(SetByCallerTags[i])
+				&& SetByCallerMagnitudes[i] is StatescriptResolverResource magnitude)
+			{
+				magnitudes.Add((SetByCallerTags[i], magnitude.BuildResolver(graph)));
+			}
+		}
+
+		return new(() =>
+		[
+			.. magnitudes.Select(x => KeyValuePair.Create(
+				Tag.RequestTag(ForgeManagers.Instance.TagsManager, x.Tag),
+				x.Resolver)),
+		]);
 	}
 }
