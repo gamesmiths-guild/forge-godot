@@ -122,6 +122,50 @@ internal static class EditorScaleTests
 		context.Dock.CloseCurrentTab();
 	}
 
+	/// <summary>
+	/// A tab left at 200% comes back at 100% on the same part of the graph. The nodes were saved at 100% but the scroll
+	/// offset as it showed, so the graph came back looking elsewhere.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void A_tab_comes_back_on_the_same_part_of_the_graph(EditorTestContext context)
+	{
+		const string path = "user://forge_editor_tests_scrolled.tres";
+
+		// The graph edit only scrolls as far as its nodes reach.
+		var graph = new StatescriptGraph { StatescriptName = "Scrolled" };
+		graph.EnsureEntryNode();
+		graph.Nodes[0].PositionOffset = new Vector2(2000, 2000);
+		ResourceSaver.Save(graph, path);
+
+		// As at startup, the dock restores into no tabs at all.
+		while (context.Dock.CurrentGraph is not null)
+		{
+			context.Dock.CloseCurrentTab();
+		}
+
+		EditorScale.TestOnlyScale = 2f;
+		Restore();
+		context.Dock.TestOnlyScrollOffset = new Vector2(1800, 600);
+		context.Dock.GetViewStates(out Vector2[] scrollOffsets, out float[] zooms);
+		context.Dock.CloseCurrentTab();
+
+		EditorScale.TestOnlyScale = 1f;
+		Restore(scrollOffsets, zooms);
+
+		context.Dock.TestOnlyScrollOffset.Should().Be(new Vector2(900, 300));
+
+		context.Dock.CloseCurrentTab();
+
+		void Restore(Vector2[]? scrollOffsets = null, float[]? zooms = null)
+		{
+			context.Dock.RestoreFromPaths([path], activeIndex: 0, scrollOffsets: scrollOffsets, zooms: zooms);
+
+			// The dock scrolls on the frame after the graph opens.
+			context.Dock.GetTree().EmitSignal(SceneTree.SignalName.ProcessFrame);
+		}
+	}
+
 	private static float SavedWidth(StatescriptNode node)
 	{
 		return node.CustomData[StatescriptGraphNode.CustomWidthKey].AsSingle();

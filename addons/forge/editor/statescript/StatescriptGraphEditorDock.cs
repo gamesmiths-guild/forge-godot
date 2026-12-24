@@ -348,7 +348,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	{
 		if (CurrentGraph is not null && _graphEdit is not null)
 		{
-			CurrentGraph.ScrollOffset = _graphEdit.ScrollOffset;
+			CurrentGraph.ScrollOffset = EditorScale.Remove(_graphEdit.ScrollOffset);
 			CurrentGraph.Zoom = _graphEdit.Zoom;
 		}
 
@@ -373,7 +373,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		if (CurrentGraph is not null)
 		{
-			CurrentGraph.ScrollOffset = _graphEdit.ScrollOffset;
+			CurrentGraph.ScrollOffset = EditorScale.Remove(_graphEdit.ScrollOffset);
 			CurrentGraph.Zoom = _graphEdit.Zoom;
 		}
 
@@ -1102,7 +1102,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		_isLoadingGraph = wasLoading;
 
-		_ = ApplyScrollNextFrame(graph.ScrollOffset);
+		_ = ApplyScrollNextFrame(EditorScale.Apply(graph.ScrollOffset));
 	}
 
 	private async Task ApplyScrollNextFrame(Vector2 offset)
@@ -1321,7 +1321,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		StatescriptGraph graph = _openTabs[tabIndex].GraphResource;
 
-		graph.ScrollOffset = _graphEdit.ScrollOffset;
+		graph.ScrollOffset = EditorScale.Remove(_graphEdit.ScrollOffset);
 		graph.Zoom = _graphEdit.Zoom;
 
 		SyncVisualNodePositionsToGraph();

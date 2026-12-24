@@ -29,6 +29,15 @@ namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 public partial class StatescriptGraphEditorDock
 {
 	/// <summary>
+	/// Gets or sets where the graph edit is scrolled to, as panning does.
+	/// </summary>
+	internal Vector2 TestOnlyScrollOffset
+	{
+		get => _graphEdit!.ScrollOffset;
+		set => _graphEdit!.ScrollOffset = value;
+	}
+
+	/// <summary>
 	/// Adds a node at the origin, as the add-node dialog does.
 	/// </summary>
 	/// <param name="title">The node's title.</param>
