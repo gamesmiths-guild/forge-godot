@@ -195,7 +195,7 @@ public partial class StatescriptGraphEditorDock
 
 		if (_graphEdit is not null)
 		{
-			graph.ScrollOffset = _graphEdit.ScrollOffset;
+			graph.ScrollOffset = EditorScale.Remove(_graphEdit.ScrollOffset);
 			graph.Zoom = _graphEdit.Zoom;
 			SyncVisualNodePositionsToGraph();
 			SyncConnectionsToCurrentGraph();
@@ -232,7 +232,7 @@ public partial class StatescriptGraphEditorDock
 			return;
 		}
 
-		graph.ScrollOffset = _graphEdit.ScrollOffset;
+		graph.ScrollOffset = EditorScale.Remove(_graphEdit.ScrollOffset);
 		graph.Zoom = _graphEdit.Zoom;
 		SyncVisualNodePositionsToGraph();
 		SyncConnectionsToCurrentGraph();

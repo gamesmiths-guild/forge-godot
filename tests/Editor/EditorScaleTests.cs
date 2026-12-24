@@ -167,6 +167,40 @@ internal static class EditorScaleTests
 		}
 	}
 
+	/// <summary>
+	/// Saving at 200% keeps the view, and a copy saved under another name opens on the same part of the graph. Both
+	/// kept the scroll offset as it showed, so the next time the graph loaded it was scaled again.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void Saving_keeps_the_view(EditorTestContext context)
+	{
+		const string path = "user://forge_editor_tests_saved_view.tres";
+
+		EditorScale.TestOnlyScale = 2f;
+
+		StatescriptGraph graph = context.OpenNewGraph();
+		context.Dock.TestOnlyMoveNode(graph.Nodes[0].NodeId, new Vector2(4000, 4000));
+		context.Dock.TestOnlyScrollOffset = new Vector2(1800, 600);
+
+		// A graph without a file goes from Save to the Save As dialog.
+		context.Dock.TestOnlyPressFileMenu(2);
+
+		graph.ScrollOffset.Should().Be(new Vector2(900, 300), "Save keeps the offset at 100%");
+
+		EditorFileDialog dialog = context.Dock.GetChildren().OfType<EditorFileDialog>().Last();
+		dialog.EmitSignal(FileDialog.SignalName.FileSelected, path);
+		dialog.Free();
+
+		// The dock scrolls on the frame after the graph opens.
+		context.Dock.GetTree().EmitSignal(SceneTree.SignalName.ProcessFrame);
+
+		context.Dock.CurrentGraph!.ResourcePath.Should().Be(path);
+		context.Dock.TestOnlyScrollOffset.Should().Be(new Vector2(1800, 600), "the copy opens where the original was");
+
+		context.Dock.CloseCurrentTab();
+	}
+
 	private static float SavedWidth(StatescriptNode node)
 	{
 		return node.CustomData[StatescriptGraphNode.CustomWidthKey].AsSingle();
