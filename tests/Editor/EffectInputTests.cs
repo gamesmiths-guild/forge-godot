@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Editor.Statescript;
 using Gamesmiths.Forge.Godot.Editor.Statescript.Resolvers;
 using Gamesmiths.Forge.Godot.Resources.Statescript;
@@ -20,6 +21,7 @@ namespace Gamesmiths.Forge.Godot.Tests.Editor;
 internal static class EffectInputTests
 {
 	private const int EffectInput = 0;
+	private const int ContextDataInput = 2;
 
 	/// <summary>
 	/// The Effect input keeps the SetByCaller magnitudes it was saved with.
@@ -40,6 +42,40 @@ internal static class EffectInputTests
 		saved.SetByCallerTags.Should().ContainSingle().Which.Should().Be("set_by_caller.damage");
 		saved.SetByCallerMagnitudes.Should().ContainSingle()
 			.Which.Should().BeOfType<AbilityMagnitudeResolverResource>();
+	}
+
+	/// <summary>
+	/// The Context Data input is built once per target, so its values can read that target as the current element.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void Context_data_can_read_the_target(EditorTestContext context)
+	{
+		EffectContextDataResolverResource saved =
+			OpenAndSave<EffectContextDataResolverEditor, EffectContextDataResolverResource>(
+				context,
+				ContextDataInput,
+				new EffectContextDataResolverResource
+				{
+					ProviderClassName = typeof(FloatContextDataProvider).FullName!,
+					InputNames = [FloatContextDataProvider.ValueInput],
+					InputResolvers =
+					[
+						new DistanceResolverResource
+						{
+							Left = new EntityPosition3DResolverResource(),
+							Right = new EntityPosition3DResolverResource
+							{
+								EntityResolver = new ElementEntityResolverResource(),
+							},
+						},
+					],
+				});
+
+		DistanceResolverResource distance = saved.InputResolvers.Should().ContainSingle()
+			.Which.Should().BeOfType<DistanceResolverResource>().Subject;
+		distance.Right.Should().BeOfType<EntityPosition3DResolverResource>()
+			.Which.EntityResolver.Should().BeOfType<ElementEntityResolverResource>();
 	}
 
 	private static TResource OpenAndSave<TEditor, TResource>(

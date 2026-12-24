@@ -13,7 +13,7 @@ Use the core Forge docs for runtime behavior and lifecycle details. This page co
 - To reuse a single effect instance, store it once with a `SetVariable` node and re-read it on the `Effect` input through the **Variable** resolver bound to an `Effect`-typed variable.
 - The input-row shape toggle switches the `Effect` binding between **single** and **array** mode.
 - The `Target` input uses the standard entity resolver flow and also supports single or array bindings.
-- The optional `Context Data` input is authored through [EffectContextDataResolver](../resolvers/effect-context-data-resolver.md). Pick a provider from the dropdown to pass custom data through the effect pipeline, or leave it on **(None)** to apply effects without context data.
+- The optional `Context Data` input is authored through [EffectContextDataResolver](../resolvers/effect-context-data-resolver.md). Pick a provider from the dropdown to pass custom data through the effect pipeline, or leave it on **(None)** to apply effects without context data. It is worked out for each target and can read it through **Element Entity**.
 - The optional **Active Effect** output writes the produced `ActiveEffectHandle`(s) to a graph variable on activation, with the same input-following shape and `Active Effect`-variable filtering as [ApplyEffectNode](apply-effect-node.md).
 - The node follows the same effect/entity cross-product authoring flow as [ApplyEffectNode](apply-effect-node.md).
 - The node deactivates itself automatically once every applied non-instant effect ended or was removed elsewhere. If every applied effect is instant, it deactivates in the same frame.
