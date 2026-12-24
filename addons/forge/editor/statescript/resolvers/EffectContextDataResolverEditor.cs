@@ -259,8 +259,9 @@ internal sealed partial class EffectContextDataResolverEditor : NodeEditorProper
 			return;
 		}
 
-		List<Func<NodeEditorProperty>> factories = StatescriptResolverRegistry.GetCompatibleFactories(input.ValueType);
-		factories.RemoveAll(factory => !StatescriptResolverRegistry.SupportsScalarValues(factory));
+		// The context is built once per target, so its inputs can read that target as the current element.
+		List<Func<NodeEditorProperty>> factories =
+			ResolverEditorFactoryCatalog.GetCompatibleFactories(iterationScope: true, input.ValueType);
 
 		FoldableContainer foldable = InlineConstantSummaryFormatter.BuildColumnedFoldable(
 			_inputsContainer,

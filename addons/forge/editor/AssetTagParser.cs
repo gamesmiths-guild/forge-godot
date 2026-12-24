@@ -167,6 +167,7 @@ internal static class AssetTagParser
 				ResolveInitialLocation(section, sectionId, ownerName, propertyName),
 				descriptor.IsList,
 				line.Contains(TypedArrayPrefix, StringComparison.Ordinal),
+				descriptor.KeepsPositions,
 				tags));
 
 			return;

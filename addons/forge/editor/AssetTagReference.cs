@@ -14,6 +14,9 @@ namespace Gamesmiths.Forge.Godot.Editor;
 /// Whether the list was written as <c>Array[String]([...])</c> rather than a bare <c>[...]</c>. Godot writes either
 /// depending on the file, and rewriting a line in the other form would churn the diff for no reason.
 /// </param>
+/// <param name="KeepsPositions">
+/// Whether an unregistered tag in the list leaves an empty entry behind, so the rest keep their positions.
+/// </param>
 /// <param name="Tags">The tags the property currently declares.</param>
 internal sealed record AssetTagReference(
 	int LineIndex,
@@ -21,5 +24,6 @@ internal sealed record AssetTagReference(
 	string Location,
 	bool IsContainer,
 	bool UsesTypedArray,
+	bool KeepsPositions,
 	string[] Tags);
 #endif

@@ -18,9 +18,14 @@ namespace Gamesmiths.Forge.Godot.Editor;
 /// type that user scripts derive from, where the script written into the scene is the user's own and cannot be known
 /// in advance - so the property name is all there is to match on.
 /// </param>
+/// <param name="KeepsPositions">
+/// Whether each key of a list belongs to the value at the same position in another property, so a repair empties a key
+/// instead of removing it.
+/// </param>
 internal readonly record struct TagPropertyDescriptor(
 	ScriptIdentity Script,
 	string PropertyName,
 	bool IsList,
-	bool OnNodes);
+	bool OnNodes,
+	bool KeepsPositions = false);
 #endif

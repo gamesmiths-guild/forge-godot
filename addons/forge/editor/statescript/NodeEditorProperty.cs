@@ -73,15 +73,15 @@ internal abstract partial class NodeEditorProperty : PanelContainer
 
 	/// <summary>
 	/// Gets a value indicating whether this editor only makes sense inside an array operation's per-element (lambda)
-	/// operand — e.g. the element resolvers that read the iterated value. Such editors are hidden from resolver
-	/// dropdowns outside iteration scope.
+	/// operand or an effect's per-target context data — e.g. the element resolvers that read the iterated value. Such
+	/// editors are hidden from resolver dropdowns outside iteration scope.
 	/// </summary>
 	public virtual bool RequiresIterationScope => false;
 
 	/// <summary>
-	/// Gets or sets a value indicating whether this editor sits inside an array operation's per-element (lambda)
-	/// operand subtree. Assigned when the editor is created and propagated to child editors so iteration-scoped
-	/// resolvers stay available at any nesting depth.
+	/// Gets or sets a value indicating whether this editor sits inside the subtree of an array operation's per-element
+	/// (lambda) operand or of an effect's per-target context data. Assigned when the editor is created and propagated
+	/// to child editors so iteration-scoped resolvers stay available at any nesting depth.
 	/// </summary>
 	internal bool IterationScope { get; set; }
 

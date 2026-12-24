@@ -33,11 +33,13 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 	private FoldableContainer? _effectDataFoldable;
 	private FoldableContainer? _levelFoldable;
 	private FoldableContainer? _ownershipFoldable;
+	private FoldableContainer? _setByCallerFoldable;
 	private VBoxContainer? _effectContainer;
 	private OptionButton? _levelResolverDropdown;
 	private VBoxContainer? _levelEditorContainer;
 	private NodeEditorProperty? _levelEditor;
 	private OwnershipResolverEditor? _ownershipEditor;
+	private SetByCallerMagnitudesEditor? _setByCallerEditor;
 
 	/// <inheritdoc/>
 	public override string DisplayName => "Constant";
@@ -117,6 +119,16 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 		_ownershipEditor.LayoutSizeChanged += RaiseLayoutSizeChanged;
 		_ownershipFoldable.AddChild(_ownershipEditor);
 
+		// SetByCaller section.
+		_setByCallerFoldable = InlineConstantSummaryFormatter.BuildColumnedFoldable(
+			root,
+			"SetByCaller:",
+			resolver?.SetByCallerFolded ?? true);
+		_setByCallerFoldable.FoldingChanged += OnFoldableChanged;
+		_setByCallerEditor = new SetByCallerMagnitudesEditor();
+		_setByCallerEditor.Initialize(graph, resolver, OnNestedChanged, RaiseLayoutSizeChanged, IterationScope);
+		_setByCallerFoldable.AddChild(_setByCallerEditor);
+
 		UpdateFoldableTitles();
 	}
 
@@ -129,6 +141,7 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 			EffectDataFolded = _effectDataFoldable?.Folded ?? false,
 			LevelFolded = _levelFoldable?.Folded ?? false,
 			OwnershipFolded = _ownershipFoldable?.Folded ?? false,
+			SetByCallerFolded = _setByCallerFoldable?.Folded ?? true,
 		};
 
 		if (_isArray)
@@ -164,6 +177,8 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 			resolver.Ownership = ownershipProperty.Resolver as OwnershipResolverResource;
 		}
 
+		_setByCallerEditor?.SaveTo(resolver);
+
 		property.Resolver = resolver;
 	}
 
@@ -181,14 +196,17 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 		_onChanged = null;
 		_levelEditor?.ClearCallbacks();
 		_ownershipEditor?.ClearCallbacks();
+		_setByCallerEditor?.ClearCallbacks();
 		_effectDataFoldable = null;
 		_levelFoldable = null;
 		_ownershipFoldable = null;
+		_setByCallerFoldable = null;
 		_effectContainer = null;
 		_levelResolverDropdown = null;
 		_levelEditorContainer = null;
 		_levelEditor = null;
 		_ownershipEditor = null;
+		_setByCallerEditor = null;
 	}
 
 	private static EditorResourcePicker CreateEffectPicker(
@@ -343,6 +361,15 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 		if (_ownershipFoldable is not null)
 		{
 			InlineConstantSummaryFormatter.ApplyFoldableTitle("Ownership:", _ownershipFoldable, _ownershipEditor);
+		}
+
+		if (_setByCallerFoldable is not null)
+		{
+			InlineConstantSummaryFormatter.ApplyFoldableTitle(
+				"SetByCaller:",
+				_setByCallerFoldable,
+				_setByCallerEditor?.GetSummary(),
+				InlineSummaryBadgeKind.Resolver);
 		}
 	}
 

@@ -18,7 +18,7 @@ Operations that evaluate an expression per element expose that expression as a n
 - **Key** - `Order By` (a numeric sort key).
 - **Project** - `Select` (the projected value).
 
-Inside these operands, and only there, the editor unlocks the **element resolvers** that stand in for the current element (the "lambda parameter"). They stay available at any nesting depth, so a `Comparison` or math resolver built inside a predicate can still read the element.
+Inside these operands, the editor unlocks the **element resolvers** that stand in for the current element (the "lambda parameter"). An effect's [context data](effect-context-data-resolver.md) has them too: there, the current element is the target. They stay available at any nesting depth, so a `Comparison` or math resolver built inside a predicate can still read the element.
 
 | Resolver | Reads | Notes |
 |----------|-------|-------|
@@ -26,7 +26,7 @@ Inside these operands, and only there, the editor unlocks the **element resolver
 | **Element Entity** | the current entity element | Is itself an entity resolver, so it feeds `Attribute`, `Tag Query`, `Is Valid`, etc.; e.g. sort by the iterated entity's health. |
 | **Element Index** | the current element's zero-based index | For index-aware predicates/projections. |
 
-The **Entity** dropdown on entity-aware resolvers (`Attribute`, `Is Valid`, `Same Entity`, `Contains Entity`, ...) also gains an **Element** option, enabled only inside a lambda operand.
+The **Entity** dropdown on entity-aware resolvers (`Attribute`, `Is Valid`, `Same Entity`, `Contains Entity`, ...) also gains the **Element Entity** option there.
 
 ### Value lane vs. object lane
 

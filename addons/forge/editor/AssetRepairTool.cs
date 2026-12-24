@@ -69,6 +69,10 @@ public partial class AssetRepairTool : EditorPlugin
 			Describe("TagResolverResource", string.Empty, "Tags", isList: true),
 			Describe("SetByCallerMagnitudeResolverResource", string.Empty, "IdentifierTag", isList: false),
 			Describe("AbilityCooldownResolverResource", string.Empty, "CooldownTag", isList: false),
+			Describe("EffectResolverResource", string.Empty, "SetByCallerTags", isList: true) with
+			{
+				KeepsPositions = true,
+			},
 
 			// ForgeCueHandler is a node type users derive from, so the script written into a scene is their own and
 			// cannot be resolved in advance. The property name is distinctive enough to match on by itself.
@@ -145,14 +149,19 @@ public partial class AssetRepairTool : EditorPlugin
 
 		foreach (AssetTagReference reference in references)
 		{
-			string[] kept = [.. reference.Tags.Where(tag => IsRegistered(tagsManager, tag))];
+			string[] kept =
+			[
+				.. reference.KeepsPositions
+					? reference.Tags.Select(tag => IsRegistered(tagsManager, tag) ? tag : string.Empty)
+					: reference.Tags.Where(tag => IsRegistered(tagsManager, tag)),
+			];
 
 			foreach (string tag in reference.Tags.Where(tag => !IsRegistered(tagsManager, tag)))
 			{
 				assetFindings.Add(new RepairFinding(assetPath, reference.Location, tag));
 			}
 
-			if (!applyChanges || kept.Length == reference.Tags.Length)
+			if (!applyChanges || kept.SequenceEqual(reference.Tags))
 			{
 				continue;
 			}

@@ -640,7 +640,7 @@ public sealed class DamageContextProvider : EffectContextDataProvider<DamageCont
 Once defined:
 
 1. The provider appears automatically in the **Context Data** input dropdown on `ApplyEffectNode` and `EffectNode`.
-2. Select it to wrap the provider's value in an `EffectApplicationContext` that is passed to every application; leave the dropdown on **(None)** to apply effects without context data.
+2. Select it to wrap the provider's value in an `EffectApplicationContext` that is passed to the effects, built once for each target; leave the dropdown on **(None)** to apply effects without context data.
 3. At runtime, calculators and executions read the value through `EffectEvaluatedData.TryGetContextData<DamageContext>`.
 
 ### Authored inputs
@@ -662,7 +662,7 @@ public sealed class DirectionContextProvider : EffectContextDataProvider<Directi
 }
 ```
 
-Selecting `DirectionContextProvider` shows a **Direction** section with a Vector3 resolver (constant, variable, activation data, ...). Input value types must be supported by `Variant128`. Note that graph values use `System.Numerics` math types, so convert to Godot's (`new Vector3(v.X, v.Y, v.Z)`) when your `TData` stores Godot types.
+Selecting `DirectionContextProvider` shows a **Direction** section with a Vector3 resolver (constant, variable, activation data, ...). Its nested resolvers can read the target the data is for through **Element Entity**. Input value types must be supported by `Variant128`. Note that graph values use `System.Numerics` math types, so convert to Godot's (`new Vector3(v.X, v.Y, v.Z)`) when your `TData` stores Godot types.
 
 Providers are discovered via reflection and shared as cached instances, so keep them stateless. Build everything fresh from the supplied `GraphContext` and `EffectContextDataInputs` inside `CreateData`. See [EffectContextDataResolver](../resolvers/effect-context-data-resolver.md).
 
