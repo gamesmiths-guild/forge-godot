@@ -8,6 +8,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://d2rswwt7gmvn")]
 public partial class AttributeAccumulator : ForgeEffectComponent
 {
 	[Export]

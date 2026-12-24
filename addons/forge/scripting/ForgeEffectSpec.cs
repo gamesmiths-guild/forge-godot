@@ -13,6 +13,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// to any number of entities.
 /// </summary>
 [GlobalClass]
+[Icon("uid://obsk7rrtq1xd")]
 public partial class ForgeEffectSpec : RefCounted
 {
 	public GodotObject? Owner => ScriptValues.ToObject(Effect.Ownership.Owner);

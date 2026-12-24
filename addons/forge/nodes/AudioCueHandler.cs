@@ -21,6 +21,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// with the target.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://b1sprhd6yyhj")]
 public partial class AudioCueHandler : ForgeCueHandler
 {
 	// How many sounds a created player can have in the air at once. Godot's default of one would make a second execute

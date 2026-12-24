@@ -36,7 +36,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// must hit divided by the physics tick.</para>
 /// </remarks>
 [GlobalClass]
-[Icon("uid://tbuwwf03ikr3")]
+[Icon("uid://ljqo4o0nvkcl")]
 public partial class ForgeProjectile3D : Area3D, IInstantiationReceiver
 {
 	private readonly HashSet<IForgeEntity> _alreadyHit = [];

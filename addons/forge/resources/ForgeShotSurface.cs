@@ -14,6 +14,7 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://dj4jfv3x22kqr")]
 public partial class ForgeShotSurface : Resource
 {
 	/// <summary>

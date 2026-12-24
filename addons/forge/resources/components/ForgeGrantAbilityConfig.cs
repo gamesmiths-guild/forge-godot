@@ -12,6 +12,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://dvttxj4o2u2gm")]
 public partial class ForgeGrantAbilityConfig : Resource
 {
 	[Export]

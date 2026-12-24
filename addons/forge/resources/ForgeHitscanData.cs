@@ -21,6 +21,7 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://na6t0tcdoqk4")]
 public partial class ForgeHitscanData : Resource
 {
 	/// <summary>

@@ -7,6 +7,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://ddg7u4iilpiqn")]
 public partial class CancelAbilityTags : ForgeEffectComponent
 {
 	[Export]

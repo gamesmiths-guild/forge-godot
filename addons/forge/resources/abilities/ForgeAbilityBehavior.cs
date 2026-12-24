@@ -8,7 +8,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Abilities;
 
 [Tool]
 [GlobalClass]
-[Icon("uid://bcx7anhepqfmd")]
+[Icon("uid://dyh7auj2blvkl")]
 public abstract partial class ForgeAbilityBehavior : Resource
 {
 	public abstract IAbilityBehavior GetBehavior();

@@ -9,6 +9,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://d1nnqylupl6wp")]
 public partial class Immunity : ForgeEffectComponent
 {
 	[Export]

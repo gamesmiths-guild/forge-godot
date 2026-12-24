@@ -8,6 +8,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://3fyow7meedlh")]
 public partial class AttributeRequirements : ForgeEffectComponent
 {
 	[ExportGroup("Application Requirements")]

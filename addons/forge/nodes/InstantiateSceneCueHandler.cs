@@ -21,6 +21,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// scene that ends on its own - a one-shot emitter with a self-freeing timer - needs none.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://dgm0jfms8lkob")]
 public partial class InstantiateSceneCueHandler : ForgeCueHandler
 {
 	/// <summary>

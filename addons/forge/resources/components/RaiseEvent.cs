@@ -9,6 +9,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://dyfi3wdnu3llk")]
 #pragma warning disable CA1716 // Identifiers should not match keywords
 public partial class RaiseEvent : ForgeEffectComponent
 #pragma warning restore CA1716 // Identifiers should not match keywords

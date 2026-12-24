@@ -16,6 +16,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Attributes;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://c78cte75gqea0")]
 public partial class ForgeAttributeSetDefinition : Resource
 {
 	/// <summary>

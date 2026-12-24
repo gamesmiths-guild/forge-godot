@@ -10,6 +10,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://cndxi44jxffkc")]
 public partial class RemoveOther : ForgeEffectComponent
 {
 	[Export]

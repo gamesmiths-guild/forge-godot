@@ -1,4 +1,5 @@
 @abstract
+@icon("uid://buk4ry14t5rab")
 class_name ForgeAbilityScript
 extends Resource
 ## An ability behavior written in GDScript.

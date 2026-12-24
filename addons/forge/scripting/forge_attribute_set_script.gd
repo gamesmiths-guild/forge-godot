@@ -1,4 +1,5 @@
 @abstract
+@icon("uid://c78cte75gqea0")
 class_name ForgeAttributeSetScript
 extends Resource
 ## Code for an attribute set built from a [ForgeAttributeSetDefinition], written in GDScript.

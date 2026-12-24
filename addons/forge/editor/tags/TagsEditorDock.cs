@@ -103,7 +103,7 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 	{
 		Name = "Tags";
 		Title = "Tags";
-		DockIcon = GD.Load<Texture2D>("uid://cu6ncpuumjo20");
+		DockIcon = GD.Load<Texture2D>("uid://vsfdeevye6jm");
 		DefaultSlot = DockSlot.RightUl;
 	}
 
@@ -309,7 +309,7 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 		_upIcon = theme.GetIcon("ArrowUp", "EditorIcons");
 		_downIcon = theme.GetIcon("ArrowDown", "EditorIcons");
 		_revealIcon = theme.GetIcon("Filesystem", "EditorIcons");
-		_sourceIcon = theme.GetIcon("ResourcePreloader", "EditorIcons");
+		_sourceIcon = GD.Load<Texture2D>("uid://c1qxn8vhaw3md");
 		_boldFont = theme.GetFont("bold", "EditorFonts");
 	}
 
