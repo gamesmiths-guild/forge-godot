@@ -29,5 +29,30 @@ internal sealed partial class StatescriptVariablePanel
 			SetVariableValue(variable, value);
 		}
 	}
+
+	/// <summary>
+	/// Presses a variable's name button, which selects it.
+	/// </summary>
+	/// <param name="variableName">The variable to select.</param>
+	internal void TestOnlySelectVariable(string variableName)
+	{
+		_variableList!.FindChildren("*", owned: false).OfType<Button>()
+			.Single(x => x.HasMeta(VariableNameButtonMetaKey)
+				&& x.GetMeta(VariableNameButtonMetaKey).AsString() == variableName)
+			.ButtonPressed = true;
+	}
+
+	/// <summary>
+	/// Presses a variable's remove button.
+	/// </summary>
+	/// <param name="variableName">The variable to remove.</param>
+	internal void TestOnlyRemoveVariable(string variableName)
+	{
+		int index = _graph!.Variables.ToList().FindIndex(x => x.VariableName == variableName);
+
+		_variableList!.FindChildren("*", owned: false).OfType<Button>()
+			.Single(x => x.HasMeta(VariableIndexMetaKey) && x.GetMeta(VariableIndexMetaKey).AsInt32() == index)
+			.EmitSignal(BaseButton.SignalName.Pressed);
+	}
 }
 #endif

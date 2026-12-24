@@ -1535,17 +1535,15 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 		}
 	}
 
-	private void OnGraphVariablesChanged()
+	private void OnGraphVariablesChanged(StatescriptGraph graph)
 	{
-		StatescriptGraph? graph = CurrentGraph;
-		if (graph is null)
-		{
-			return;
-		}
-
 		graph.EmitChanged();
 		InvalidateCachedGraphVisuals(graph);
-		LoadGraphIntoEditor(graph);
+
+		if (graph == CurrentGraph)
+		{
+			LoadGraphIntoEditor(graph);
+		}
 	}
 
 	private void OnVariableUndoRedoPerformed()

@@ -211,6 +211,26 @@ public partial class StatescriptGraphEditorDock
 	}
 
 	/// <summary>
+	/// Selects a graph variable in the variables panel, as its name button does.
+	/// </summary>
+	/// <param name="variableName">The variable to select.</param>
+	internal void TestOnlySelectVariable(string variableName)
+	{
+		EnsureVariablesPanelVisible();
+		_variablePanel?.TestOnlySelectVariable(variableName);
+	}
+
+	/// <summary>
+	/// Removes a graph variable in the variables panel, as its remove button does.
+	/// </summary>
+	/// <param name="variableName">The variable to remove.</param>
+	internal void TestOnlyRemoveVariable(string variableName)
+	{
+		EnsureVariablesPanelVisible();
+		_variablePanel?.TestOnlyRemoveVariable(variableName);
+	}
+
+	/// <summary>
 	/// Goes through an assembly reload's steps on the dock: serialize, deserialize, then the tab restore the reload
 	/// defers to the next frame, run at once.
 	/// </summary>

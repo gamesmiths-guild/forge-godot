@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using Gamesmiths.Forge.Godot.Resources.Statescript;
-using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
@@ -49,9 +48,9 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 	private bool _signalsConnected;
 
 	/// <summary>
-	/// Raised when any variable is added, removed, or its value changes.
+	/// Raised with the graph whose variables were added or removed.
 	/// </summary>
-	public event Action? VariablesChanged;
+	public event Action<StatescriptGraph>? VariablesChanged;
 
 	/// <summary>
 	/// Raised when an undo/redo action modifies the variable panel, so the dock can auto-expand it.
@@ -601,30 +600,16 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 			undo =>
 			{
 				undo.AddDoMethod(this, MethodName.DoRemoveVariable, _graph, variable, index);
-				undo.AddUndoMethod(this, MethodName.UndoRemoveVariable, _graph, variable, index);
+				undo.AddUndoMethod(
+					this,
+					MethodName.UndoRemoveVariable,
+					_graph,
+					variable,
+					index,
+					VariableReferences.Find(_graph, variable.VariableName));
 			},
 			execute: true,
 			fallback: () => DoRemoveVariable(_graph, variable, index));
-	}
-
-	private void ClearReferencesToVariable(string variableName)
-	{
-		if (_graph is null)
-		{
-			return;
-		}
-
-		foreach (StatescriptNode node in _graph.Nodes)
-		{
-			foreach (StatescriptNodeProperty binding in node.PropertyBindings)
-			{
-				if (binding.Resolver is VariableResolverResource varRes
-					&& varRes.VariableName == variableName)
-				{
-					varRes.VariableName = string.Empty;
-				}
-			}
-		}
 	}
 
 	private string GenerateUniqueName()
