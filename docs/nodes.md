@@ -357,7 +357,7 @@ Hosts or joins a networked session over Godot's high-level multiplayer, on ENet,
 - `LeadMarginTicks` (int): How many ticks beyond a round trip a client runs ahead of the server. The default is 2.
 - `LeadToleranceTicks` (int): How far a client's clock may drift from its target, in ticks, before it's steered toward it. The default is 1.
 - `BodyPositionSteps`, `BodyVelocitySteps`, `BodyRotationBits` (int): How finely bodies are rounded as they travel: steps in a unit, steps in a unit per second, and bits a rotation component. The defaults are 1000, 100 and 9. Read as the session hosts or joins; a client whose values differ from the server's is refused.
-- `LatencyMs`, `JitterMs`, `LossPercent`: The network conditioner, applied to this machine's outgoing packets. Changeable while playing.
+- `LatencyMs`, `JitterMs`, `LossPercent`: The network conditioner, applied to this machine's outgoing packets. Changeable while playing. A release export ignores them.
 
 **Signals:** `PeerJoined(peerId)` and `PeerLeft(peerId)` on the server; `Connected`, `Refused(reason)` and `Disconnected` on a client; `LocalPlayerChanged(player)` on both. The C# event `InputTaken` is raised on the server every physics step for every client, with the `InputCommand` the tick runs for it and how it arrived, after it was handed to the entities the client owns.
 
@@ -399,13 +399,14 @@ What the session is doing, in a corner. It's a `CanvasLayer`; add it anywhere in
 
 - `Session` ([`ForgeNetworkSession`](#forgenetworksession)): The session to show. Left empty, the first in the tree is shown.
 - `ShownAtStart` (bool): Whether the overlay starts shown.
+- `KeepInRelease` (bool): Whether the overlay works in a release export too, for a playtest. Off by default: there it shows nothing and takes no key.
 - `ToggleKey` (Key): Shows and hides the overlay. The default is F3.
 - `ConditionerKey` (Key): Cycles the session's conditioner through a perfect, a good, a far and a poor link. The default is F4.
 - `TagReportKey` (Key): Prints the tags this machine sent, most sent first. The default is F5.
 
 **Description:**
 
-Set a key to None to turn it off. The game doesn't see the keys the overlay answers to, so pick ones it doesn't use.
+Set a key to None to turn it off. The overlay marks the keys it answers to as handled, so pick ones your game doesn't use. In a release export the session has no conditioner, so its key does nothing there.
 
 The overlay shows the tick and tick rate, the mode and state, a client's round trip, estimated server tick, lead, input depth, how far behind it shows the world and why (the mode, and for Adaptive the jitter and loss) with the measured send interval, mirrored entities, newest state and late state packets, with its predicted entities' confirmed and corrected ticks and how far the last correction rolled back, a server's replicated entities and its clients with their input depth and received, lost and late ticks, bytes up and down per second, and the conditioner's settings.
 

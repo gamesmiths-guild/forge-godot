@@ -166,11 +166,15 @@ To run two servers on one machine, give each its own `Port`. The networked sampl
 
 Godot's **Debug, Customize Run Instances** runs the project several times at once. Enable multiple instances, give one instance an argument your menu reads to host, and have the others join `127.0.0.1`. The Networked Statescript sample reads `--host`, `--join` and `--dedicated`, and `--port=` and `--max-players=` for the menu's fields.
 
-Localhost has no latency, so the game feels nothing like a real connection. The session node's **Network Conditioner** group adds one: `Latency Ms`, `Jitter Ms` and `Loss Percent` are applied to this machine's outgoing packets, and can be changed while playing. Set them on the client instance, or on both, to try the game at 100 or 200 ms with some loss. `NetworkConditions.Poor` in the core is 200 ms with 50 ms of jitter and 5% loss.
+Localhost has no latency, so the game feels nothing like a real connection. The session node's **Network Conditioner** group adds one: `Latency Ms`, `Jitter Ms` and `Loss Percent` are applied to this machine's outgoing packets, and can be changed while playing. Set them on the client instance, or on both, to try the game at 100 or 200 ms with some loss. `NetworkConditions.Poor` in the core is 200 ms with 50 ms of jitter and 5% loss. A release export ignores all three, so what you set for a test never reaches your players.
 
 ## The overlay
 
-Add a [`ForgeNetworkOverlay`](nodes.md#forgenetworkoverlay) anywhere in the scene. **F3** shows and hides it, **F4** cycles the conditioner through a perfect, a good, a far and a poor link, and **F5** prints the tags this machine sent, most sent first. If your game uses one of these keys, pick another one on the node. It shows the tick and tick rate, the mode and state, and:
+Add a [`ForgeNetworkOverlay`](nodes.md#forgenetworkoverlay) anywhere in the scene. **F3** shows and hides it, **F4** cycles the conditioner through a perfect, a good, a far and a poor link, and **F5** prints the tags this machine sent, most sent first. If your game uses one of these keys, pick another one on the node.
+
+The overlay is for development. In a release export, one made with **Export With Debug** off, it shows nothing and takes no key, unless you turn on `Keep In Release` for a playtest.
+
+It shows the tick and tick rate, the mode and state, and:
 
 - On a client: the round trip, the server's estimated tick, how many ticks ahead this client runs, how many of its input ticks the server holds in hand, how many entities it mirrors, the tick of the newest state it has, and how many state packets came late; and for the entities it predicts, how many checked ticks agreed with the server, how many were corrected, and how many ticks the last correction ran again.
 - On a server: how many entities it replicates, and each client's input depth and how many of its ticks were received, lost or late.
