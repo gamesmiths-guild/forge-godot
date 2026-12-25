@@ -2,7 +2,7 @@
 
 Subgraphs are the most important concept to understand in Statescript. They establish parent-child lifetime relationships between state nodes, ensuring automatic cleanup when a parent deactivates. If you understand subgraphs, you understand how Statescript manages complexity.
 
-For an overview of the Statescript system, see the [Statescript overview](README.md).
+For an overview of the Statescript system, see the [Statescript overview](README.md). For how to shape a whole graph with subgraphs, see [Designing Graphs](designing-graphs.md).
 
 ## What Is a Subgraph?
 
@@ -64,14 +64,14 @@ The most common subgraph pattern: a parent timer controls the overall duration, 
 ```mermaid
 flowchart LR
     Entry ==> Timer["Timer 5s"]
-    Timer ==>|Subgraph| Buff["Apply buff effect"]
-    Buff --> Tick["Tick 1s"] --> Heal["Apply periodic heal"]
-    Timer -->|OnDeactivate| End["Remove buff,<br/>play end animation"]
+    Timer ==>|Subgraph| Buff["Effect<br/>holds the buff"]
+    Buff --> Tick["Tick 1s"] --> Pulse["Execute pulse cue"]
+    Timer -->|OnDeactivate| End["Play end animation"]
 ```
 
 When the 5-second timer expires:
-1. `OnDeactivate` fires → buff is removed, end animation plays.
-2. Subgraph signal fires → the inner 1-second tick (and anything downstream) is forcefully stopped.
+1. `OnDeactivate` fires → end animation plays.
+2. Subgraph signal fires → the `Effect` node removes the buff, and the inner 1-second tick (and anything downstream) is forcefully stopped.
 
 ### Pattern 2: Branching Within a Subgraph
 
