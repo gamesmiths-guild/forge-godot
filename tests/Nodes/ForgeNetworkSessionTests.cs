@@ -139,6 +139,28 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_release_build_ignores_the_conditioner()
+	{
+		using var pair = new Pair(Manifest(Burning), Manifest(Burning));
+
+		foreach (ForgeNetworkSession session in new[] { pair.Server, pair.Client })
+		{
+			session.HasConditioner = false;
+			session.LatencyMs = 1000;
+			session.LossPercent = 100;
+		}
+
+		await pair.Connect();
+		await Pair.RunUntil(() => pair.Client.Session!.ClockSync.HasEstimate, frames: 300);
+
+		pair.Client.Session!.ClockSync.HasEstimate
+			.Should().BeTrue("a ping and its answer are unreliable, so the conditioner would lose them all");
+		pair.Client.RoundTripTime
+			.Should().BeLessThan(0.5);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task Raw_transports_carry_unreliable_packets_both_ways_every_frame()
 	{
 		string suffix = Guid.NewGuid().ToString("N");

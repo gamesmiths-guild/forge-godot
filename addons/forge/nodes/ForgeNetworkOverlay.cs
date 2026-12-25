@@ -11,15 +11,16 @@ using Godot;
 namespace Gamesmiths.Forge.Godot.Nodes;
 
 /// <summary>
-/// The F3 overlay: what the session is doing, in a corner. Round trip, server and local tick, how far ahead a client
-/// runs, how the server is receiving its input, how often a client's prediction held and how far back its last
-/// correction went, loss and bandwidth, and the conditioner's settings. F3 shows and hides it; F4 cycles the
-/// conditioner through a perfect, a good, a far and a poor link; F5 prints the tags this machine sent, most sent
-/// first.
+/// What the session is doing, in a corner. Round trip, server and local tick, how far ahead a client runs, how the
+/// server is receiving its input, how often a client's prediction held and how far back its last correction went, loss
+/// and bandwidth, and the conditioner's settings. <see cref="ToggleKey"/> shows and hides it,
+/// <see cref="ConditionerKey"/> cycles the conditioner through a perfect, a good, a far and a poor link, and
+/// <see cref="TagReportKey"/> prints the tags this machine sent, most sent first.
 /// </summary>
 /// <remarks>
-/// Add it anywhere in a scene that has a <see cref="ForgeNetworkSession"/>. It finds the session on its own when
-/// <see cref="Session"/> isn't set.
+/// <para>Add it anywhere in a scene that has a <see cref="ForgeNetworkSession"/>. It finds the session on its own when
+/// <see cref="Session"/> isn't set.</para>
+/// <para>In a release build it shows nothing and takes no key, unless <see cref="KeepInRelease"/> is set.</para>
 /// </remarks>
 [GlobalClass]
 public partial class ForgeNetworkOverlay : CanvasLayer
@@ -47,6 +48,35 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 	/// </summary>
 	[Export]
 	public bool ShownAtStart { get; set; }
+
+	/// <summary>
+	/// Gets or sets a value indicating whether the overlay works in a release build too, for a playtest.
+	/// </summary>
+	[Export]
+	public bool KeepInRelease { get; set; }
+
+	/// <summary>
+	/// Gets or sets the key that shows and hides the overlay. With <see cref="Key.None"/>, no key does.
+	/// </summary>
+	[Export]
+	public Key ToggleKey { get; set; } = Key.F3;
+
+	/// <summary>
+	/// Gets or sets the key that cycles the conditioner through a perfect, a good, a far and a poor link. With
+	/// <see cref="Key.None"/>, no key does.
+	/// </summary>
+	[Export]
+	public Key ConditionerKey { get; set; } = Key.F4;
+
+	/// <summary>
+	/// Gets or sets the key that prints the tags this machine sent, most sent first. With <see cref="Key.None"/>, no
+	/// key does.
+	/// </summary>
+	[Export]
+	public Key TagReportKey { get; set; } = Key.F5;
+
+	// Tests set it, since they always run in a debug build.
+	internal bool IsDebugBuild { get; set; } = OS.IsDebugBuild();
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="ForgeNetworkOverlay"/> class.
@@ -82,6 +112,13 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 	{
 		base._Ready();
 
+		if (!IsDebugBuild && !KeepInRelease)
+		{
+			SetProcess(false);
+			SetProcessUnhandledKeyInput(false);
+			return;
+		}
+
 		_label = new Label
 		{
 			Name = "Readout",
@@ -100,17 +137,18 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 	{
 		base._UnhandledKeyInput(@event);
 
-		if (@event is not InputEventKey { Pressed: true, Echo: false } key)
+		if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: not Key.None } key)
 		{
 			return;
 		}
 
-		if (key.Keycode == Key.F3)
+		if (key.Keycode == ToggleKey)
 		{
 			_label.Visible = !_label.Visible;
 			GetViewport().SetInputAsHandled();
 		}
-		else if (key.Keycode == Key.F4 && FindSession() is ForgeNetworkSession session)
+
+		if (key.Keycode == ConditionerKey && FindSession() is { HasConditioner: true } session)
 		{
 			_preset = (_preset + 1) % _presets.Length;
 			NetworkConditions conditions = _presets[_preset].Conditions;
@@ -120,7 +158,8 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 			_nextRefreshAt = 0;
 			GetViewport().SetInputAsHandled();
 		}
-		else if (key.Keycode == Key.F5)
+
+		if (key.Keycode == TagReportKey)
 		{
 			GD.Print(TagUsageReport(ForgeManagers.Instance.TagsManager));
 			GetViewport().SetInputAsHandled();
@@ -148,7 +187,7 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 		_label.Text = Describe(FindSession());
 	}
 
-	private static string Describe(ForgeNetworkSession? session)
+	private string Describe(ForgeNetworkSession? session)
 	{
 		var text = new StringBuilder();
 		SimulationClock clock = ForgeManagers.Instance.Clock;
@@ -156,8 +195,7 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 
 		if (session is null)
 		{
-			text.Append("no network session in the scene\nF3 hides this");
-			return text.ToString();
+			return text.Append("no network session in the scene\n").Append(DescribeKeys(session)).ToString();
 		}
 
 		text.Append(CultureInfo.InvariantCulture, $"{session.Mode}, {session.State}\n");
@@ -216,12 +254,37 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 		}
 
 		text.Append(CultureInfo.InvariantCulture, $"{session.BytesSentPerSecond / 1024:0.0} KB/s up, ")
-			.Append(CultureInfo.InvariantCulture, $"{session.BytesReceivedPerSecond / 1024:0.0} KB/s down\n")
-			.Append(CultureInfo.InvariantCulture, $"conditioner: {session.LatencyMs} ms ± {session.JitterMs} ms, ")
-			.Append(CultureInfo.InvariantCulture, $"{session.LossPercent:0.#}% loss, {session.PacketsLost} lost\n")
-			.Append("F3 hides this, F4 cycles the conditioner, F5 prints the tags sent");
+			.Append(CultureInfo.InvariantCulture, $"{session.BytesReceivedPerSecond / 1024:0.0} KB/s down\n");
 
-		return text.ToString();
+		if (session.HasConditioner)
+		{
+			text.Append(CultureInfo.InvariantCulture, $"conditioner: {session.LatencyMs} ms ± {session.JitterMs} ms, ")
+				.Append(CultureInfo.InvariantCulture, $"{session.LossPercent:0.#}% loss, {session.PacketsLost} lost\n");
+		}
+
+		return text.Append(DescribeKeys(session)).ToString();
+	}
+
+	private string DescribeKeys(ForgeNetworkSession? session)
+	{
+		var keys = new List<string>();
+
+		if (ToggleKey != Key.None)
+		{
+			keys.Add($"{OS.GetKeycodeString(ToggleKey)} hides this");
+		}
+
+		if (ConditionerKey != Key.None && session?.HasConditioner == true)
+		{
+			keys.Add($"{OS.GetKeycodeString(ConditionerKey)} cycles the conditioner");
+		}
+
+		if (TagReportKey != Key.None)
+		{
+			keys.Add($"{OS.GetKeycodeString(TagReportKey)} prints the tags sent");
+		}
+
+		return string.Join(", ", keys);
 	}
 
 	private ForgeNetworkSession? FindSession()

@@ -75,7 +75,8 @@ public enum NetworkMode
 /// predicted with it: made as the graph runs, ahead of the server, and bound by the server's spawn as it arrives. One
 /// the client freed, or made where the server didn't, waits hidden in limbo until the server's word settles it.</para>
 /// <para>The <see cref="LatencyMs"/>, <see cref="JitterMs"/> and <see cref="LossPercent"/> exports condition this
-/// machine's outgoing packets, to try the game under a poor link without leaving the desk.</para>
+/// machine's outgoing packets, to try the game under a poor link without leaving the desk. A release build ignores
+/// them, so what was set for a test never reaches the players.</para>
 /// </remarks>
 [GlobalClass]
 public partial class ForgeNetworkSession : Node
@@ -439,6 +440,9 @@ public partial class ForgeNetworkSession : Node
 	// process: on one clock a client can never run ahead of the server. Set before hosting or joining. A node with one
 	// doesn't steer the session clock either, which the same clock also stands in the way of.
 	internal SimulationClock? ClockOverride { get; set; }
+
+	// Whether the conditioner works, which it only does in a debug build. Tests set it, since they always run in one.
+	internal bool HasConditioner { get; set; } = OS.IsDebugBuild();
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="ForgeNetworkSession"/> class.
@@ -1366,8 +1370,13 @@ public partial class ForgeNetworkSession : Node
 		InputTaken?.Invoke(peer, command, delivery);
 	}
 
-	private ConditionedTransport Conditioned(GodotTransport transport)
+	private INetworkTransport Conditioned(GodotTransport transport)
 	{
+		if (!HasConditioner)
+		{
+			return transport;
+		}
+
 		_conditioned = new ConditionedTransport(
 			transport,
 			new NetworkConditions(LatencyMs / 1000.0, JitterMs / 1000.0, LossPercent / 100f),
