@@ -170,7 +170,7 @@ Localhost has no latency, so the game feels nothing like a real connection. The 
 
 ## The overlay
 
-Add a [`ForgeNetworkOverlay`](nodes.md#forgenetworkoverlay) anywhere in the scene. **F3** shows and hides it, **F4** cycles the conditioner through a perfect, a good, a far and a poor link, and **F5** prints the tags this machine sent, most sent first. It shows the tick and tick rate, the mode and state, and:
+Add a [`ForgeNetworkOverlay`](nodes.md#forgenetworkoverlay) anywhere in the scene. **F3** shows and hides it, **F4** cycles the conditioner through a perfect, a good, a far and a poor link, and **F5** prints the tags this machine sent, most sent first. If your game uses one of these keys, pick another one on the node. It shows the tick and tick rate, the mode and state, and:
 
 - On a client: the round trip, the server's estimated tick, how many ticks ahead this client runs, how many of its input ticks the server holds in hand, how many entities it mirrors, the tick of the newest state it has, and how many state packets came late; and for the entities it predicts, how many checked ticks agreed with the server, how many were corrected, and how many ticks the last correction ran again.
 - On a server: how many entities it replicates, and each client's input depth and how many of its ticks were received, lost or late.

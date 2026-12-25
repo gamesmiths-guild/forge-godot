@@ -393,16 +393,21 @@ session.LocalPlayerChanged += player => cameraRig.Target = player?.GetParent<Nod
 
 ### ForgeNetworkOverlay
 
-The F3 overlay: what the session is doing, in a corner. It's a `CanvasLayer`; add it anywhere in a scene that has a [`ForgeNetworkSession`](#forgenetworksession).
+What the session is doing, in a corner. It's a `CanvasLayer`; add it anywhere in a scene that has a [`ForgeNetworkSession`](#forgenetworksession).
 
 **Properties:**
 
 - `Session` ([`ForgeNetworkSession`](#forgenetworksession)): The session to show. Left empty, the first in the tree is shown.
 - `ShownAtStart` (bool): Whether the overlay starts shown.
+- `ToggleKey` (Key): Shows and hides the overlay. The default is F3.
+- `ConditionerKey` (Key): Cycles the session's conditioner through a perfect, a good, a far and a poor link. The default is F4.
+- `TagReportKey` (Key): Prints the tags this machine sent, most sent first. The default is F5.
 
 **Description:**
 
-**F3** shows and hides it, **F4** cycles the session's conditioner through a perfect, a good, a far and a poor link, and **F5** prints the tags this machine sent, most sent first. It shows the tick and tick rate, the mode and state, a client's round trip, estimated server tick, lead, input depth, how far behind it shows the world and why (the mode, and for Adaptive the jitter and loss) with the measured send interval, mirrored entities, newest state and late state packets, with its predicted entities' confirmed and corrected ticks and how far the last correction rolled back, a server's replicated entities and its clients with their input depth and received, lost and late ticks, bytes up and down per second, and the conditioner's settings.
+Set a key to None to turn it off. The game doesn't see the keys the overlay answers to, so pick ones it doesn't use.
+
+The overlay shows the tick and tick rate, the mode and state, a client's round trip, estimated server tick, lead, input depth, how far behind it shows the world and why (the mode, and for Adaptive the jitter and loss) with the measured send interval, mirrored entities, newest state and late state packets, with its predicted entities' confirmed and corrected ticks and how far the last correction rolled back, a server's replicated entities and its clients with their input depth and received, lost and late ticks, bytes up and down per second, and the conditioner's settings.
 
 ### ForgeAttributeSet
 
