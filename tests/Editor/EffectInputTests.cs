@@ -146,6 +146,55 @@ internal static class EffectInputTests
 	}
 
 	/// <summary>
+	/// Up to 0.5.0, the Effect input offered the current element. A graph saved with it keeps it when something else in
+	/// the input changes.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void Effect_keeps_a_current_element_it_was_saved_with(EditorTestContext context)
+	{
+		EffectResolverResource saved = OpenAndSave<EffectResolverEditor, EffectResolverResource>(
+			context,
+			EffectInput,
+			new EffectResolverResource
+			{
+				LevelResolver = new ElementIndexResolverResource(),
+				Ownership = new OwnershipResolverResource
+				{
+					Owner = new ElementEntityResolverResource(),
+					Source = new ElementEntityResolverResource(),
+				},
+			});
+
+		saved.LevelResolver.Should().BeOfType<ElementIndexResolverResource>();
+		saved.Ownership!.Owner.Should().BeOfType<ElementEntityResolverResource>();
+		saved.Ownership.Source.Should().BeOfType<ElementEntityResolverResource>();
+	}
+
+	/// <summary>
+	/// Up to 0.5.0, activation data offered the current element too, and it's kept in the same way.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void Activation_data_keeps_a_current_element_it_was_saved_with(EditorTestContext context)
+	{
+		AbilityActivatorResolverEditor editor = Open<AbilityActivatorResolverEditor>(
+			context,
+			typeof(TryActivateAbilitiesByTagNode),
+			ActivationDataInput,
+			new AbilityActivatorResolverResource
+			{
+				ProviderClassName = typeof(AimActivationDataProvider).FullName!,
+				InputNames = [AimActivationDataProvider.OriginMember],
+				InputResolvers = [new ElementValueResolverResource { ValueType = StatescriptVariableType.Vector3 }],
+			});
+
+		Save<AbilityActivatorResolverResource>(editor).InputResolvers[0]
+			.Should().BeOfType<ElementValueResolverResource>()
+			.Which.ValueType.Should().Be(StatescriptVariableType.Vector3);
+	}
+
+	/// <summary>
 	/// A magnitude is stored under one tag, so picking another one replaces it.
 	/// </summary>
 	/// <param name="context">The test context.</param>

@@ -71,7 +71,10 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 		var resolver = property?.Resolver as EffectResolverResource;
 		LoadExistingState(resolver);
 
-		_levelFactories = ResolverEditorFactoryCatalog.GetCompatibleFactories(IterationScope, typeof(int));
+		_levelFactories = ResolverEditorFactoryCatalog.GetCompatibleFactories(
+			IterationScope,
+			[resolver?.LevelResolver],
+			typeof(int));
 
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		CustomMinimumSize = EditorScale.Apply(new Vector2(220, 40));

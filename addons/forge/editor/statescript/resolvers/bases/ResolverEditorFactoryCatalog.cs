@@ -19,6 +19,16 @@ internal static class ResolverEditorFactoryCatalog
 		bool iterationScope,
 		params Type[] expectedTypes)
 	{
+		return GetCompatibleFactories(iterationScope, [], expectedTypes);
+	}
+
+	// Resolvers that are already saved stay in the list, even outside an iteration. An editor saves its whole value on
+	// every change, so any that were missing would be replaced by the default.
+	public static List<Func<NodeEditorProperty>> GetCompatibleFactories(
+		bool iterationScope,
+		StatescriptResolverResource?[] existingResolvers,
+		params Type[] expectedTypes)
+	{
 		var result = new ResolverEditorFactoryList { IterationScope = iterationScope };
 		var seenTypeIds = new HashSet<string>(StringComparer.Ordinal);
 
@@ -26,7 +36,10 @@ internal static class ResolverEditorFactoryCatalog
 		{
 			result.AddRange(StatescriptResolverRegistry.GetCompatibleFactories(expectedType)
 				.Where(factory => StatescriptResolverRegistry.SupportsScalarValues(factory)
-					&& (iterationScope || !StatescriptResolverRegistry.RequiresIterationScope(factory))
+					&& (iterationScope
+						|| !StatescriptResolverRegistry.RequiresIterationScope(factory)
+						|| existingResolvers.Any(
+							x => x?.ResolverTypeId == StatescriptResolverRegistry.GetResolverTypeId(factory)))
 					&& seenTypeIds.Add(StatescriptResolverRegistry.GetResolverTypeId(factory))));
 		}
 
