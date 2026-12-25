@@ -69,7 +69,7 @@ flowchart LR
     Timer -->|OnDeactivate| End["Play end animation"]
 ```
 
-When the 5-second timer expires:
+The buff is an infinite effect, so the timer alone decides how long it lasts. When the 5-second timer expires:
 1. `OnDeactivate` fires → end animation plays.
 2. Subgraph signal fires → the `Effect` node removes the buff, and the inner 1-second tick (and anything downstream) is forcefully stopped.
 
