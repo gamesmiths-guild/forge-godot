@@ -147,7 +147,8 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 			_label.Visible = !_label.Visible;
 			GetViewport().SetInputAsHandled();
 		}
-		else if (key.Keycode == ConditionerKey && FindSession() is { HasConditioner: true } session)
+
+		if (key.Keycode == ConditionerKey && FindSession() is { HasConditioner: true } session)
 		{
 			_preset = (_preset + 1) % _presets.Length;
 			NetworkConditions conditions = _presets[_preset].Conditions;
@@ -157,7 +158,8 @@ public partial class ForgeNetworkOverlay : CanvasLayer
 			_nextRefreshAt = 0;
 			GetViewport().SetInputAsHandled();
 		}
-		else if (key.Keycode == TagReportKey)
+
+		if (key.Keycode == TagReportKey)
 		{
 			GD.Print(TagUsageReport(ForgeManagers.Instance.TagsManager));
 			GetViewport().SetInputAsHandled();

@@ -39,17 +39,39 @@ public class ForgeNetworkOverlayTests
 	[RequireGodotRuntime]
 	public void The_overlay_answers_to_the_keys_set_on_it()
 	{
-		var overlay = new ForgeNetworkOverlay { ToggleKey = Key.F9, ConditionerKey = Key.F10 };
+		var overlay = new ForgeNetworkOverlay
+		{
+			ToggleKey = Key.F9,
+			ConditionerKey = Key.F10,
+			TagReportKey = Key.F11,
+		};
 
 		WithOverlay(overlay, session =>
 		{
 			Press(Key.F3).Should().BeFalse("the game can use the key itself");
 			Press(Key.F4).Should().BeFalse("the game can use the key itself");
+			Press(Key.F5).Should().BeFalse("the game can use the key itself");
 			Readout(overlay).Visible.Should().BeFalse();
 			session.LatencyMs.Should().Be(0);
 
 			Press(Key.F9).Should().BeTrue();
 			Press(Key.F10).Should().BeTrue();
+			Press(Key.F11).Should().BeTrue();
+			Readout(overlay).Visible.Should().BeTrue();
+			session.LatencyMs.Should().Be(50);
+		});
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void A_key_set_for_two_actions_does_both()
+	{
+		var overlay = new ForgeNetworkOverlay { ToggleKey = Key.F4 };
+
+		WithOverlay(overlay, session =>
+		{
+			Press(Key.F4).Should().BeTrue();
+
 			Readout(overlay).Visible.Should().BeTrue();
 			session.LatencyMs.Should().Be(50);
 		});
