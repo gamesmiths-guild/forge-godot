@@ -10,7 +10,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Statescript;
 /// </summary>
 [Tool]
 [GlobalClass]
-[Icon("uid://b6yrjb46fluw3")]
+[Icon("uid://68jq2bteqnis")]
 public partial class StatescriptGraph : Resource
 {
 	/// <summary>

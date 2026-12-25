@@ -16,6 +16,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// to the scene, and only hears of cues played on a live target.
 /// </remarks>
 [GlobalClass]
+[Icon("uid://cvaor4djqjkv7")]
 public partial class GDScriptCueHandler : ForgeCueHandler
 {
 	private static readonly StringName _onApply = "_on_apply";

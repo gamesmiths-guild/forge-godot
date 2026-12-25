@@ -18,6 +18,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// whichever entity the cue is applied to, not to the scene the handler sits in.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://dpuj6yen4jdpi")]
 public partial class AnimationCueHandler : ForgeCueHandler
 {
 	/// <summary>

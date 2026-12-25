@@ -75,7 +75,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	{
 		Title = "Statescript";
 		DefaultSlot = DockSlot.Bottom;
-		DockIcon = GD.Load<Texture2D>("uid://b6yrjb46fluw3");
+		DockIcon = GD.Load<Texture2D>("uid://68jq2bteqnis");
 
 		AvailableLayouts = DockLayout.Horizontal | DockLayout.Floating | DockLayout.MainScreen;
 	}

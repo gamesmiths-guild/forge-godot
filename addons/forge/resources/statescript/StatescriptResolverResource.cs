@@ -21,6 +21,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Statescript;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://em2q6un8ejci")]
 public partial class StatescriptResolverResource : Resource
 {
 	/// <summary>

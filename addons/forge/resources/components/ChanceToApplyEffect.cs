@@ -9,6 +9,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://basiwnage128h")]
 public partial class ChanceToApplyEffect : ForgeEffectComponent
 {
 	[Export]

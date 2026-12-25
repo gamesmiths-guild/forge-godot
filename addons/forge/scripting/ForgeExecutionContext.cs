@@ -11,6 +11,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// What a <c>ForgeExecutionScript</c> reads and writes while it evaluates one application of its effect.
 /// </summary>
 [GlobalClass]
+[Icon("uid://dy874wbbpsewt")]
 public partial class ForgeExecutionContext : ForgeCalculatorContext
 {
 	internal List<ModifierEvaluatedData> Modifiers { get; set; } = null!;

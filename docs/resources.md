@@ -28,14 +28,14 @@ A collection of tags used for requirements, targeting, filtering, etc.
 
 Assign to ForgeEntity, abilities, requirements, effects, etc.
 
-### QueryExpression
+### ForgeQueryExpression
 
 **Advanced**: Compose tag logic (AND, OR, NOT, nested) for effect/ability requirements.
 
 **Properties:**
 
 - `ExpressionType` (TagQueryExpressionType): Main operation for this expression.
-- `Expressions` (Array\<QueryExpression\>?): Sub-expressions (for AND/OR/NOT).
+- `Expressions` (Array\<ForgeQueryExpression\>?): Sub-expressions (for AND/OR/NOT).
 - `TagContainer` (ForgeTagContainer?): Tags for single-expression operations.
 
 **Usage:**
@@ -55,8 +55,10 @@ Describes all aspects of an effect: what it does and how it behaves.
 - `Name` (string): Display name.
 - `Modifiers` (Array\<ForgeModifier\>): Attribute changes.
 - `Components` (Array\<ForgeEffectComponent\>): Modular behaviors (requirements, tag changes, etc.).
-- `DurationType` (DurationType): Instant/Timed/Infinite.
-- `Duration` (ForgeModifierMagnitude?): How long the effect lasts (if timed).
+- `Executions` (Array\<ForgeCustomExecution\>): Custom logic that computes its own attribute changes. See [ForgeCustomExecution](#forgecustomexecution-abstract).
+- `DurationType` (DurationType): `Instant`, `Infinite` or `HasDuration`.
+- `Duration` (ForgeModifierMagnitude?): How long the effect lasts, with `HasDuration`.
+- `HasPeriodicApplication` (bool), `Period` (ForgeScalableFloat?), `ExecuteOnApplication` (bool): Whether the effect executes again every `Period` seconds while it's active, and whether it also executes as it's applied.
 - `CanStack`, `StackPolicy`, etc.: How multiple applications interact.
 - `Cues` (Array\<ForgeCue\>): Audio/visual feedback links.
 - `SnapshotLevel` (bool): If the effect's level is fixed at application time.
@@ -243,11 +245,15 @@ Describes, configures, and links a gameplay ability.
 **Properties:**
 
 - `Name` (string): Ability identifier.
-- `InstancingPolicy` (AbilityInstancingPolicy): Controls concurrent runs.
+- `InstancingPolicy` (AbilityInstancingPolicy): Controls concurrent runs. With `PerEntity`, `RetriggerInstancedAbility` (bool) restarts the running instance when the ability is activated again.
 - `CooldownEffects` (ForgeEffectData[]): Effects for cooldown logic.
 - `CostEffect` (ForgeEffectData): Effect applied as a cost.
 - `AbilityBehavior` (ForgeAbilityBehavior): Custom ability logic (see below).
 - Tag filters: `AbilityTags`, `ActivationRequiredTags`, etc.
+- Trigger group, for an ability that activates on its own:
+  - `TriggerSource` (TriggerSource): `Event` activates it when the entity raises an event with the tag, `TagAdded` when the entity gains the tag, and `TagPresent` too, but cancels it when the tag is gone. `None` leaves it to be activated.
+  - `TriggerTag` (ForgeTag): The tag of the event, or the one to watch.
+  - `Priority` (int): For an event, the order among those listening for it, highest first.
 - Input group:
   - `InputAction` (string): An input action from `forge/input/actions` the ability activates from. Empty means the ability is not bound to input.
   - `InputEdge` (InputEdge): `Pressed` activates on the press, `Released` on the release.
@@ -416,7 +422,7 @@ See [GDScript](gdscript.md#custom-executions).
 ## General Notes
 
 - When making custom resource scripts, always use `[Tool]` and `[GlobalClass]` so they're visible in the Inspector.
-- All built-in resources are in the `Gamesmiths.Forge.Godot.Resources` namespace.
+- The built-in resources are in the `Gamesmiths.Forge.Godot.Resources` namespace and the ones under it, such as `Gamesmiths.Forge.Godot.Resources.Abilities`.
 
 ## Shot Resources
 

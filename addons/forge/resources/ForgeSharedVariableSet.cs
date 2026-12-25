@@ -16,7 +16,7 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// </summary>
 [Tool]
 [GlobalClass]
-[Icon("uid://cu6ncpuumjo20")]
+[Icon("uid://c3l8mtwx7i7a3")]
 public partial class ForgeSharedVariableSet : Resource
 {
 	/// <summary>

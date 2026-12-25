@@ -28,3 +28,6 @@ mono_crash.*.json
 
 # JUnit report from the editor test suite.
 /TestResults/
+
+# The editor writes one whenever an effect, ability, graph or projectile is saved. The networked samples use their own.
+/forge_network_manifest.tres

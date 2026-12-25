@@ -16,7 +16,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Calculators;
 /// </summary>
 [Tool]
 [GlobalClass]
-[Icon("uid://b3mnlhfvbttw0")]
+[Icon("uid://be2odjc4yw3h6")]
 public partial class GDScriptCustomCalculator : ForgeCustomCalculator
 {
 	private static readonly StringName _captures = "_captures";

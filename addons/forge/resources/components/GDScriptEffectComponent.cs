@@ -15,7 +15,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 /// </summary>
 [Tool]
 [GlobalClass]
-[Icon("uid://bcx7anhepqfmd")]
+[Icon("uid://4q871q1cs3m1")]
 public partial class GDScriptEffectComponent : ForgeEffectComponent
 {
 	[Export(PropertyHint.ResourceType, "ForgeEffectComponentScript")]

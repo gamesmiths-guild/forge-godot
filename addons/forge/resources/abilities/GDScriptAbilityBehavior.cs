@@ -22,7 +22,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Abilities;
 /// </remarks>
 [Tool]
 [GlobalClass]
-[Icon("uid://bcx7anhepqfmd")]
+[Icon("uid://buk4ry14t5rab")]
 public partial class GDScriptAbilityBehavior : ForgeAbilityBehavior
 {
 	private static readonly StringName _isPredicted = "_is_predicted";

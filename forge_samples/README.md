@@ -1,6 +1,6 @@
 # Forge Samples
 
-Sample scenes demonstrating Forge for Godot: attributes, effects, gameplay tags, abilities, events, cues, and Statescript, in both 2D and 3D.
+Sample scenes demonstrating Forge for Godot: attributes, effects, gameplay tags, abilities, events, cues, Statescript, GDScript, rewind and networking, in both 2D and 3D.
 
 This folder is optional. Deleting it has no effect on the plugin.
 
@@ -26,9 +26,12 @@ Open `forge_samples/Main.tscn` and run it. The hub scene lists every demo and lo
 ```powershell
 & ".\Forge Godot Plugin.exe" --headless -- --demo=5 --dedicated
 & ".\Forge Godot Plugin.exe" --headless -- --demo=6 --dedicated
+& ".\Forge Godot Plugin.exe" --headless -- --demo=8 --dedicated
 ```
 
 The networked demos listen on different ports, 7777 to 7779, so a server of each can run on one machine. See each demo's README for the arguments it reads.
+
+This repository's project runs its physics at 64 Hz, a power of two, as [Networking](../docs/networking.md) recommends. A project the samples are installed into keeps its own rate, 60 by default: set `physics/common/physics_ticks_per_second` to 64 to run the demos as they were made.
 
 ## Layout
 
@@ -38,11 +41,12 @@ The networked demos listen on different ports, 7777 to 7779, so a server of each
 | `demos/00_quick_start/` | The finished result of the [Quick Start guide](../docs/quick-start.md): a campfire that burns and a heal built as a Statescript graph. |
 | `demos/01_realtime_3d/` | 3D character, enemies, and the player ability set (dash, projectile, reflect, shield). |
 | `demos/02_turnbased_2d/` | 2D character, effect areas, floating text and particle cue handlers. |
-| `demos/03_statescript/` | The Real-Time 3D demo's abilities and enemy rebuilt as Statescript graphs, on a level shared with future demos. |
+| `demos/03_statescript/` | The Real-Time 3D demo's abilities and enemy rebuilt as Statescript graphs, on the level Demo 05 plays over the network. |
 | `demos/04_rewind/` | A small arena whose whole state lives in Forge, so a `ForgeWorldHistory` can pause it and roll it back up to five seconds, deaths and spawns included. |
 | `demos/05_networked_statescript/` | The Statescript demo over the network: host, join or run a dedicated server, with a predicted player per peer and the server's enemies, shots and dummies replicated to every client. |
 | `demos/06_networked_arena/` | A first-person deathmatch for up to 20 over the network, every ability a C# behavior: hitscans, projectiles and blasts, hitboxes, crates the shots go through, and strafing dummies. |
 | `demos/07_gdscript_3d/` | The Real-Time 3D demo with every script in GDScript: the player, enemies, abilities, damage execution, cue handlers and HUD. |
+| `demos/08_networked_gdscript/` | The Networked Statescript demo with the menu, the HUD and the player's dash, shield and thorns in GDScript. |
 | `shared/` | Attribute sets, shared effect resources, custom executions and calculators, and the sound files under `audio/`. |
 
 Each demo folder has a README of its own that walks through what is in it.

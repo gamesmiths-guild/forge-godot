@@ -19,6 +19,7 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://13e6f7o120by")]
 public partial class ForgeSplashData : Resource
 {
 	/// <summary>

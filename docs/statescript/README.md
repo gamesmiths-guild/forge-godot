@@ -31,6 +31,8 @@ Statescript uses a hybrid execution model:
 - **Declarative**: State nodes declare "this should be the case while I'm active." A Timer node declares "I should be active for 3 seconds." When the condition is no longer satisfied, the node deactivates itself.
 - **Imperative**: Messages flow through the graph synchronously. When the Entry node fires, its message propagates through conditions and actions in sequence.
 
+Build the structure of a feature declaratively and keep imperative steps at its leaves. [Designing Graphs](designing-graphs.md) shows how, with graphs from the samples.
+
 When the graph starts:
 
 1. The **Entry node** emits a message through its output port.
@@ -180,6 +182,7 @@ Statescript graphs must be **acyclic**. The framework validates this at graph co
 
 ## Documentation
 
+- [Designing Graphs](designing-graphs.md): How to think in Statescript: what belongs in a graph, how to shape one, and the usual mistakes.
 - [Nodes](nodes/README.md): Built-in node index for Forge for Godot, with Godot-specific node pages where needed.
 - [Subgraphs](subgraphs.md): Deep dive into subgraph lifetime, patterns, and common pitfalls.
 - [Variables and Data](variables.md): Variables, shared variables, and property resolvers.

@@ -29,6 +29,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://dlf11c6vfg1n7")]
 public partial class ForgeCharacterMovement2D : Node, IEntityMover
 {
 	// The project's gravity rather than the body's, which the physics server only works out as it steps the body, so

@@ -14,7 +14,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Calculators;
 /// </summary>
 [Tool]
 [GlobalClass]
-[Icon("uid://dy874wbbpsewt")]
+[Icon("uid://cawt3og3m2gh4")]
 public partial class GDScriptCustomExecution : ForgeCustomExecution
 {
 	[Export(PropertyHint.ResourceType, "ForgeExecutionScript")]

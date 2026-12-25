@@ -12,6 +12,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// holds for the call only: the next call reuses it.
 /// </summary>
 [GlobalClass]
+[Icon("uid://b3mnlhfvbttw0")]
 public partial class ForgeCalculatorContext : RefCounted
 {
 	public GodotObject? Owner => ScriptValues.ToObject(Effect.Ownership.Owner);

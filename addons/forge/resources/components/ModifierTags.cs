@@ -7,6 +7,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://b3aeg1t6nes1v")]
 public partial class ModifierTags : ForgeEffectComponent
 {
 	[Export]

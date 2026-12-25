@@ -23,6 +23,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// game's own and never another stop's.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://drxkjqvystshn")]
 public partial class HitStopCueHandler : ForgeCueHandler
 {
 	private const double MicrosecondsPerSecond = 1000000.0;
