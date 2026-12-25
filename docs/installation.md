@@ -35,42 +35,6 @@ Alternatively, copy the `addons/forge` folder and `Directory.Build.props` from t
 
 Then follow steps 2–4 above.
 
-## Updating from 0.5.0
-
-**Start with the attribute values saved in your scenes, before you install anything.** Versions 0.3.0 to 0.5.0 saved the values set on a `ForgeAttributeSet` node in a form the new version can't read. If you skip this, the attributes go back to their class's values, and saving the scene drops yours.
-
-1. Close Godot, and commit or back up your project.
-
-2. With your code editor's find in files, look for this in every `.tscn` file that mentions `AttributeValues.cs`:
-
-   ```text
-   Object(RefCounted,
-   ```
-
-   and replace it with:
-
-   ```text
-   Object(Resource,
-   ```
-
-3. Open the project in Godot 4.8, which moves your `.csproj` to .NET 10.
-
-4. Install the new version over the old one. Nothing has to be deleted.
-
-5. Click `Build` in the top-right corner of the editor.
-
-In your C# code:
-
-- `PreEffectExecute` and `PostEffectExecute` on an `AttributeSet` take an `EffectEvaluatedData`, and they run now. In 0.5.0 nothing called them.
-- A class of your own that implements `IForgeEntity` has more to call each physics step and frame. See [In Godot](statescript/README.md#in-godot).
-- `CueParameters` has a `Position` and a `Normal` before `CustomParameters`.
-- `Tag` and `TagContainer` serialize with a `BitWriter` and a `BitReader` instead of byte arrays.
-- An entity's effects advance in the physics step instead of every frame, and cues play at the end of the frame.
-
-In your Statescript graphs:
-
-- `Apply Effect` and `Effect` work out their [Context Data](statescript/resolvers/effect-context-data-resolver.md) for each target. A random roll inside it used to be shared by all of them and is now one roll each. To share it again, store the roll in a variable first.
-
 ## Sample Project
 
 The `forge_samples` folder contains the Quick Start's finished scene plus 2D and 3D demos of attributes, effects, abilities, cues, Statescript, GDScript, rewind and networking in a running game. It is optional — skip it during import if you don't want sample code compiled into your project, along with the two sample attribute sets in `forge_generated/attribute_sets/` (`HeroAttributes` and `MovementAttributes`), which the plugin generated from the samples' definitions.
