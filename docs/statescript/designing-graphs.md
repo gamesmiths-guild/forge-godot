@@ -113,9 +113,27 @@ The brazier's graph has two rows that share one variable, `lit`. The bottom row 
 
 The bottom row doesn't know what a lit brazier does, so giving it smoke only touches the top row. Putting it out takes no nodes at all: the flame and the lamp go back to how they were, no more enemies come, and an ember in flight is gone too.
 
+## Variables Last One Run
+
+Graph variables start over with every run: each time the ability is activated, they're back at their initial values. The brazier can keep `lit` in its graph only because that graph never stops running.
+
+What has to outlast a run, such as a combo counter that goes up with each attack, belongs to the entity: in an attribute, a tag, or a [shared variable](variables.md#shared-variables) for anything else. See [Shared vs. Graph Variables](variables.md#shared-vs-graph-variables) for how the two kinds differ.
+
 ## When Everything Ends Together
 
 Not every graph needs nesting. The shield, [pictured in the overview](README.md), starts its effect, its cue and its listeners one after another, because they all last exactly as long as the ability. It drops when a hit costs more mana than the player has, when mana runs low, or when the key is pressed again. All three lead to one `Exit`, which ends everything at once.
+
+## Decide How It Ends
+
+An ability [ends](https://github.com/gamesmiths-guild/forge/blob/main/docs/statescript/nodes/README.md#graph-completion) when none of its state nodes is active. Some finish by themselves, like `Timer` and `Play Animation`. Others keep going until something ends them: an `Input Action` watches its button, a listener listens, a `Cue` stays on. They stop when the subgraph they're in ends, when the graph reaches an [`Exit`](https://github.com/gamesmiths-guild/forge/blob/main/docs/statescript/nodes/README.md#exit-node), or when the ability is canceled.
+
+So decide which of these your ability is:
+
+- **It ends by itself.** Everything in it finishes, or is in the subgraph of something that does. The dash is over when its roll is.
+- **An `Exit` ends it.** A press, an event or a condition decides when it's over, as in the shield.
+- **It never ends.** The brain and the brazier run for as long as their entity is in the level.
+
+All three are fine. The common mistake is an ability that keeps running [when it wasn't meant to](#an-ability-that-never-ends).
 
 ## Common Mistakes
 
@@ -160,6 +178,29 @@ flowchart LR
 
 Holding the button to charge a shot slows the character. Undone by hand, it works until something cancels the ability with the button still down: `OnReleased` never comes, and the character stays slow. An `Effect` in `WhilePressed` is removed however the ability ends, and needs no variable to remember what to remove.
 
+### An ability that never ends
+
+Instead of this:
+
+```mermaid
+flowchart LR
+    Marker["Cue<br/>aim marker"] --> Input["Input Action"]
+    Input -->|OnPressed| Range{"In range?"}
+    Range -->|True| Throw["Instantiate Scene 3D<br/>grenade"]
+```
+
+Do this:
+
+```mermaid
+flowchart LR
+    Marker["Cue<br/>aim marker"] --> Input["Input Action"]
+    Input -->|OnPressed| Range{"In range?"}
+    Range -->|True| Throw["Instantiate Scene 3D<br/>grenade"]
+    Throw --> Exit["Exit"]
+```
+
+The ability shows a marker, and a press throws the grenade if the spot is in range. Nothing ends the `Input Action`, so without the `Exit` the ability is still running after the throw: the marker stays, every press throws another grenade, and by default the ability can't be activated again.
+
 ### A For Each that applies something to everyone
 
 `Apply Effect`, `Effect`, `Execute Cue`, `Cue` and `Raise Event` take a list of targets. Thorns hurts everyone around the player with one `Apply Effect`, and the damage still falls off with distance, because `Context Data` is worked out [for each target](https://github.com/gamesmiths-guild/forge/blob/main/docs/statescript/resolvers/effect-context-data-resolver.md#reading-the-target):
@@ -185,6 +226,7 @@ They're right when time or repetition is what you mean:
 - Is something started in one place and stopped in another?
 - Could an effect, a tag or a trigger do a part of it?
 - Does every timer stand for time, rather than for "check again"?
+- Does it end when it should, or run forever on purpose?
 - Would a part of it make sense as an ability of its own?
 
 ## Related Docs
