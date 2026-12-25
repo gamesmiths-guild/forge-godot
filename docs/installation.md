@@ -67,10 +67,6 @@ In your C# code:
 - `Tag` and `TagContainer` serialize with a `BitWriter` and a `BitReader` instead of byte arrays.
 - An entity's effects advance in the physics step instead of every frame, and cues play at the end of the frame.
 
-In your abilities:
-
-- An ability whose `TriggerSource` is `TagAdded` starts once, when its tag appears. It used to start again at any other tag change while the tag was still there.
-
 In your Statescript graphs:
 
 - `Apply Effect` and `Effect` work out their [Context Data](statescript/resolvers/effect-context-data-resolver.md) for each target. A random roll inside it used to be shared by all of them and is now one roll each. To share it again, store the roll in a variable first.
