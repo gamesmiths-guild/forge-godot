@@ -4,10 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using Gamesmiths.Forge.Godot.Resources.Statescript;
-using Gamesmiths.Forge.Godot.Resources.Statescript.Resolvers;
-using Gamesmiths.Forge.Statescript;
 using Godot;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
@@ -19,109 +15,6 @@ public partial class StatescriptGraphNode
 	private StyleBoxFlat? _basePanelStyle;
 	private StyleBoxFlat? _baseSelectedPanelStyle;
 
-	private static bool ResolverReferencesVariable(StatescriptResolverResource? resolver, string variableName)
-	{
-		if (resolver is null || string.IsNullOrEmpty(variableName))
-		{
-			return false;
-		}
-
-		var visited = new HashSet<nint>();
-		return ResolverReferencesVariableRecursive(resolver, variableName, visited);
-	}
-
-	private static bool ResolverReferencesVariableRecursive(
-		StatescriptResolverResource resolver,
-		string variableName,
-		HashSet<nint> visited)
-	{
-		nint instanceId = (nint)resolver.GetInstanceId();
-		if (!visited.Add(instanceId))
-		{
-			return false;
-		}
-
-		if (resolver is VariableResolverResource variableResolver
-			&& variableResolver.Scope == VariableScope.Graph
-			&& string.Equals(variableResolver.VariableName, variableName, StringComparison.Ordinal))
-		{
-			return true;
-		}
-
-		foreach (PropertyInfo property in resolver.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
-		{
-			if (!property.CanRead || !typeof(StatescriptResolverResource).IsAssignableFrom(property.PropertyType))
-			{
-				continue;
-			}
-
-			if (property.GetValue(resolver) is StatescriptResolverResource nestedResolver
-				&& ResolverReferencesVariableRecursive(nestedResolver, variableName, visited))
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	private static bool ResolverReferencesSharedVariable(
-		StatescriptResolverResource? resolver,
-		string sharedVariableSetPath,
-		string variableName)
-	{
-		if (resolver is null
-			|| string.IsNullOrEmpty(sharedVariableSetPath)
-			|| string.IsNullOrEmpty(variableName))
-		{
-			return false;
-		}
-
-		var visited = new HashSet<nint>();
-		return ResolverReferencesSharedVariableRecursive(resolver, sharedVariableSetPath, variableName, visited);
-	}
-
-	private static bool ResolverReferencesSharedVariableRecursive(
-		StatescriptResolverResource resolver,
-		string sharedVariableSetPath,
-		string variableName,
-		HashSet<nint> visited)
-	{
-		nint instanceId = (nint)resolver.GetInstanceId();
-		if (!visited.Add(instanceId))
-		{
-			return false;
-		}
-
-		if (resolver is VariableResolverResource variableResolver
-			&& variableResolver.Scope == VariableScope.Shared
-			&& string.Equals(variableResolver.SharedVariableSetPath, sharedVariableSetPath, StringComparison.Ordinal)
-			&& string.Equals(variableResolver.VariableName, variableName, StringComparison.Ordinal))
-		{
-			return true;
-		}
-
-		foreach (PropertyInfo property in resolver.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
-		{
-			if (!property.CanRead || !typeof(StatescriptResolverResource).IsAssignableFrom(property.PropertyType))
-			{
-				continue;
-			}
-
-			if (property.GetValue(resolver) is StatescriptResolverResource nestedResolver
-				&& ResolverReferencesSharedVariableRecursive(
-					nestedResolver,
-					sharedVariableSetPath,
-					variableName,
-					visited))
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	private bool ReferencesVariable(string variableName)
 	{
 		if (NodeResource is null)
@@ -129,7 +22,8 @@ public partial class StatescriptGraphNode
 			return false;
 		}
 
-		return NodeResource.PropertyBindings.Any(binding => ResolverReferencesVariable(binding.Resolver, variableName));
+		return NodeResource.PropertyBindings.Any(binding =>
+			VariableReferences.UsesGraphVariable(binding.Resolver, variableName));
 	}
 
 	private bool ReferencesSharedVariable(string? sharedVariableSetPath, string? variableName)
@@ -142,7 +36,7 @@ public partial class StatescriptGraphNode
 		}
 
 		return NodeResource.PropertyBindings.Any(binding =>
-			ResolverReferencesSharedVariable(binding.Resolver, sharedVariableSetPath, variableName));
+			VariableReferences.UsesSharedVariable(binding.Resolver, sharedVariableSetPath, variableName));
 	}
 
 	private void ApplyHighlightBorder()
@@ -181,9 +75,9 @@ public partial class StatescriptGraphNode
 		UpdateHighlightsRecursive(this);
 	}
 
-	private void UpdateHighlightsRecursive(global::Godot.Node parent)
+	private void UpdateHighlightsRecursive(Node parent)
 	{
-		foreach (global::Godot.Node child in parent.GetChildren())
+		foreach (Node child in parent.GetChildren())
 		{
 			if (child is OptionButton optionButton)
 			{

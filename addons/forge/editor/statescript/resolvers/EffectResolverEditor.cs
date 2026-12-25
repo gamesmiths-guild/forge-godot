@@ -71,8 +71,10 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 		var resolver = property?.Resolver as EffectResolverResource;
 		LoadExistingState(resolver);
 
-		_levelFactories = StatescriptResolverRegistry.GetCompatibleFactories(typeof(int));
-		_levelFactories.RemoveAll(factory => !StatescriptResolverRegistry.SupportsScalarValues(factory));
+		_levelFactories = ResolverEditorFactoryCatalog.GetCompatibleFactories(
+			IterationScope,
+			[resolver?.LevelResolver],
+			typeof(int));
 
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		CustomMinimumSize = EditorScale.Apply(new Vector2(220, 40));
@@ -111,7 +113,7 @@ internal sealed partial class EffectResolverEditor : NodeEditorProperty
 			"Ownership:",
 			resolver?.OwnershipFolded ?? true);
 		_ownershipFoldable.FoldingChanged += OnFoldableChanged;
-		_ownershipEditor = new OwnershipResolverEditor();
+		_ownershipEditor = new OwnershipResolverEditor { IterationScope = IterationScope };
 		StatescriptNodeProperty? ownershipProperty = resolver?.Ownership is null
 			? null
 			: new StatescriptNodeProperty { Resolver = resolver.Ownership };

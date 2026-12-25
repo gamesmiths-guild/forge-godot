@@ -26,36 +26,7 @@ namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 /// </remarks>
 public partial class StatescriptGraphEditorDock
 {
-	private static StatescriptNode? FindNodeResource(StatescriptGraph graph, string nodeId)
-	{
-		foreach (StatescriptNode node in graph.Nodes)
-		{
-			if (node.NodeId == nodeId)
-			{
-				return node;
-			}
-		}
-
-		return null;
-	}
-
-	private static void WriteCustomDataToResource(StatescriptNode node, GodotCollections.Dictionary customData)
-	{
-		foreach (KeyValuePair<Variant, Variant> entry in customData)
-		{
-			string key = entry.Key.AsString();
-
-			if (entry.Value.VariantType == Variant.Type.Nil)
-			{
-				node.CustomData.Remove(key);
-				continue;
-			}
-
-			node.CustomData[key] = entry.Value;
-		}
-	}
-
-	private static void SetBindingOnResource(
+	internal static void SetBindingOnResource(
 		StatescriptNode node,
 		StatescriptPropertyDirection direction,
 		int propertyIndex,
@@ -91,6 +62,35 @@ public partial class StatescriptGraphEditorDock
 			PropertyIndex = propertyIndex,
 			Resolver = resolver,
 		});
+	}
+
+	private static StatescriptNode? FindNodeResource(StatescriptGraph graph, string nodeId)
+	{
+		foreach (StatescriptNode node in graph.Nodes)
+		{
+			if (node.NodeId == nodeId)
+			{
+				return node;
+			}
+		}
+
+		return null;
+	}
+
+	private static void WriteCustomDataToResource(StatescriptNode node, GodotCollections.Dictionary customData)
+	{
+		foreach (KeyValuePair<Variant, Variant> entry in customData)
+		{
+			string key = entry.Key.AsString();
+
+			if (entry.Value.VariantType == Variant.Type.Nil)
+			{
+				node.CustomData.Remove(key);
+				continue;
+			}
+
+			node.CustomData[key] = entry.Value;
+		}
 	}
 
 	/// <summary>

@@ -181,6 +181,7 @@ internal sealed partial class QuaternionFromEulerAnglesResolverEditor : NodeEdit
 		}
 
 		NodeEditorProperty editor = _factories[factoryIndex]();
+		editor.IterationScope = IterationScope;
 		editor.AngleSlot = true;
 		StatescriptNodeProperty? tempProperty =
 			existingResolver is null ? null : new StatescriptNodeProperty { Resolver = existingResolver };

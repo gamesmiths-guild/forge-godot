@@ -25,6 +25,11 @@ public partial class TagContainerSelectionControl : VBoxContainer, ISerializatio
 
 	public event Action<GodotStringArray>? ValueChanged;
 
+	/// <summary>
+	/// Gets a value indicating whether picking a tag replaces the one picked before it.
+	/// </summary>
+	public bool SingleTag { get; init; }
+
 	public override void _Ready()
 	{
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -200,6 +205,11 @@ public partial class TagContainerSelectionControl : VBoxContainer, ISerializatio
 
 		if (!newValue.Remove(tag))
 		{
+			if (SingleTag)
+			{
+				newValue.Clear();
+			}
+
 			newValue.Add(tag);
 		}
 

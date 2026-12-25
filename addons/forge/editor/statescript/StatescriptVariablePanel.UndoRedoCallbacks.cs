@@ -3,6 +3,7 @@
 #if TOOLS
 using Gamesmiths.Forge.Godot.Resources.Statescript;
 using Godot;
+using GodotCollections = Godot.Collections;
 
 namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 
@@ -106,7 +107,7 @@ internal sealed partial class StatescriptVariablePanel
 
 		graph.Variables.Add(variable);
 		RebuildList();
-		VariablesChanged?.Invoke();
+		VariablesChanged?.Invoke(graph);
 	}
 
 	private void UndoAddVariable(StatescriptGraph graph, StatescriptGraphVariable variable)
@@ -115,7 +116,7 @@ internal sealed partial class StatescriptVariablePanel
 
 		graph.Variables.Remove(variable);
 		RebuildList();
-		VariablesChanged?.Invoke();
+		VariablesChanged?.Invoke(graph);
 		VariableUndoRedoPerformed?.Invoke();
 	}
 
@@ -130,12 +131,16 @@ internal sealed partial class StatescriptVariablePanel
 		}
 
 		graph.Variables.RemoveAt(index);
-		ClearReferencesToVariable(variable.VariableName);
+		VariableReferences.Clear(graph, variable.VariableName);
 		RebuildList();
-		VariablesChanged?.Invoke();
+		VariablesChanged?.Invoke(graph);
 	}
 
-	private void UndoRemoveVariable(StatescriptGraph graph, StatescriptGraphVariable variable, int index)
+	private void UndoRemoveVariable(
+		StatescriptGraph graph,
+		StatescriptGraphVariable variable,
+		int index,
+		GodotCollections.Dictionary<string, GodotCollections.Array<StatescriptNodeProperty>> uses)
 	{
 		using EditorUndoRedoUtils.ReplayScope replay = EditorUndoRedoUtils.EnterReplay();
 
@@ -148,8 +153,9 @@ internal sealed partial class StatescriptVariablePanel
 			graph.Variables.Insert(index, variable);
 		}
 
+		VariableReferences.Restore(graph, uses);
 		RebuildList();
-		VariablesChanged?.Invoke();
+		VariablesChanged?.Invoke(graph);
 		VariableUndoRedoPerformed?.Invoke();
 	}
 

@@ -215,6 +215,7 @@ internal sealed partial class RoundResolverEditor : NodeEditorProperty
 		}
 
 		NodeEditorProperty editor = _operandFactories[factoryIndex]();
+		editor.IterationScope = IterationScope;
 		StatescriptNodeProperty? tempProperty =
 			existingResolver is null ? null : new StatescriptNodeProperty { Resolver = existingResolver };
 		editor.Setup(_graph, tempProperty, typeof(float), OnNestedEditorChanged, false);

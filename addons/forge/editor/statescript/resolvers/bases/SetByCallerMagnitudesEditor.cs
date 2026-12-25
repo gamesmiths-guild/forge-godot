@@ -150,14 +150,18 @@ internal sealed partial class SetByCallerMagnitudesEditor : VBoxContainer
 			"Tag:",
 			!string.IsNullOrEmpty(tag));
 
-		var tagControl = new TagContainerSelectionControl { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		var tagControl = new TagContainerSelectionControl
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			SingleTag = true,
+		};
 		tagFoldable.AddChild(tagControl);
 		tagControl.SetValue(string.IsNullOrEmpty(tag) ? [] : [tag]);
 
 		var row = new Row(root, title, tagFoldable, tag);
 		removeButton.Pressed += () => OnRemovePressed(row);
 		tagFoldable.FoldingChanged += _ => OnTagFoldingChanged(row);
-		tagControl.ValueChanged += tags => OnTagsChanged(row, tagControl, tags);
+		tagControl.ValueChanged += tags => OnTagsChanged(row, tags);
 
 		row.Magnitude.Initialize(
 			_graph,
@@ -203,19 +207,9 @@ internal sealed partial class SetByCallerMagnitudesEditor : VBoxContainer
 		_layoutSizeChanged?.Invoke();
 	}
 
-	private void OnTagsChanged(
-		Row row,
-		TagContainerSelectionControl tagControl,
-		global::Godot.Collections.Array<string> tags)
+	private void OnTagsChanged(Row row, global::Godot.Collections.Array<string> tags)
 	{
-		row.Tag = tags.LastOrDefault() ?? string.Empty;
-
-		// A magnitude has a single tag, so picking another one replaces it.
-		if (tags.Count > 1)
-		{
-			tagControl.SetValue([row.Tag]);
-		}
-
+		row.Tag = tags.FirstOrDefault() ?? string.Empty;
 		UpdateTagTitle(row);
 		_onChanged?.Invoke();
 	}

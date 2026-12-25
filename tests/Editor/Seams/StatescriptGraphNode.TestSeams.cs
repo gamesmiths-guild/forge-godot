@@ -16,6 +16,15 @@ namespace Gamesmiths.Forge.Godot.Editor.Statescript;
 public partial class StatescriptGraphNode
 {
 	/// <summary>
+	/// Returns whether the node is lit up for using the selected variable.
+	/// </summary>
+	/// <returns><see langword="true"/> while the node is highlighted.</returns>
+	internal bool TestOnlyIsHighlighted()
+	{
+		return _isHighlighted;
+	}
+
+	/// <summary>
 	/// Applies a node configuration value through the recording path a Settings control uses.
 	/// </summary>
 	/// <param name="key">The CustomData key.</param>

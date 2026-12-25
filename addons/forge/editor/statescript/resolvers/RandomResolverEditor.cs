@@ -405,6 +405,7 @@ internal sealed partial class RandomResolverEditor : NodeEditorProperty
 		}
 
 		NodeEditorProperty editor = _factories[factoryIndex]();
+		editor.IterationScope = IterationScope;
 		StatescriptNodeProperty? tempProperty =
 			existingResolver is null ? null : new StatescriptNodeProperty { Resolver = existingResolver };
 		editor.Setup(_graph, tempProperty, GetExpectedClrType(_valueType), OnNestedEditorChanged, false);

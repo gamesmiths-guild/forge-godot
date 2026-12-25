@@ -260,8 +260,9 @@ internal sealed partial class CueCustomParametersResolverEditor : NodeEditorProp
 			return;
 		}
 
-		List<Func<NodeEditorProperty>> factories = StatescriptResolverRegistry.GetCompatibleFactories(input.ValueType);
-		factories.RemoveAll(factory => !StatescriptResolverRegistry.SupportsScalarValues(factory));
+		StatescriptResolverResource? existing = _storedResolvers.GetValueOrDefault(input.Name);
+		List<Func<NodeEditorProperty>> factories =
+			ResolverEditorFactoryCatalog.GetCompatibleFactories(IterationScope, [existing], input.ValueType);
 
 		FoldableContainer foldable = InlineConstantSummaryFormatter.BuildColumnedFoldable(
 			_inputsContainer,
@@ -281,7 +282,6 @@ internal sealed partial class CueCustomParametersResolverEditor : NodeEditorProp
 			return;
 		}
 
-		StatescriptResolverResource? existing = _storedResolvers.GetValueOrDefault(input.Name);
 		OptionButton dropdown = NestedResolverEditorUtilities.CreateResolverDropdownControl(factories, existing);
 		var editorContainer = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 
