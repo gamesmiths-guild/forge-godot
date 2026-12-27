@@ -33,6 +33,7 @@ public partial class GDScriptEffectComponent : ForgeEffectComponent
 		private static readonly StringName _onPostActiveEffectAdded = "_on_post_active_effect_added";
 		private static readonly StringName _onActiveEffectUnapplied = "_on_active_effect_unapplied";
 		private static readonly StringName _onActiveEffectChanged = "_on_active_effect_changed";
+		private static readonly StringName _onOwnershipChanged = "_on_ownership_changed";
 		private static readonly StringName _onEffectApplied = "_on_effect_applied";
 		private static readonly StringName _onEffectExecuted = "_on_effect_executed";
 		private static readonly StringName _captureSnapshot = "_capture_snapshot";
@@ -79,6 +80,11 @@ public partial class GDScriptEffectComponent : ForgeEffectComponent
 		public void OnActiveEffectChanged(IForgeEntity target, in ActiveEffectEvaluatedData activeEffectEvaluatedData)
 		{
 			script.Call(_onActiveEffectChanged, Entity(target), Active(activeEffectEvaluatedData));
+		}
+
+		public void OnOwnershipChanged(IForgeEntity target, in ActiveEffectEvaluatedData activeEffectEvaluatedData)
+		{
+			script.Call(_onOwnershipChanged, Entity(target), Active(activeEffectEvaluatedData));
 		}
 
 		public void OnEffectApplied(IForgeEntity target, in EffectEvaluatedData effectEvaluatedData)
