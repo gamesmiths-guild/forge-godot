@@ -189,6 +189,7 @@ Every instance of the ability runs its own copy of the script, so its variables 
 | `CommitAbility()`, `CommitCost()`, `CommitCooldown()` | Pay the cost and start the cooldown, together or separately. Each returns `false` if it couldn't. |
 | `End()` | Ends this instance. |
 | `ApplyEffect(effect_data, target) -> ForgeActiveEffect` | Applies an effect with the ability's owner, source and level. |
+| `CreateEffect(effect_data) -> ForgeEffectSpec` | Makes an effect with the ability's owner, source and level, for [more control](#effects-with-more-control). In a networked game it also keeps a source the client doesn't have. |
 
 ### Event Triggers and Payloads
 
