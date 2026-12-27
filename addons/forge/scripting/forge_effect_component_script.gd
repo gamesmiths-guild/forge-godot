@@ -39,6 +39,13 @@ func _on_active_effect_changed(_target, _effect: ForgeActiveEffect) -> void:
 	pass
 
 
+## Called when the active effect's owner or source changes: when a new stack brings another owner, and on a client
+## when one of them leaves or comes back. One the client doesn't have is [code]null[/code]. Let go of the former one
+## here, and take hold of the new one.
+func _on_ownership_changed(_target, _effect: ForgeActiveEffect) -> void:
+	pass
+
+
 ## Called each time the effect applies, a new stack included.
 func _on_effect_applied(_target, _effect: ForgeEffectSpec) -> void:
 	pass

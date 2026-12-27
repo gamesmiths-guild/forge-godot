@@ -14,7 +14,7 @@ func _on_started(context: ForgeAbilityContext) -> void:
 
 	var owner: ForgeEntity = context.Owner
 	var body := owner.get_parent() as Node3D
-	var effect := damage_effect.CreateEffect(owner, context.Source, context.Level)
+	var effect := context.CreateEffect(damage_effect)
 	effect.SetSetByCallerMagnitude("set_by_caller.damage", context.Magnitude * 2)
 
 	for other: Node3D in (owner.get_node("%ReflectArea") as Area3D).get_overlapping_bodies():

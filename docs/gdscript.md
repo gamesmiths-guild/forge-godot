@@ -189,6 +189,7 @@ Every instance of the ability runs its own copy of the script, so its variables 
 | `CommitAbility()`, `CommitCost()`, `CommitCooldown()` | Pay the cost and start the cooldown, together or separately. Each returns `false` if it couldn't. |
 | `End()` | Ends this instance. |
 | `ApplyEffect(effect_data, target) -> ForgeActiveEffect` | Applies an effect with the ability's owner, source and level. |
+| `CreateEffect(effect_data) -> ForgeEffectSpec` | Makes an effect with the ability's owner, source and level, for [more control](#effects-with-more-control). In a networked game it also keeps a source the client doesn't have. |
 
 ### Event Triggers and Payloads
 
@@ -357,6 +358,7 @@ func _on_hit(_source: ForgeEntity, _target: ForgeEntity, _magnitude: float, _pay
 | `_on_active_effect_added(target, effect) -> bool` | When the effect becomes active. Return `false` to have it start inhibited. |
 | `_on_post_active_effect_added(target, effect)` | After every component handled the effect becoming active. |
 | `_on_active_effect_changed(target, effect)` | When the active effect's level, modifiers, stacks or inhibition change. |
+| `_on_ownership_changed(target, effect)` | When the active effect's owner or source changes: when a new stack brings another owner, and on a client when one of them leaves or comes back. One the client doesn't have is `null`. |
 | `_on_active_effect_unapplied(target, effect, removed, reason)` | When a stack is unapplied. `removed` is `true` when the effect itself is gone, and `reason` is `RemovalReason.EXPIRED`, `REMOVED` or `DESTROYED`. |
 | `_on_effect_applied(target, effect)` | Each time the effect applies, a new stack included. |
 | `_on_effect_executed(target, effect)` | Each time an instant or periodic effect executes. |

@@ -30,6 +30,10 @@ func _on_active_effect_unapplied(
 	_log(target, "unapplied removed=%s reason=%s" % [removed, RemovalReason.find_key(reason)])
 
 
+func _on_ownership_changed(target: ForgeEntity, effect: ForgeActiveEffect) -> void:
+	_log(target, "owned owner=%s" % [effect.Owner == target])
+
+
 func _on_effect_applied(target: ForgeEntity, _effect: ForgeEffectSpec) -> void:
 	_log(target, "applied")
 

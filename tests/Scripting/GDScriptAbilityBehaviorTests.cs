@@ -14,6 +14,7 @@ using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
+using Gamesmiths.Forge.Godot.Scripting;
 using Gamesmiths.Forge.Tags;
 using GdUnit4;
 using Godot;
@@ -144,6 +145,39 @@ public class GDScriptAbilityBehaviorTests
 		finally
 		{
 			entity.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void An_effect_the_script_makes_has_the_ability_s_owner_source_and_level()
+	{
+		var script = (Resource)Inline("""
+			extends ForgeAbilityScript
+
+			func _on_started(context: ForgeAbilityContext) -> void:
+				var owner: ForgeEntity = context.Owner
+				owner.set_meta("spec", context.CreateEffect(ForgeEffectData.new()))
+			""").New().AsGodotObject();
+		ForgeEntity entity = Entity(Ability(script), out _);
+		var source = new ForgeEntity();
+		Root.AddChild(source);
+
+		try
+		{
+			AbilityHandle handle = entity.Abilities.GrantAbilityPermanently(
+				Ability(script).GetAbilityData(), 3, LevelComparison.None, source);
+			handle.TryActivate(out _).Should().BeTrue();
+
+			var spec = (ForgeEffectSpec)entity.GetMeta("spec").AsGodotObject();
+			spec.Owner.Should().BeSameAs(entity);
+			spec.Source.Should().BeSameAs(source);
+			spec.Level.Should().Be(3);
+		}
+		finally
+		{
+			entity.Free();
+			source.Free();
 		}
 	}
 

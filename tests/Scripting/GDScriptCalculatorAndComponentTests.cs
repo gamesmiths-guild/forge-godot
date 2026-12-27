@@ -8,6 +8,7 @@ using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Effects.Duration;
 using Gamesmiths.Forge.Effects.Magnitudes;
 using Gamesmiths.Forge.Effects.Modifiers;
+using Gamesmiths.Forge.Effects.Stacking;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Calculators;
@@ -163,6 +164,34 @@ public class GDScriptCalculatorAndComponentTests
 		{
 			first.Free();
 			second.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public void A_component_hears_a_stack_bring_its_effect_another_owner()
+	{
+		ForgeEffectData effect = Persistent(New("recording_component.gd"));
+		effect.CanStack = true;
+		effect.StackLimit = new ForgeScalableInt(3);
+		effect.SourcePolicy = StackPolicy.AggregateByTarget;
+		effect.InstigatorOverridePolicy = StackOwnerOverridePolicy.Override;
+		ForgeEntity target = Entity();
+		ForgeEntity other = Entity();
+
+		try
+		{
+			effect.CreateEffect(target, target, 1).ApplyTo(target, default);
+			effect.CreateEffect(target, target, 1).ApplyTo(target, default);
+			Log(target).Should().NotContain(x => x.StartsWith("owned"), "the owner is the same");
+
+			effect.CreateEffect(other, other, 1).ApplyTo(target, default);
+			Log(target).Should().ContainSingle(x => x.StartsWith("owned")).Which.Should().Be("owned owner=false");
+		}
+		finally
+		{
+			target.Free();
+			other.Free();
 		}
 	}
 
