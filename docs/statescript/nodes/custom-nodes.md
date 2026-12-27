@@ -46,7 +46,7 @@ public class ApplyEffectNode : ActionNode
             return;
         }
 
-        var effect = new Effect(_effectData, new EffectOwnership(context.Owner, context.Source));
+        var effect = new Effect(_effectData, context.Ownership);
         context.Target.EffectsManager.ApplyEffect(effect);
     }
 }

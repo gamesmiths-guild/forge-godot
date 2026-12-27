@@ -17,7 +17,7 @@ public sealed class EnemyAttackBehaviorImplementation : IAbilityBehavior
 
 	public void OnStarted(AbilityBehaviorContext context)
 	{
-		_damageEffect ??= new Effect(_effectData, new EffectOwnership(context.Owner, context.Source));
+		_damageEffect ??= new Effect(_effectData, context.Ownership);
 
 		if (!context.AbilityHandle.TryCommitCooldown())
 		{

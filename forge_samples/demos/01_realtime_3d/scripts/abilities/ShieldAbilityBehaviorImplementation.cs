@@ -38,7 +38,7 @@ public sealed class ShieldAbilityBehaviorImplementation : IAbilityBehavior
 			return;
 		}
 
-		_protectEffect ??= new Effect(_effectData, new EffectOwnership(context.Owner, context.Source));
+		_protectEffect ??= new Effect(_effectData, context.Ownership);
 
 		_activeEffectHandle = ownerNode.EffectsManager.ApplyEffect(_protectEffect);
 
