@@ -169,7 +169,7 @@ public class ForgeEntityPresentationTests
 			// The steps it takes for a roll's length to run, counted the way the node counts them.
 			int steps = 0;
 
-			for (double elapsed = 0; elapsed < roll; elapsed += Step)
+			for (double elapsed = 0; !SteppedTime.HasPassed(elapsed, roll); elapsed += Step)
 			{
 				steps++;
 			}
