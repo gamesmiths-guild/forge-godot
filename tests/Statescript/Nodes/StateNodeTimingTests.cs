@@ -8,6 +8,7 @@ using Gamesmiths.Forge.Godot.Core.Statescript.Nodes.State;
 using Gamesmiths.Forge.Godot.Tests.Helpers;
 using Gamesmiths.Forge.Statescript;
 using Gamesmiths.Forge.Statescript.Nodes;
+using Gamesmiths.Forge.Statescript.Nodes.Action;
 using GdUnit4;
 using Godot;
 using ForgeGraph = Gamesmiths.Forge.Statescript.Graph;
@@ -124,13 +125,17 @@ public class StateNodeTimingTests
 					break;
 			}
 
-			var left = new ExitNode();
+			graph.VariableDefinitions.DefineVariable("left", false);
+			graph.VariableDefinitions.DefineVariable("yes", true);
+			var left = new SetVariableNode();
+			left.BindInput(SetVariableNode.SourceInput, "yes");
+			left.BindOutput(SetVariableNode.TargetOutput, "left");
 			graph.AddNode(node);
 			graph.AddNode(left);
 			graph.AddConnection(new Connection(
 				graph.EntryNode.OutputPorts[EntryNode.OutputPort],
 				node.InputPorts[StateNode<T>.InputPort]));
-			graph.AddConnection(new Connection(node.OutputPorts[port], left.InputPorts[ExitNode.InputPort]));
+			graph.AddConnection(new Connection(node.OutputPorts[port], left.InputPorts[ActionNode.InputPort]));
 
 			var processor = new GraphProcessor(graph);
 			processor.StartGraph();
@@ -141,7 +146,8 @@ public class StateNodeTimingTests
 
 				if (!processor.GraphContext.IsActive)
 				{
-					return step;
+					processor.GraphContext.GraphVariables.TryGetVar("left", out bool hasLeft).Should().BeTrue();
+					return hasLeft ? step : -1;
 				}
 			}
 
