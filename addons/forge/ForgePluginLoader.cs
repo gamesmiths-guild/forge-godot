@@ -414,6 +414,11 @@ public partial class ForgePluginLoader : EditorPlugin
 		GD.Print("Created tag source at ", path);
 	}
 
+	private static void OnResourcesReimported(string[] resources)
+	{
+		ForgeTagsRegistry.InvalidateIfAny(resources);
+	}
+
 	private static void OnResourcesReload(string[] resources)
 	{
 		ForgeTagsRegistry.InvalidateIfAny(resources);
@@ -488,30 +493,6 @@ public partial class ForgePluginLoader : EditorPlugin
 
 		RemoveInspectorPlugin(plugin);
 		plugin = null;
-	}
-
-	private void OnResourcesReimported(string[] resources)
-	{
-		ForgeTagsRegistry.InvalidateIfAny(resources);
-
-		foreach (string path in resources)
-		{
-			if (!ResourceLoader.Exists(path))
-			{
-				continue;
-			}
-
-			string fileType = EditorInterface.Singleton.GetResourceFilesystem().GetFileType(path);
-			if (fileType != "StatescriptGraph" && fileType != "Resource")
-			{
-				continue;
-			}
-
-			if (EditorResources.Load<Resource>(path) is StatescriptGraph graph)
-			{
-				_statescriptGraphEditorDock?.OpenGraph(graph);
-			}
-		}
 	}
 
 	/// <summary>
