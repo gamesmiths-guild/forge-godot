@@ -953,6 +953,51 @@ public class ForgeNetworkSessionTests
 			.And.BeLessThan(100, "a tag outside Input Event Tags isn't raised");
 	}
 
+	// A pet with an input of its own, say, beside the player.
+	[TestCase(true)]
+	[TestCase(false)]
+	[RequireGodotRuntime]
+	public async Task An_input_event_reaches_everything_its_player_owns(bool isClientS)
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		var allowed = new ForgeTagContainer { ContainerTags = ["event.arena"] };
+		pair.Server.InputEventTags = allowed;
+		pair.Client.InputEventTags = allowed;
+		await pair.Connect();
+		ForgeNetworkSession session = isClientS ? pair.Client : pair.Server;
+		var tag = Tag.RequestTag(ForgeManagers.Instance.TagsManager, "event.arena.frag");
+		int[] heard = new int[3];
+		int[] predicted = new int[3];
+		var entities = new List<ForgeEntity>();
+
+		for (int i = 0; i < heard.Length; i++)
+		{
+			int number = i;
+			CharacterBody3D body = ResourceLoader.Load<PackedScene>(Body).Instantiate<CharacterBody3D>();
+			ForgeEntity entity = body.GetNode<ForgeEntity>("Forge Entity");
+			entity.NetworkOwner = i < 2 ? session.LocalPeer : 0;
+			pair.ServerBranch.AddChild(body);
+			entity.Events.Subscribe(tag, _ => heard[number]++);
+			entities.Add(entity);
+		}
+
+		await Pair.RunUntil(() => pair.Client.Session!.Mirror!.Entities.Count == heard.Length, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		for (int i = 0; i < heard.Length; i++)
+		{
+			int number = i;
+			Mirrored(pair, entities[i])!.Events.Subscribe(tag, _ => predicted[number]++);
+		}
+
+		session.RaiseInputEvent("event.arena.frag");
+		await Pair.RunUntil(() => heard[0] > 0, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		heard.Should().Equal(1, 1, 0);
+		predicted.Should().Equal(isClientS ? heard : [0, 0, 0], "a client raises its own on the same ones");
+	}
+
 	[TestCase]
 	[RequireGodotRuntime]
 	public async Task Replacing_a_codec_leaves_its_old_type_to_the_script_context_data()

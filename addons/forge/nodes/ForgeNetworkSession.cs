@@ -518,7 +518,8 @@ public partial class ForgeNetworkSession : Node
 	/// <summary>
 	/// Raises an input event of this machine's player, such as a menu choice: an event with the tag and the player as
 	/// source and target, which abilities triggered by the tag activate from, raised in the input stage of the player's
-	/// next tick. A client sends it with that tick's input and predicts it, so the ability starts in the same tick on
+	/// next tick. In a session, everything else the player owns that has an input raises it too, with itself as source
+	/// and target. A client sends it with that tick's input and predicts it, so the ability starts in the same tick on
 	/// both ends, and a correction that runs the tick again raises it again. The server, and a game offline, raise it
 	/// in <see cref="LocalPlayer"/>'s next tick. A tag that isn't under <see cref="InputEventTags"/> is not raised, nor
 	/// is an event with no player to raise it: it doesn't wait for the next one.
@@ -542,7 +543,7 @@ public partial class ForgeNetworkSession : Node
 			return;
 		}
 
-		LocalPlayer?.Input?.SubmitEvent(eventTag);
+		SubmitEvent(eventTag);
 	}
 
 	/// <summary>
@@ -1428,7 +1429,7 @@ public partial class ForgeNetworkSession : Node
 			EntityInput? input = LocalPlayer?.Input;
 			ushort[] events = [];
 
-			// Queued events go into the player's input for its input stage to raise. They wait for the first clock
+			// Queued events go into the player's inputs for their input stages to raise. They wait for the first clock
 			// estimate, as before it input reaches the server after it ran the tick, and is dropped.
 			if (input is not null && _queuedInputEvents.Count > 0 && Session!.ClockSync.HasEstimate)
 			{
@@ -1439,7 +1440,7 @@ public partial class ForgeNetworkSession : Node
 
 				for (int i = 0; i < events.Length; i++)
 				{
-					input.SubmitEvent(_queuedInputEvents[i]);
+					SubmitEvent(_queuedInputEvents[i]);
 					events[i] = InputCommand.EventIndex(tagsManager, _queuedInputEvents[i]);
 				}
 
@@ -1462,6 +1463,34 @@ public partial class ForgeNetworkSession : Node
 		if (ClockOverride is null)
 		{
 			Clock.Set(step.NextTick);
+		}
+	}
+
+	// Submits an event of the player to everything it owns, as the server does with a client's. Offline, only the local
+	// player is known to be its own.
+	private void SubmitEvent(Tag eventTag)
+	{
+		if (LocalPlayer?.Input is not EntityInput input)
+		{
+			return;
+		}
+
+		input.SubmitEvent(eventTag);
+
+		foreach (IForgeEntity entity in Session?.Mirror?.Predicted ?? [])
+		{
+			if (entity != LocalPlayer)
+			{
+				entity.Input?.SubmitEvent(eventTag);
+			}
+		}
+
+		foreach (ReplicatedEntity entity in Session?.Replication?.Entities ?? [])
+		{
+			if (entity.Entity != LocalPlayer && entity.DespawnedAtTick is null && entity.Owner == Session!.LocalPeer)
+			{
+				entity.Entity.Input?.SubmitEvent(eventTag);
+			}
 		}
 	}
 

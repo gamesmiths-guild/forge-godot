@@ -211,7 +211,7 @@ finally
 
 Each physics step, a client sends the server the input frame its tick reads: the held, pressed and released actions, the analog vectors, the aim, and any discrete input events, for the tick its clock named, and how far behind that tick it was showing the entities it mirrors, which the server [tests what its actions hit against](#hits). It sends the last eight ticks every time, so a lost packet costs nothing. The server keeps each client's commands by tick and, as it simulates a tick, hands that tick's command to every entity the client owns that has an input. The session node then raises `InputTaken` with it.
 
-An input event is a discrete choice that isn't an input action, such as a menu pick, raised as a Forge event with the player as source and target, so abilities triggered by its tag activate. List the tags players may raise under **Input Event Tags** on the session, on both ends, and raise one with `RaiseInputEvent`:
+An input event is a discrete choice that isn't an input action, such as a menu pick, raised as a Forge event with the player as source and target, so abilities triggered by its tag activate. Like the rest of the input, it reaches everything the player owns that has an input, such as a pet, each as its own source and target. List the tags players may raise under **Input Event Tags** on the session, on both ends, and raise one with `RaiseInputEvent`:
 
 ```csharp
 session.RaiseInputEvent("input.emote.wave");
