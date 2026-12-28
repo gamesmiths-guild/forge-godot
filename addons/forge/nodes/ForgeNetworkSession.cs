@@ -1042,23 +1042,63 @@ public partial class ForgeNetworkSession : Node
 		return true;
 	}
 
-	// The instance only this machine shows that a tick made under the key, which a correction running the tick again
-	// holds again instead of making another.
-	internal Node? FindCosmetic(SpawnKey key)
+	// Finds what only this machine shows that the tick a correction runs again made under the key. The node can execute
+	// in another tick than the first time, as after a wind-up the correction makes longer, and then takes one it made
+	// in the ticks that run again. False when they execute it only now, and null when what it made is gone already.
+	internal bool TryFindCosmetic(SpawnKey key, out Node? instance)
 	{
-		if (!_cosmetics.TryGetValue(key, out Cosmetic? cosmetic) || !IsInstanceValid(cosmetic.Instance))
+		instance = null;
+
+		if (Session?.Mirror?.CorrectingFrom is not long from)
 		{
-			return null;
+			return false;
+		}
+
+		if (!_cosmetics.Remove(key, out Cosmetic? cosmetic))
+		{
+			SpawnKey? moved = null;
+
+			foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+			{
+				if (kept.Key.Tick > from
+					&& !kept.Value.Found
+					&& kept.Key with { Tick = key.Tick, Sequence = key.Sequence } == key
+					&& (moved is null
+						|| kept.Key.Tick < moved.Value.Tick
+						|| (kept.Key.Tick == moved.Value.Tick && kept.Key.Sequence < moved.Value.Sequence)))
+				{
+					moved = kept.Key;
+				}
+			}
+
+			if (moved is not SpawnKey other || !_cosmetics.Remove(other, out cosmetic))
+			{
+				return false;
+			}
 		}
 
 		cosmetic.Found = true;
-		return cosmetic.Instance;
+		_cosmetics[key] = cosmetic;
+		instance = cosmetic.IsGone ? null : cosmetic.Instance;
+		return true;
 	}
 
 	internal void KeepCosmetic(SpawnKey key, Node instance)
 	{
 		ForgetUnreachableCosmetics();
-		_cosmetics[key] = new Cosmetic(instance);
+		_cosmetics[key] = new Cosmetic(instance) { Found = Session!.Mirror!.CorrectingFrom is not null };
+	}
+
+	// Forgets an instance the node that made it freed, so a correction that says the node runs on makes it again.
+	internal void ForgetCosmetic(Node instance)
+	{
+		foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+		{
+			if (kept.Value.Instance == instance)
+			{
+				_cosmetics.Remove(kept.Key);
+			}
+		}
 	}
 
 	private static Node LimboNode(IForgeEntity entity)
@@ -1543,7 +1583,7 @@ public partial class ForgeNetworkSession : Node
 		{
 			Cosmetic cosmetic = kept.Value;
 
-			if (kept.Key.Tick > from && !cosmetic.Found && IsInstanceValid(cosmetic.Instance))
+			if (kept.Key.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
 			{
 				cosmetic.Instance.QueueFree();
 			}
@@ -1554,18 +1594,14 @@ public partial class ForgeNetworkSession : Node
 		ForgetUnreachableCosmetics();
 	}
 
-	// Forgets what only this machine shows that's gone, or that no correction can reach anymore, which stays as it is.
+	// Forgets what only this machine shows that no correction can reach anymore, which stays as it is.
 	private void ForgetUnreachableCosmetics()
 	{
-		int history = Session!.Mirror!.PredictionHistoryTicks;
-		long oldest = Clock.Tick
-			- (history > 0 ? history : (long)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead)));
+		long oldest = Clock.Tick - (long)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead));
 
 		foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
 		{
-			if (kept.Key.Tick < oldest
-				|| !IsInstanceValid(kept.Value.Instance)
-				|| kept.Value.Instance.IsQueuedForDeletion())
+			if (kept.Key.Tick < oldest)
 			{
 				_cosmetics.Remove(kept.Key);
 			}
@@ -1620,10 +1656,12 @@ public partial class ForgeNetworkSession : Node
 	private readonly record struct LimboState(ProcessModeEnum ProcessMode, bool Visible);
 
 	// An instance only this machine shows, made by a graph this client predicts, and whether the correction running now
-	// found it again.
+	// found it again or made it. It's kept once it's gone, so a correction doesn't show it a second time.
 	private sealed class Cosmetic(Node instance)
 	{
 		public Node Instance { get; } = instance;
+
+		public bool IsGone => !IsInstanceValid(Instance) || Instance.IsQueuedForDeletion();
 
 		public bool Found { get; set; }
 	}

@@ -251,6 +251,7 @@ public abstract class SceneNodeBase(
 	{
 		if (!ForgeWorldHistory.TryDespawn(instance) && !ForgeNetworkSession.TryDespawnPredicted(instance))
 		{
+			ForgeNetworkSession.Of(instance)?.ForgetCosmetic(instance);
 			instance.QueueFree();
 		}
 	}

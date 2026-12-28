@@ -137,16 +137,13 @@ internal static class SceneInstantiationUtilities
 			return spawn;
 		}
 
-		if (key is SpawnKey shown
-			&& !networked
-			&& graphContext.IsCorrecting
-			&& session!.FindCosmetic(shown) is Node kept)
+		if (key is SpawnKey shown && !networked && session!.TryFindCosmetic(shown, out Node? kept))
 		{
 			return kept;
 		}
 
-		// A correction makes nothing only this machine shows that the tick didn't make the first time.
-		if (graphContext.IsCorrecting && !networked)
+		// Without a key a correction can't tell whether the tick made it the first time.
+		if (graphContext.IsCorrecting && !networked && key is null)
 		{
 			return null;
 		}

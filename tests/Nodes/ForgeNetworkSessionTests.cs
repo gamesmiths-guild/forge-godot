@@ -13,21 +13,26 @@ using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Core.Shots;
 using Gamesmiths.Forge.Godot.Core.Statescript.Nodes;
 using Gamesmiths.Forge.Godot.Core.Statescript.Nodes.Action;
+using Gamesmiths.Forge.Godot.Core.Statescript.Nodes.State;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
 using Gamesmiths.Forge.Godot.Scripting;
+using Gamesmiths.Forge.Godot.Tests.Helpers;
 using Gamesmiths.Forge.Networking;
 using Gamesmiths.Forge.Networking.Messages;
 using Gamesmiths.Forge.Networking.Replication;
 using Gamesmiths.Forge.Shots;
 using Gamesmiths.Forge.Statescript;
 using Gamesmiths.Forge.Statescript.Nodes;
+using Gamesmiths.Forge.Statescript.Nodes.State;
+using Gamesmiths.Forge.Statescript.Properties;
 using Gamesmiths.Forge.Tags;
 using GdUnit4;
 using Godot;
 using ForgeGraph = Gamesmiths.Forge.Statescript.Graph;
+using ForgeNode = Gamesmiths.Forge.Statescript.Node;
 using Node = Godot.Node;
 
 namespace Gamesmiths.Forge.Godot.Tests.Nodes;
@@ -1328,6 +1333,70 @@ public class ForgeNetworkSessionTests
 			.Should().BeTrue("the press was blocked once the server's word reached the tick before it");
 	}
 
+	// An ability the server starts by itself, whose ticks so far the client runs in a correction.
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_correction_makes_what_only_this_machine_shows_in_a_run_the_client_hears_of_later()
+	{
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing();
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+
+		served.Abilities.GrantedAbilities.Single().TryActivate(out _).Should().BeTrue();
+		await Pair.RunUntil(() => Bodies(player).Count > 0, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		Bodies(player).Should().HaveCount(2, "one is the action's, the other the state's");
+	}
+
+	// The wind-up is longer for one who has fallen, as the server's has by the tick of the press. The client hears of
+	// that once even the longer one is over there.
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_correction_keeps_what_only_this_machine_shows_that_another_tick_makes()
+	{
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing();
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+		long corrections = pair.Client.Corrections;
+
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		List<Node3D> shown = Bodies(player);
+		long longer = pair.Client.Clock.Tick + 5;
+		await Pair.RunUntil(() => pair.Client.Clock.Tick >= longer, frames: 60);
+		Apply(served, Fallen);
+		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		shown.Should().HaveCount(2);
+		pair.Client.Corrections.Should().BeGreaterThan(corrections);
+		Bodies(player).Should().BeEquivalentTo(shown);
+	}
+
+	// The scene lives longer for one who has fallen, as the server's has by the tick of the press. The client hears of
+	// it once it has freed the scene.
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_correction_makes_again_what_only_this_machine_shows_that_its_node_freed_too_early()
+	{
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(lifetime: 0.05);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+		long corrections = pair.Client.Corrections;
+
+		await Press("skill_1", () => Bodies(player).Count == 2);
+		await Pair.RunUntil(() => Bodies(player).Count == 1, frames: 300);
+		Bodies(player).Should().ContainSingle("its lifetime ended");
+		Apply(served, Fallen);
+		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		Bodies(player).Should().HaveCount(2);
+	}
+
 	[TestCase]
 	[RequireGodotRuntime]
 	public async Task A_client_keeps_a_clock_of_its_own_and_the_clock_every_entity_runs_on_counts_its_steps()
@@ -1403,6 +1472,55 @@ public class ForgeNetworkSessionTests
 		pair.Client.LocalPlayer.Should().NotBeNull();
 		await Pair.RunUntil(() => false, frames: 30);
 		return (served, pair.Client.LocalPlayer);
+	}
+
+	// An ability both ends know that shows a scene from an action and another for as long as it runs, after a wind-up
+	// that's longer for one who has fallen. The second can have a lifetime, except for one who has fallen.
+	private static (ForgeNetworkManifest Manifest, ForgeAbilityData Ability) Showing(double lifetime = 0)
+	{
+		var graph = new ForgeGraph();
+		graph.VariableDefinitions.DefineObjectVariable("shown", Cosmetic());
+		var action = new InstantiateScene3DNode(InstantiateParentMode.Entity, passOwnership: false);
+		action.BindInput(InstantiateSceneNodeBase.SceneInput, "shown");
+		var state = new Scene3DNode(InstantiateParentMode.Entity, passOwnership: false);
+		state.BindInput(SceneNodeBase.SceneInput, "shown");
+
+		var windUp = new TimerNode();
+		windUp.BindInput(TimerNode.DurationInput, "wind-up");
+		state.BindInput(SceneNodeBase.LifetimeInput, "lifetime");
+		var hasFallen = new TagQueryResolver(Tag.RequestTag(ForgeManagers.Instance.TagsManager, "state.fallen"));
+		graph.VariableDefinitions.DefineProperty("wind-up", new ConditionalResolver(
+			hasFallen,
+			new VariantResolver(new Variant128(0.1), typeof(double)),
+			new VariantResolver(new Variant128(0.05), typeof(double))));
+		graph.VariableDefinitions.DefineProperty("lifetime", new ConditionalResolver(
+			hasFallen,
+			new VariantResolver(new Variant128(0.0), typeof(double)),
+			new VariantResolver(new Variant128(lifetime), typeof(double))));
+		graph.AddNode(windUp);
+		graph.AddConnection(new Connection(graph.EntryNode.OutputPorts[EntryNode.OutputPort], windUp.InputPorts[0]));
+
+		foreach (ForgeNode node in new ForgeNode[] { action, state })
+		{
+			graph.AddNode(node);
+			graph.AddConnection(new Connection(windUp.OutputPorts[TimerNode.OnTimerEndPort], node.InputPorts[0]));
+		}
+
+		var ability = new ForgeAbilityData
+		{
+			Name = "Show",
+			InputAction = "skill_1",
+			AbilityBehavior = new GraphBehavior { Graph = graph },
+		};
+		ability.TakeOverPath("res://tests/show_for_the_test.tres");
+		ForgeNetworkManifest manifest = EffectsManifest();
+		manifest.Abilities.Add(ability.ResourcePath);
+		return (manifest, ability);
+	}
+
+	private static void Grant(ForgeEntity entity, ForgeAbilityData ability)
+	{
+		entity.Abilities.GrantAbilityPermanently(ability.GetAbilityData(), 1, LevelComparison.None, entity);
 	}
 
 	private static void Grant(ForgeEntity entity, PackedScene shot, string? blockedBy)
