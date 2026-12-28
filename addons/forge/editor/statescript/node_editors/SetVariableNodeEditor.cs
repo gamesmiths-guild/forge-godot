@@ -496,7 +496,7 @@ internal sealed partial class SetVariableNodeEditor : CustomNodeEditor
 
 		if (!string.IsNullOrEmpty(_selectedSetPath) && ResourceLoader.Exists(_selectedSetPath))
 		{
-			ForgeSharedVariableSet? set = ResourceLoader.Load<ForgeSharedVariableSet>(_selectedSetPath);
+			ForgeSharedVariableSet? set = EditorResources.Load<ForgeSharedVariableSet>(_selectedSetPath);
 
 			if (set is not null)
 			{
@@ -719,7 +719,7 @@ internal sealed partial class SetVariableNodeEditor : CustomNodeEditor
 			return;
 		}
 
-		ForgeSharedVariableSet? set = ResourceLoader.Load<ForgeSharedVariableSet>(_selectedSetPath);
+		ForgeSharedVariableSet? set = EditorResources.Load<ForgeSharedVariableSet>(_selectedSetPath);
 
 		if (set is null)
 		{

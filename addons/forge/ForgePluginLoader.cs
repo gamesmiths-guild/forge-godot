@@ -383,7 +383,7 @@ public partial class ForgePluginLoader : EditorPlugin
 		{
 			// Never overwrite. An empty setting does not mean an empty project: the file may have been authored before
 			// it was attached, or the setting reset, and replacing it would destroy every tag in it.
-			if (ResourceLoader.Load(path) is not ForgeTagsSource)
+			if (EditorResources.Load<ForgeTagsSource>(path) is null)
 			{
 				GD.PushError(
 					$"'{path}' already exists and is not a Forge tag source. Move it aside, or point "
@@ -507,8 +507,7 @@ public partial class ForgePluginLoader : EditorPlugin
 				continue;
 			}
 
-			Resource resource = ResourceLoader.Load(path);
-			if (resource is StatescriptGraph graph)
+			if (EditorResources.Load<Resource>(path) is StatescriptGraph graph)
 			{
 				_statescriptGraphEditorDock?.OpenGraph(graph);
 			}

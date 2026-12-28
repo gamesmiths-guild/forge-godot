@@ -100,7 +100,7 @@ internal static class AttributeSetCodeGenerator
 
 		foreach (string path in ProjectFileIndex.CollectResourcesByScriptClass(nameof(ForgeAttributeSetDefinition)))
 		{
-			if (ResourceLoader.Load(path) is ForgeAttributeSetDefinition definition)
+			if (EditorResources.Load<ForgeAttributeSetDefinition>(path) is { } definition)
 			{
 				definitions.Add(definition);
 			}
