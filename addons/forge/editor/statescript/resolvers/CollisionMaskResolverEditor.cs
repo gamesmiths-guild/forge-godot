@@ -179,14 +179,19 @@ internal sealed partial class CollisionMaskResolverEditor : NodeEditorProperty
 	{
 		// Bound to the tree rather than to Setup and ClearCallbacks: swapping the resolver on a row frees this editor
 		// through QueueFree without going through ClearCallbacks, so a subscription taken in Setup would be left on
-		// the singleton's event with a freed control behind it.
-		ProjectSettings.SettingsChanged += RefreshLayerNames;
+		// the singleton's event with a freed control behind it. A method callable, not +=, so it can still be
+		// disconnected after an assembly reload.
+		ProjectSettings.Singleton.Connect(
+			ProjectSettings.SignalName.SettingsChanged,
+			new Callable(this, MethodName.RefreshLayerNames));
 	}
 
 	/// <inheritdoc/>
 	public override void _ExitTree()
 	{
-		ProjectSettings.SettingsChanged -= RefreshLayerNames;
+		ProjectSettings.Singleton.Disconnect(
+			ProjectSettings.SignalName.SettingsChanged,
+			new Callable(this, MethodName.RefreshLayerNames));
 	}
 
 	/// <inheritdoc/>
