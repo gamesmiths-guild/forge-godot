@@ -409,7 +409,7 @@ internal sealed partial class VariableResolverEditor : NodeEditorProperty
 
 		if (!string.IsNullOrEmpty(_selectedSetPath) && ResourceLoader.Exists(_selectedSetPath))
 		{
-			ForgeSharedVariableSet? set = ResourceLoader.Load<ForgeSharedVariableSet>(_selectedSetPath);
+			ForgeSharedVariableSet? set = EditorResources.Load<ForgeSharedVariableSet>(_selectedSetPath);
 
 			if (set is not null)
 			{

@@ -517,7 +517,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 				return null;
 			}
 
-			Resource? parentResource = ResourceLoader.Load(basePath);
+			Resource? parentResource = EditorResources.Load<Resource>(basePath);
 			if (parentResource is null)
 			{
 				return null;
@@ -594,7 +594,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 		if (IsSubResourcePath(path))
 		{
 			string basePath = GetBaseFilePath(path);
-			Resource? parentResource = ResourceLoader.Load(basePath);
+			Resource? parentResource = EditorResources.Load<Resource>(basePath);
 			if (parentResource is null)
 			{
 				return Error.CantOpen;

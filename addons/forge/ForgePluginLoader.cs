@@ -389,7 +389,7 @@ public partial class ForgePluginLoader : EditorPlugin
 		{
 			// Never overwrite. An empty setting does not mean an empty project: the file may have been authored before
 			// it was attached, or the setting reset, and replacing it would destroy every tag in it.
-			if (ResourceLoader.Load(path) is not ForgeTagsSource)
+			if (EditorResources.Load<ForgeTagsSource>(path) is null)
 			{
 				GD.PushError(
 					$"'{path}' already exists and is not a Forge tag source. Move it aside, or point "
@@ -418,6 +418,11 @@ public partial class ForgePluginLoader : EditorPlugin
 		ForgeSettings.SetSourceReferences([ForgeSettings.ToPreferredReference(path)]);
 
 		GD.Print("Created tag source at ", path);
+	}
+
+	private static void OnResourcesReimported(string[] resources)
+	{
+		ForgeTagsRegistry.InvalidateIfAny(resources);
 	}
 
 	private static void OnResourcesReload(string[] resources)
@@ -494,31 +499,6 @@ public partial class ForgePluginLoader : EditorPlugin
 
 		RemoveInspectorPlugin(plugin);
 		plugin = null;
-	}
-
-	private void OnResourcesReimported(string[] resources)
-	{
-		ForgeTagsRegistry.InvalidateIfAny(resources);
-
-		foreach (string path in resources)
-		{
-			if (!ResourceLoader.Exists(path))
-			{
-				continue;
-			}
-
-			string fileType = EditorInterface.Singleton.GetResourceFilesystem().GetFileType(path);
-			if (fileType != "StatescriptGraph" && fileType != "Resource")
-			{
-				continue;
-			}
-
-			Resource resource = ResourceLoader.Load(path);
-			if (resource is StatescriptGraph graph)
-			{
-				_statescriptGraphEditorDock?.OpenGraph(graph);
-			}
-		}
 	}
 
 	/// <summary>
