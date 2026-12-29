@@ -1598,10 +1598,14 @@ public class ForgeNetworkSessionTests
 	}
 
 	// A graph shows a second scene and moves the first under it, both later for one who has fallen, as the server's has
-	// by the tick of the press.
-	[TestCase]
+	// by the tick the wait for them begins. The first is made in a tick the correction runs again, in one before those,
+	// or longer ago than a correction can reach.
+	[TestCase(0.02)]
+	[TestCase(0.5)]
+	[TestCase(2.5)]
 	[RequireGodotRuntime]
-	public async Task A_correction_keeps_what_only_this_machine_shows_that_a_graph_moved_under_what_it_frees()
+	public async Task A_correction_keeps_what_only_this_machine_shows_that_a_graph_moved_under_what_it_frees(
+		double seconds)
 	{
 		var graph = new ForgeGraph();
 		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic());
@@ -1615,7 +1619,12 @@ public class ForgeNetworkSessionTests
 		move.BindInput(ReparentNode.NewParentInput, "holder");
 		graph.AddNode(move);
 		graph.AddConnection(new Connection(graph.EntryNode.OutputPorts[EntryNode.OutputPort], show.InputPorts[0]));
-		After(graph, "alone for", show.OutputPorts[ActionNode.OutputPort], hold, 0.05, whenFallen: 60);
+		var wait = new TimerNode();
+		graph.VariableDefinitions.DefineVariable("wait", seconds);
+		wait.BindInput(TimerNode.DurationInput, "wait");
+		graph.AddNode(wait);
+		graph.AddConnection(new Connection(show.OutputPorts[ActionNode.OutputPort], wait.InputPorts[0]));
+		After(graph, "alone for", wait.OutputPorts[TimerNode.OnTimerEndPort], hold, 0.05, whenFallen: 60);
 		graph.AddConnection(new Connection(hold.OutputPorts[ActionNode.OutputPort], move.InputPorts[0]));
 		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(graph);
 		using var pair = new Pair(manifest, manifest, withPlayer: false);
@@ -1624,7 +1633,7 @@ public class ForgeNetworkSessionTests
 
 		await Press("skill_1", () => Bodies(player).Count > 0);
 		Node3D shown = Bodies(player).Single();
-		await Pair.RunUntil(() => shown.GetParent() != player.GetParent(), frames: 60);
+		await Pair.RunUntil(() => shown.GetParent() != player.GetParent(), frames: 1200);
 		Node holder = shown.GetParent();
 		holder.HasMeta("other").Should().BeTrue("the graph moved it");
 		Apply(served, Fallen);

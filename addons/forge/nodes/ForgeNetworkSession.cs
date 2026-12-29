@@ -1640,8 +1640,8 @@ public partial class ForgeNetworkSession : Node
 	}
 
 	// A correction ran the ticks after the one it rolled back to again: what they made that only this machine shows,
-	// that it didn't make again, goes for good, as it was never there, and what no correction can reach anymore is
-	// forgotten. What it found stays, back under its own parent if a graph moved it under what goes.
+	// that it didn't make again, goes for good, as it was never there. The rest stays, back under its own parent if a
+	// graph moved it under what goes.
 	private void OnReplayed(long from)
 	{
 		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
@@ -1652,9 +1652,10 @@ public partial class ForgeNetworkSession : Node
 			{
 				foreach (KeyValuePair<CosmeticKey, Cosmetic> other in _cosmetics)
 				{
-					if (other.Value.Found
+					if ((other.Value.Found || other.Key.Spawn.Tick <= from)
 						&& !other.Value.IsGone
-						&& cosmetic.Instance.IsAncestorOf(other.Value.Instance))
+						&& cosmetic.Instance.IsAncestorOf(other.Value.Instance)
+						&& IsInstanceValid(other.Key.Parent))
 					{
 						other.Value.Instance.Reparent(other.Key.Parent);
 					}
@@ -1673,14 +1674,14 @@ public partial class ForgeNetworkSession : Node
 		ForgetUnreachableCosmetics();
 	}
 
-	// Forgets what only this machine shows that no correction can reach anymore, which stays as it is.
+	// Forgets what only this machine showed that's gone by itself, once no correction can run the tick that made it.
 	private void ForgetUnreachableCosmetics()
 	{
 		long oldest = Clock.Tick - (long)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead));
 
 		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
 		{
-			if (kept.Key.Spawn.Tick < oldest)
+			if (kept.Key.Spawn.Tick < oldest && kept.Value.IsGone)
 			{
 				_cosmetics.Remove(kept.Key);
 			}
