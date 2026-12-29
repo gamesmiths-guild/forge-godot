@@ -8,14 +8,15 @@ using Godot;
 namespace Gamesmiths.Forge.Godot.Scripting;
 
 /// <summary>
-/// How the context data GDScript applies effects with travels: the C# types
-/// <see cref="ForgeEffectSpec.ApplyTo"/> applies simple values as, and <see cref="Variant"/> for the rest.
+/// How the data GDScript applies effects and activates abilities with travels: the C# types
+/// <see cref="ForgeEffectSpec.ApplyTo"/> and <see cref="ForgeAbilityHandle.TryActivate"/> pass simple values as, and
+/// <see cref="Variant"/> for the rest.
 /// </summary>
 internal static class ScriptContextCodecs
 {
 	public const string KeyPrefix = "forge.script.";
 
-	public static (string Key, Type Type, EffectContextCodec Codec)[] All { get; } =
+	public static (string Key, Type Type, EffectContextCodec Context, ActivationDataCodec Activation)[] All { get; } =
 	[
 		Entry("bool", (writer, value) => writer.WriteBool(value), reader => reader.ReadBool()),
 		Entry("int", (writer, value) => writer.WriteVarInt(value), reader => (int)reader.ReadVarInt()),
@@ -44,35 +45,39 @@ internal static class ScriptContextCodecs
 		return GD.BytesToVar(bytes);
 	}
 
-	private static (string Key, Type Type, EffectContextCodec Codec) Entry<TData>(
-		string name,
-		Action<BitWriter, TData> write,
-		Func<BitReader, TData> read)
-	{
-		return (KeyPrefix + name, typeof(TData), EffectContextCodec.For(write, read));
-	}
-
-	private static void WriteVector2(BitWriter writer, Vector2 value)
+	internal static void WriteVector2(BitWriter writer, Vector2 value)
 	{
 		writer.WriteFloat(value.X);
 		writer.WriteFloat(value.Y);
 	}
 
-	private static Vector2 ReadVector2(BitReader reader)
+	internal static Vector2 ReadVector2(BitReader reader)
 	{
 		return new Vector2(reader.ReadFloat(), reader.ReadFloat());
 	}
 
-	private static void WriteVector3(BitWriter writer, Vector3 value)
+	internal static void WriteVector3(BitWriter writer, Vector3 value)
 	{
 		writer.WriteFloat(value.X);
 		writer.WriteFloat(value.Y);
 		writer.WriteFloat(value.Z);
 	}
 
-	private static Vector3 ReadVector3(BitReader reader)
+	internal static Vector3 ReadVector3(BitReader reader)
 	{
 		return new Vector3(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat());
+	}
+
+	private static (string Key, Type Type, EffectContextCodec Context, ActivationDataCodec Activation) Entry<TData>(
+		string name,
+		Action<BitWriter, TData> write,
+		Func<BitReader, TData> read)
+	{
+		return (
+			KeyPrefix + name,
+			typeof(TData),
+			EffectContextCodec.For(write, read),
+			ActivationDataCodec.For(write, read));
 	}
 
 	private static void WriteVariant(BitWriter writer, Variant value)

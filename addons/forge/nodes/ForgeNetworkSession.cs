@@ -7,6 +7,7 @@ using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Core;
+using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Scripting;
@@ -96,10 +97,12 @@ public partial class ForgeNetworkSession : Node
 	private static readonly List<ForgeNetworkSession> _active = [];
 
 	private readonly Dictionary<ForgeEntity, Node> _spawnedRoots = [];
-	private readonly Dictionary<SpawnKey, Cosmetic> _cosmetics = [];
+	private readonly Dictionary<CosmeticKey, Cosmetic> _cosmetics = [];
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
 	private readonly Dictionary<string, Type> _effectContextTypes = [];
+	private readonly Dictionary<string, ActivationDataCodec> _activationData = [];
+	private readonly Dictionary<string, Type> _activationDataTypes = [];
 	private readonly List<Tag> _queuedInputEvents = [];
 	private readonly ReplicationHost _host;
 	private readonly ClockDilation _dilation = new();
@@ -193,10 +196,10 @@ public partial class ForgeNetworkSession : Node
 	public ForgeNetworkManifest? Manifest { get; set; }
 
 	/// <summary>
-	/// Gets or sets a value indicating whether gets or sets whether the context data GDScript applies effects with
-	/// travels to clients, as C# data does once it's registered with <see cref="RegisterEffectContext"/>. Set it alike
-	/// on both ends. Data of the same types that C# applies travels too. A type C# registers itself keeps its own
-	/// registration.
+	/// Gets or sets a value indicating whether the data GDScript applies effects and activates abilities with travels
+	/// to clients, as C# data does once it's registered with <see cref="RegisterEffectContext"/> or
+	/// <see cref="RegisterActivationData"/>. Set it alike on both ends. Data of the same types from C# travels too. A
+	/// type C# registers itself keeps its own registration.
 	/// </summary>
 	[Export]
 	public bool ReplicateScriptContextData { get; set; }
@@ -513,6 +516,39 @@ public partial class ForgeNetworkSession : Node
 
 		_effectContexts[key] = EffectContextCodec.For(write, read);
 		_effectContextTypes[key] = typeof(TData);
+	}
+
+	/// <summary>
+	/// Says how the data of a type that abilities are activated with travels, so a run the server starts for a player's
+	/// entity reaches that player's client with it. Both ends register the same ones, before hosting or joining. A
+	/// client with other keys is refused, and only the keys are compared. <see cref="AimActivationData"/> and
+	/// <see cref="AimActivationData2D"/> travel without it, unless they're registered here.
+	/// </summary>
+	/// <typeparam name="TData">The type abilities are activated with.</typeparam>
+	/// <param name="key">What it's known by on both ends. Keys starting with <c>forge.</c> are the plugin's
+	/// own.</param>
+	/// <param name="write">Writes the data.</param>
+	/// <param name="read">Reads the data, following the same sequence of calls as <paramref name="write"/>.</param>
+	/// <exception cref="ArgumentException">Thrown when <paramref name="key"/> starts with the plugin's reserved
+	/// prefix.</exception>
+	public void RegisterActivationData<TData>(string key, Action<BitWriter, TData> write, Func<BitReader, TData> read)
+	{
+		if (key.StartsWith("forge.", StringComparison.Ordinal))
+		{
+			throw new ArgumentException(
+				$"Forge: the activation data key '{key}' can't start with 'forge.', which is the plugin's own.",
+				nameof(key));
+		}
+
+		if (Session is not null)
+		{
+			GD.PushWarning(
+				$"Forge: {Name} is in a session already, so the activation data '{key}' only counts from the next " +
+				"one. Register it before hosting or joining.");
+		}
+
+		_activationData[key] = ActivationDataCodec.For(write, read);
+		_activationDataTypes[key] = typeof(TData);
 	}
 
 	/// <summary>
@@ -881,6 +917,22 @@ public partial class ForgeNetworkSession : Node
 			&& mirror.PredictDespawn(entity);
 	}
 
+	// Forgets an instance a graph frees, so a correction that frees it later or never makes it again. A graph can have
+	// moved it out of its session's branch, so every session looks for it.
+	internal static void ForgetCosmetic(Node instance)
+	{
+		foreach (ForgeNetworkSession session in _active)
+		{
+			foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in session._cosmetics)
+			{
+				if (kept.Value.Instance == instance)
+				{
+					session._cosmetics.Remove(kept.Key);
+				}
+			}
+		}
+	}
+
 	// A networked entity entering the game while hosting gets its id and seed before its setup, so the setup and the
 	// graphs it starts roll as on the client that predicts the entity.
 	internal void OnEntityEntering(ForgeEntity entity)
@@ -1042,23 +1094,60 @@ public partial class ForgeNetworkSession : Node
 		return true;
 	}
 
-	// The instance only this machine shows that a tick made under the key, which a correction running the tick again
-	// holds again instead of making another.
-	internal Node? FindCosmetic(SpawnKey key)
+	// Finds what only this machine shows that the tick a correction runs again made for the spawn, of the same scene
+	// and under the same parent. The node can execute in another tick than the first time, as after a wind-up the
+	// correction makes longer, and then takes the nearest one of a tick that ran again without making it. A tick still
+	// to run may make its own again, so one of those comes last. False when they make it only now, and null when what
+	// they made is gone already.
+	internal bool TryFindCosmetic(SpawnKey spawn, PackedScene scene, Node parent, out Node? instance)
 	{
-		if (!_cosmetics.TryGetValue(key, out Cosmetic? cosmetic) || !IsInstanceValid(cosmetic.Instance))
+		var key = new CosmeticKey(spawn, scene, parent);
+		instance = null;
+
+		if (Session?.Mirror?.CorrectingFrom is not long from)
 		{
-			return null;
+			return false;
+		}
+
+		if (!_cosmetics.Remove(key, out Cosmetic? cosmetic))
+		{
+			CosmeticKey? moved = null;
+
+			foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
+			{
+				SpawnKey made = kept.Key.Spawn;
+
+				if (made.Tick > from
+					&& !kept.Value.Found
+					&& kept.Key with { Spawn = made with { Tick = spawn.Tick, Sequence = spawn.Sequence } } == key
+					&& (moved is null || Distance(made).CompareTo(Distance(moved.Value.Spawn)) < 0))
+				{
+					moved = kept.Key;
+				}
+			}
+
+			if (moved is not CosmeticKey other || !_cosmetics.Remove(other, out cosmetic))
+			{
+				return false;
+			}
 		}
 
 		cosmetic.Found = true;
-		return cosmetic.Instance;
+		_cosmetics[key] = cosmetic;
+		instance = cosmetic.IsGone ? null : cosmetic.Instance;
+		return true;
+
+		(bool IsStillToRun, long Ticks, int Sequence) Distance(SpawnKey made)
+		{
+			return (made.Tick > spawn.Tick, Math.Abs(made.Tick - spawn.Tick), made.Sequence);
+		}
 	}
 
-	internal void KeepCosmetic(SpawnKey key, Node instance)
+	internal void KeepCosmetic(SpawnKey spawn, PackedScene scene, Node parent, Node instance)
 	{
 		ForgetUnreachableCosmetics();
-		_cosmetics[key] = new Cosmetic(instance);
+		_cosmetics[new CosmeticKey(spawn, scene, parent)] =
+			new Cosmetic(instance) { Found = Session!.Mirror!.CorrectingFrom is not null };
 	}
 
 	private static Node LimboNode(IForgeEntity entity)
@@ -1224,19 +1313,34 @@ public partial class ForgeNetworkSession : Node
 		}
 
 		Dictionary<string, EffectContextCodec> effectContexts = new(_effectContexts);
+		Dictionary<string, ActivationDataCodec> activationData = new(_activationData);
+
+		foreach ((string key, Type type, ActivationDataCodec codec) in AimDataCodecs.All)
+		{
+			if (!_activationDataTypes.ContainsValue(type))
+			{
+				activationData.Add(key, codec);
+			}
+		}
 
 		if (ReplicateScriptContextData)
 		{
-			foreach ((string key, Type type, EffectContextCodec codec) in ScriptContextCodecs.All)
+			foreach ((string key, Type type, EffectContextCodec context, ActivationDataCodec activation)
+				in ScriptContextCodecs.All)
 			{
 				if (!_effectContextTypes.ContainsValue(type))
 				{
-					effectContexts.Add(key, codec);
+					effectContexts.Add(key, context);
+				}
+
+				if (!_activationDataTypes.ContainsValue(type))
+				{
+					activationData.Add(key, activation);
 				}
 			}
 		}
 
-		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(effectContexts);
+		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(effectContexts, activationData);
 	}
 
 	private int SceneIndexOf(Node? root)
@@ -1536,36 +1640,48 @@ public partial class ForgeNetworkSession : Node
 	}
 
 	// A correction ran the ticks after the one it rolled back to again: what they made that only this machine shows,
-	// that it didn't make again, goes, and what no correction can reach anymore is forgotten.
+	// that it didn't make again, goes for good, as it was never there. The rest stays, back under its own parent if a
+	// graph moved it under what goes.
 	private void OnReplayed(long from)
 	{
-		foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
 		{
 			Cosmetic cosmetic = kept.Value;
 
-			if (kept.Key.Tick > from && !cosmetic.Found && IsInstanceValid(cosmetic.Instance))
+			if (kept.Key.Spawn.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
 			{
-				cosmetic.Instance.QueueFree();
-			}
+				foreach (KeyValuePair<CosmeticKey, Cosmetic> other in _cosmetics)
+				{
+					if ((other.Value.Found || other.Key.Spawn.Tick <= from)
+						&& !other.Value.IsGone
+						&& cosmetic.Instance.IsAncestorOf(other.Value.Instance)
+						&& IsInstanceValid(other.Key.Parent))
+					{
+						other.Value.Instance.Reparent(other.Key.Parent);
+					}
+				}
 
+				cosmetic.Instance.QueueFree();
+				_cosmetics.Remove(kept.Key);
+			}
+		}
+
+		foreach (Cosmetic cosmetic in _cosmetics.Values)
+		{
 			cosmetic.Found = false;
 		}
 
 		ForgetUnreachableCosmetics();
 	}
 
-	// Forgets what only this machine shows that's gone, or that no correction can reach anymore, which stays as it is.
+	// Forgets what only this machine showed that's gone by itself, once no correction can run the tick that made it.
 	private void ForgetUnreachableCosmetics()
 	{
-		int history = Session!.Mirror!.PredictionHistoryTicks;
-		long oldest = Clock.Tick
-			- (history > 0 ? history : (long)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead)));
+		long oldest = Clock.Tick - (long)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead));
 
-		foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
 		{
-			if (kept.Key.Tick < oldest
-				|| !IsInstanceValid(kept.Value.Instance)
-				|| kept.Value.Instance.IsQueuedForDeletion())
+			if (kept.Key.Spawn.Tick < oldest && kept.Value.IsGone)
 			{
 				_cosmetics.Remove(kept.Key);
 			}
@@ -1619,11 +1735,16 @@ public partial class ForgeNetworkSession : Node
 
 	private readonly record struct LimboState(ProcessModeEnum ProcessMode, bool Visible);
 
+	// What an instance only this machine shows is known by: the spawn that made it, its scene and its parent.
+	private readonly record struct CosmeticKey(SpawnKey Spawn, PackedScene Scene, Node Parent);
+
 	// An instance only this machine shows, made by a graph this client predicts, and whether the correction running now
-	// found it again.
+	// found it again or made it. It's kept once it's gone by itself, so a correction doesn't show it a second time.
 	private sealed class Cosmetic(Node instance)
 	{
 		public Node Instance { get; } = instance;
+
+		public bool IsGone => !IsInstanceValid(Instance) || Instance.IsQueuedForDeletion();
 
 		public bool Found { get; set; }
 	}

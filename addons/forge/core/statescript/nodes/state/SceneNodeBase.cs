@@ -180,7 +180,7 @@ public abstract class SceneNodeBase(
 		// has then already run, before the node held it.
 		if (!nodeContext.Active)
 		{
-			Free(instance);
+			SceneInstantiationUtilities.Free(instance);
 			return;
 		}
 
@@ -205,7 +205,7 @@ public abstract class SceneNodeBase(
 		// rather than an instantiate followed by a free the graph has to remember on each exit.
 		if (instance is not null && GodotObject.IsInstanceValid(instance))
 		{
-			Free(instance);
+			SceneInstantiationUtilities.Free(instance);
 		}
 	}
 
@@ -242,16 +242,6 @@ public abstract class SceneNodeBase(
 		{
 			// OnDeactivate does the freeing, so the timed path and the interrupted path clean up identically.
 			DeactivateNodeAndEmitMessage(graphContext, OnLifetimeEndPort);
-		}
-	}
-
-	// An instance that is an entity of a world history, or one a client predicts, goes to limbo rather than away, so a
-	// rollback to while this node held it brings it back.
-	private static void Free(Node instance)
-	{
-		if (!ForgeWorldHistory.TryDespawn(instance) && !ForgeNetworkSession.TryDespawnPredicted(instance))
-		{
-			instance.QueueFree();
 		}
 	}
 }

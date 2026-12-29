@@ -78,8 +78,11 @@ public partial class ForgeNetworkManifest : Resource
 	/// </summary>
 	/// <param name="effectContexts">How the custom data effects are applied with travels, by a key of the game's. Both
 	/// ends need the same ones.</param>
+	/// <param name="activationData">How the data abilities are activated with travels, the same way.</param>
 	/// <returns>The sealed registry.</returns>
-	public NetworkAssetRegistry BuildRegistry(IReadOnlyDictionary<string, EffectContextCodec>? effectContexts = null)
+	public NetworkAssetRegistry BuildRegistry(
+		IReadOnlyDictionary<string, EffectContextCodec>? effectContexts = null,
+		IReadOnlyDictionary<string, ActivationDataCodec>? activationData = null)
 	{
 		var registry = new NetworkAssetRegistry();
 
@@ -88,6 +91,14 @@ public partial class ForgeNetworkManifest : Resource
 			foreach (KeyValuePair<string, EffectContextCodec> context in effectContexts)
 			{
 				registry.Register(AssetKind.EffectContext, context.Key, context.Value);
+			}
+		}
+
+		if (activationData is not null)
+		{
+			foreach (KeyValuePair<string, ActivationDataCodec> data in activationData)
+			{
+				registry.Register(AssetKind.ActivationData, data.Key, data.Value);
 			}
 		}
 

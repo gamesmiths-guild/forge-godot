@@ -32,6 +32,8 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 [Icon("uid://baypv15ai34rl")]
 public partial class ForgeWorldHistory : Node
 {
+	private static readonly StringName _leftOut = "_forge_left_out_of_history";
+
 	private readonly List<ForgeEntity> _entities = [];
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private Node? _root;
@@ -262,6 +264,13 @@ public partial class ForgeWorldHistory : Node
 		return null;
 	}
 
+	// Leaves out every entity in an instance, those added to it later too: what only this machine shows for a graph of
+	// an entity a client predicts, as the session's corrections decide whether it was ever there.
+	internal static void LeaveOut(Node instance)
+	{
+		instance.SetMeta(_leftOut, true);
+	}
+
 	internal static bool IsVisible(Node node)
 	{
 		return node switch
@@ -327,6 +336,19 @@ public partial class ForgeWorldHistory : Node
 		History.Forget(entity, letGo: false);
 		_entities.Remove(entity);
 		entity.WorldHistory = null;
+	}
+
+	private static bool IsLeftOut(Node node)
+	{
+		for (Node? current = node; current is not null; current = current.GetParent())
+		{
+			if (current.HasMeta(_leftOut))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static Node LimboNode(IForgeEntity entity)
@@ -487,7 +509,7 @@ public partial class ForgeWorldHistory : Node
 		if (entity.WorldHistory is null)
 		{
 			// One a session seeded rolls as on every machine.
-			if (!entity.IsNodeReady() && entity.SpawnSeed is null)
+			if (!entity.IsNodeReady() && entity.SpawnSeed is null && !IsLeftOut(entity))
 			{
 				SeedSpawn(entity);
 			}
@@ -539,6 +561,7 @@ public partial class ForgeWorldHistory : Node
 		if (entity.WorldHistory is not null
 			|| entity.IsPredicted
 			|| entity.IsMirror
+			|| IsLeftOut(entity)
 			|| _root?.IsAncestorOf(entity) != true
 			|| LimboNode(entity).IsQueuedForDeletion())
 		{
