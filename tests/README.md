@@ -23,7 +23,7 @@ Create `.runsettings` (gitignored, it pins your own Godot binary) by copying `.r
 Then:
 
 ```bash
-dotnet test "Forge Godot.csproj" --settings .runsettings
+dotnet test "Gamesmiths.Forge.Godot.csproj" --settings .runsettings
 ```
 
 The first run takes ~30s longer while gdUnit4 installs its runner into `gdunit4_testadapter_v5/` and rebuilds the Godot project.
@@ -35,6 +35,15 @@ The editor tests are a separate command, because they need a real editor session
 ```
 
 PowerShell needs the leading `&` to run a quoted path as a command; from a POSIX shell, drop it. Use the `_console.exe` build on Windows - the plain one does not attach stdout. The run exits 0 or 1 and writes a JUnit report to `TestResults/editor-tests.xml`.
+
+### Starting the project and the editor
+
+CI also starts the project and the editor without a window, and fails if either logs an error. To do the same, from Git Bash or another POSIX shell:
+
+```bash
+bash .github/scripts/godot-boot.sh runtime "/c/path/to/Godot_v4.8-stable_mono_win64_console.exe" --headless --quit-after 120
+bash .github/scripts/godot-boot.sh editor "/c/path/to/Godot_v4.8-stable_mono_win64_console.exe" --headless --editor --quit-after 240
+```
 
 ### In Visual Studio or Rider
 
