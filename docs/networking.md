@@ -220,7 +220,7 @@ session.RaiseInputEvent("input.emote.wave");
 
 A client sends it with its next tick's input, and its player raises it in that tick's input stage, as the server's copy does, so the predicted ability starts on the same tick on both. A correction that runs the tick again raises it again. The server raises only tags under Input Event Tags, so a client can't trigger an ability meant for a server event. The server, and a game offline, raise one in `LocalPlayer`'s next tick.
 
-A game that decides for itself which events to raise leaves Input Event Tags empty on the server, keeping it on the client for `RaiseInputEvent` to send them, and submits them in `InputTaken`, for the player's next tick to raise, submitting only the ones it allows:
+A game that decides for itself which events to raise leaves Input Event Tags empty on the server, keeping it on the client for `RaiseInputEvent` to send them, and submits the ones it allows in `InputTaken`, for the next tick to raise. Submit them to everything the player owns, as the client raises them on all of it:
 
 ```csharp
 // The tags a client may raise as input events, children included.
@@ -230,7 +230,13 @@ var inputEvents = new TagContainer(
 
 session.InputTaken += (peer, command, delivery) =>
 {
-    command.SubmitEvents(PlayerOf(peer.Id), inputEvents);
+    foreach (ReplicatedEntity owned in session.Session!.Replication!.Entities)
+    {
+        if (owned.Owner == peer.Id && owned.DespawnedAtTick is null)
+        {
+            command.SubmitEvents(owned.Entity, inputEvents);
+        }
+    }
 };
 ```
 
