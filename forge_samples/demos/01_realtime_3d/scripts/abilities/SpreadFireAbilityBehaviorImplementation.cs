@@ -28,7 +28,7 @@ public sealed class SpreadFireAbilityBehaviorImplementation : IAbilityBehavior<D
 		if (_fireEffect is null)
 		{
 			ForgeEffectData res = ResourceLoader.Load<ForgeEffectData>(_fireEffectDataUID);
-			_fireEffect = new Effect(res.GetEffectData(), new EffectOwnership(context.Owner, context.Source));
+			_fireEffect = new Effect(res.GetEffectData(), context.Ownership);
 		}
 
 		context.Target?.EffectsManager.ApplyEffect(_fireEffect);

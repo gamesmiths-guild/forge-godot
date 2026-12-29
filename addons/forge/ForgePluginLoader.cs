@@ -124,11 +124,15 @@ public partial class ForgePluginLoader : EditorPlugin
 
 		_fileSystem.Connect(EditorFileSystem.SignalName.FilesystemChanged, _filesystemChangedCallable);
 
-		ProjectSettings.SettingsChanged += OnProjectSettingsChanged;
+		// Method callables, not +=: the project settings outlive an assembly reload, after which a delegate can no
+		// longer be disconnected and crashes the editor as it closes.
+		ProjectSettings.Singleton.Connect(
+			ProjectSettings.SignalName.SettingsChanged,
+			new Callable(this, MethodName.OnProjectSettingsChanged));
 
 		// Saving an attribute set definition rewrites its generated class, so the code follows the resource without the
 		// user having to remember to regenerate.
-		ResourceSaved += OnResourceSaved;
+		Connect(EditorPlugin.SignalName.ResourceSaved, new Callable(this, MethodName.OnResourceSaved));
 
 		Validation.Enabled = true;
 
@@ -137,8 +141,10 @@ public partial class ForgePluginLoader : EditorPlugin
 
 	public override void _ExitTree()
 	{
-		ProjectSettings.SettingsChanged -= OnProjectSettingsChanged;
-		ResourceSaved -= OnResourceSaved;
+		ProjectSettings.Singleton.Disconnect(
+			ProjectSettings.SignalName.SettingsChanged,
+			new Callable(this, MethodName.OnProjectSettingsChanged));
+		Disconnect(EditorPlugin.SignalName.ResourceSaved, new Callable(this, MethodName.OnResourceSaved));
 
 		if (_fileSystem?.IsConnected(EditorFileSystem.SignalName.ResourcesReimported, _resourcesReimportedCallable)
 			== true)
@@ -383,7 +389,7 @@ public partial class ForgePluginLoader : EditorPlugin
 		{
 			// Never overwrite. An empty setting does not mean an empty project: the file may have been authored before
 			// it was attached, or the setting reset, and replacing it would destroy every tag in it.
-			if (ResourceLoader.Load(path) is not ForgeTagsSource)
+			if (EditorResources.Load<ForgeTagsSource>(path) is null)
 			{
 				GD.PushError(
 					$"'{path}' already exists and is not a Forge tag source. Move it aside, or point "
@@ -412,6 +418,11 @@ public partial class ForgePluginLoader : EditorPlugin
 		ForgeSettings.SetSourceReferences([ForgeSettings.ToPreferredReference(path)]);
 
 		GD.Print("Created tag source at ", path);
+	}
+
+	private static void OnResourcesReimported(string[] resources)
+	{
+		ForgeTagsRegistry.InvalidateIfAny(resources);
 	}
 
 	private static void OnResourcesReload(string[] resources)
@@ -488,31 +499,6 @@ public partial class ForgePluginLoader : EditorPlugin
 
 		RemoveInspectorPlugin(plugin);
 		plugin = null;
-	}
-
-	private void OnResourcesReimported(string[] resources)
-	{
-		ForgeTagsRegistry.InvalidateIfAny(resources);
-
-		foreach (string path in resources)
-		{
-			if (!ResourceLoader.Exists(path))
-			{
-				continue;
-			}
-
-			string fileType = EditorInterface.Singleton.GetResourceFilesystem().GetFileType(path);
-			if (fileType != "StatescriptGraph" && fileType != "Resource")
-			{
-				continue;
-			}
-
-			Resource resource = ResourceLoader.Load(path);
-			if (resource is StatescriptGraph graph)
-			{
-				_statescriptGraphEditorDock?.OpenGraph(graph);
-			}
-		}
 	}
 
 	/// <summary>

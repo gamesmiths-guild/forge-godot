@@ -43,7 +43,7 @@ internal static class StatescriptEnumUtilities
 	/// <returns>The enum, or <see langword="null"/> when the path is empty or does not hold one.</returns>
 	public static ForgeStatescriptEnum? Load(string path)
 	{
-		return string.IsNullOrEmpty(path) ? null : ResourceLoader.Load(path) as ForgeStatescriptEnum;
+		return string.IsNullOrEmpty(path) ? null : EditorResources.Load<ForgeStatescriptEnum>(path);
 	}
 
 	/// <summary>

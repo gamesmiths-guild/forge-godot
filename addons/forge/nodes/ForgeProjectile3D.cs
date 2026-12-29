@@ -224,7 +224,7 @@ public partial class ForgeProjectile3D : Area3D, IInstantiationReceiver
 		_elapsedTime += delta;
 
 		if ((MaxRange > 0 && _distanceTraveled >= MaxRange)
-			|| (MaxLifetime > 0 && _elapsedTime >= MaxLifetime))
+			|| (MaxLifetime > 0 && SteppedTime.HasPassed(_elapsedTime, MaxLifetime)))
 		{
 			Expire();
 		}

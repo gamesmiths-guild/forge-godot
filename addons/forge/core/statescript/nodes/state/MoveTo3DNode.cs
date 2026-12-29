@@ -174,16 +174,14 @@ public class MoveTo3DNode(
 
 		nodeContext.ElapsedTime += deltaTime;
 
-		double progress = nodeContext.ElapsedTime / nodeContext.Duration;
-
-		if (progress >= 1)
+		if (SteppedTime.HasPassed(nodeContext.ElapsedTime, nodeContext.Duration))
 		{
 			ApplyPosition(spatialNode, nodeContext, 1);
 			DeactivateNodeAndEmitMessage(graphContext, OnArrivedPort);
 			return;
 		}
 
-		ApplyPosition(spatialNode, nodeContext, progress);
+		ApplyPosition(spatialNode, nodeContext, nodeContext.ElapsedTime / nodeContext.Duration);
 	}
 
 	private static double ResolveDurationFromSpeed(MoveTo3DNodeContext nodeContext, double speed)

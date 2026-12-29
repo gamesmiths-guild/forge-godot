@@ -66,7 +66,20 @@ public partial class ForgeAbilityContext : RefCounted
 	/// <returns>The active effect, or <see langword="null"/> for an instant effect or one that didn't apply.</returns>
 	public ForgeActiveEffect? ApplyEffect(ForgeEffectData effectData, GodotObject target)
 	{
-		return ForgeActiveEffect.From(ScriptValues.ToEntity(target)!.EffectsManager.ApplyEffect(
-			new Effect(effectData.GetEffectData(), Context.Ownership, Context.Level)));
+		return ForgeActiveEffect.From(
+			ScriptValues.ToEntity(target)!.EffectsManager.ApplyEffect(CreateEffect(effectData).Effect));
+	}
+
+	/// <summary>
+	/// Makes an effect with the ability's owner, source and level, to set up and apply from GDScript.
+	/// </summary>
+	/// <param name="effectData">The effect's data.</param>
+	/// <returns>The effect.</returns>
+	public ForgeEffectSpec CreateEffect(ForgeEffectData effectData)
+	{
+		return new ForgeEffectSpec
+		{
+			Effect = new Effect(effectData.GetEffectData(), Context.Ownership, Context.Level),
+		};
 	}
 }

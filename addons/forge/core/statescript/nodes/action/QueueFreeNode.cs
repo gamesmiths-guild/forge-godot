@@ -42,11 +42,9 @@ public sealed class QueueFreeNode : ActionNode
 	{
 		if (graphContext.TryResolveObject(InputProperties[NodeInput].BoundName, out Node? node)
 			&& node is not null
-			&& GodotObject.IsInstanceValid(node)
-			&& !ForgeWorldHistory.TryDespawn(node)
-			&& !ForgeNetworkSession.TryDespawnPredicted(node))
+			&& GodotObject.IsInstanceValid(node))
 		{
-			node.QueueFree();
+			SceneInstantiationUtilities.Free(node);
 		}
 	}
 }

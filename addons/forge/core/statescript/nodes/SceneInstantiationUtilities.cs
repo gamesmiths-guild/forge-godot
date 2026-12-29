@@ -98,6 +98,21 @@ internal static class SceneInstantiationUtilities
 			(instance, parent) => Place2D(instance, parent, parentEntity, position, rotation));
 	}
 
+	/// <summary>
+	/// Frees a node a graph is done with. One that is an entity of a world history, or one a client predicts, goes to
+	/// limbo rather than away, so a rollback to while it was there brings it back.
+	/// </summary>
+	/// <param name="node">The node to free.</param>
+	public static void Free(Node node)
+	{
+		ForgeNetworkSession.ForgetCosmetic(node);
+
+		if (!ForgeWorldHistory.TryDespawn(node) && !ForgeNetworkSession.TryDespawnPredicted(node))
+		{
+			node.QueueFree();
+		}
+	}
+
 	private static Node? Instantiate(
 		GraphContext graphContext,
 		int node,
@@ -137,16 +152,13 @@ internal static class SceneInstantiationUtilities
 			return spawn;
 		}
 
-		if (key is SpawnKey shown
-			&& !networked
-			&& graphContext.IsCorrecting
-			&& session!.FindCosmetic(shown) is Node kept)
+		if (key is SpawnKey shown && !networked && session!.TryFindCosmetic(shown, scene, parent, out Node? kept))
 		{
 			return kept;
 		}
 
-		// A correction makes nothing only this machine shows that the tick didn't make the first time.
-		if (graphContext.IsCorrecting && !networked)
+		// Without a key a correction can't tell whether the tick made it the first time.
+		if (graphContext.IsCorrecting && !networked && key is null)
 		{
 			return null;
 		}
@@ -180,6 +192,11 @@ internal static class SceneInstantiationUtilities
 			return null;
 		}
 
+		if (!networked && key is not null)
+		{
+			ForgeWorldHistory.LeaveOut(instance);
+		}
+
 		// Placed before it is added, because AddChild readies the instance: a scene that reads its own transform in
 		// _Ready - as ForgeProjectile3D does to record where it launched from - would otherwise measure from the
 		// scene's authored position and only afterwards be teleported to the one the graph asked for.
@@ -194,7 +211,7 @@ internal static class SceneInstantiationUtilities
 
 		if (!networked && key is SpawnKey cosmetic)
 		{
-			session!.KeepCosmetic(cosmetic, instance);
+			session!.KeepCosmetic(cosmetic, scene, parent, instance);
 		}
 
 		if (passOwnership && instance is IInstantiationReceiver receiver)

@@ -171,7 +171,7 @@ public class PlayAnimationNode(
 			player.Seek(Position(player, nodeContext), update: true);
 		}
 
-		if (nodeContext.ElapsedTime >= nodeContext.Duration)
+		if (SteppedTime.HasPassed(nodeContext.ElapsedTime, nodeContext.Duration))
 		{
 			nodeContext.Playback.Finished = true;
 
@@ -237,7 +237,7 @@ public class PlayAnimationNode(
 
 		if (!IsStillPlaying(player)
 			&& (!scrubbing
-				|| nodeContext.ElapsedTime >= nodeContext.Duration
+				|| SteppedTime.HasPassed(nodeContext.ElapsedTime, nodeContext.Duration)
 				|| !_inputs.TryPlayAnimation(player, _animation, nodeContext.Speed, nodeContext.Blend)))
 		{
 			return true;

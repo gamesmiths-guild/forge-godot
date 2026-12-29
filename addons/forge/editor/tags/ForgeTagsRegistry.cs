@@ -186,7 +186,7 @@ internal static class ForgeTagsRegistry
 		// whether to save unmodified resources on every shutdown. Re-reading is not needed anyway: when a file really
 		// does change on disk the editor reloads it and fires ResourcesReload, which is what invalidates this cache.
 		ForgeTagsSource? resource = ResourceLoader.Exists(path)
-			? ResourceLoader.Load(path, null, ResourceLoader.CacheMode.Reuse) as ForgeTagsSource
+			? EditorResources.Load<ForgeTagsSource>(path)
 			: null;
 
 		string displayName = path.StartsWith("res://", StringComparison.Ordinal)

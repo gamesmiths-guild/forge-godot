@@ -60,17 +60,18 @@ A client's copy of a networked entity is a **mirror** (`ForgeEntity.IsMirror`). 
 The networked entity the server spawns for this machine's peer is predicted (`ForgeEntity.IsPredicted`) rather than mirrored. It's made as its scene makes it, where the server's body was as the server registered it, and its setup runs once the session predicts it, so an ability the setup activates that the client can't predict is refused there as later. It runs live: the session advances it through each tick its clock simulates, ahead of the server, from this machine's input, so it answers at once. Each state packet checks a tick of it against the server's, and where they differ the session rolls it back, takes the server's word and runs the ticks since again. Until the clock knows the round trip, a moment after joining, the player follows the server instead.
 
 - **What stays the server's.** Effects from elsewhere, an area's or another entity's, arrive from the server and go in at the tick they landed after: their duration, modifiers, tags and cues run here, their periodic executions don't, and damage arrives as health. Effects the player applies to other entities are refused, though what they show plays at once (see [Hits](#hits)). A run of an ability started from elsewhere, by another entity's event or an effect from elsewhere, goes in at the tick it started after and runs here from there.
+- **Activation data.** Such a run starts here with the data the server's started with when both ends say how its type travels, with `RegisterActivationData<TData>` on the session, before hosting or joining. It works as `RegisterEffectContext` does for [an effect's custom data](#effects-on-a-client): a client that registers other keys is refused, and data of a type neither end says anything about stays on the server. The built-in aim data travels without it, and what GDScript passes once both ends turn on **Replicate Script Context Data** (see [GDScript](gdscript.md#networking)). Every run of a type that travels takes its data along, so keep it small.
 - **Server Only abilities.** An ability with `Server Only` on runs on the server alone, and the player's client shows its graph as everyone else does. Use it for an ability whose graph reads other entities, such as an overlap that spreads fire to whoever is near: this client shows them where they were a moment ago, so it would find something else, and correct the player at every packet while the ability runs.
 - **GDScript abilities.** A [GDScript ability](gdscript.md#prediction-and-rewind) is predicted only when its script's `_is_predicted` returns `true`. Any other runs on the server alone, as a Server Only one does, and isn't shown on clients the way a graph is: what it did arrives as the entity's state.
 - **What only the server sets off.** A one-shot presentation node a predicted graph runs from something only the server has, such as an Event Listener hearing the damage an enemy dealt, shows once on this client too: the server sends it, since this client's own run never gets there. What that branch changes, such as a cost paid per hit, arrives as the player's state.
 - **Authority nodes** don't run on a client, in a predicted graph either, and the graph goes on as if they had.
 - **Shown once.** A correction runs ticks again without showing them again: executed cues and the one-shot presentation nodes, such as Play Audio One Shot, don't repeat, and what the graphs and persistent cues show changes only by the net change.
-- **Smoothing.** A correction can move the body. Give the [movement component](nodes.md#forgecharactermovement2d--forgecharactermovement3d) a `Visual`, the child that shows the body, and the visual eases from where it was shown over `Correction Easing`, unless the body moved further than `Correction Snap Distance`.
+- **Smoothing.** A correction can move the body. Give the [movement component](nodes.md#forgecharactermovement2d--forgecharactermovement3d) a `Visual`, the child that shows the body, and the visual eases from where it was shown over `Correction Easing`, unless the body moved further than `Correction Snap Distance`. A custom mover eases its own by implementing `ICorrectionReceiver`; without it, a correction shows at once.
 - **Contacts.** The predicted body moves against the other entities where this client shows them, behind the server, so pushing into another player or an enemy is put right a little at a time, eased by the visual.
 - **From the same tick.** The player starts here at the tick the server's began from, so what its setup starts, such as a regeneration that ticks every second, ticks on the server's ticks.
 - **Rolls.** A networked entity's random rolls from the session's seed and its id, so the player rolls here what it rolls on the server.
 - **What it spawns.** A networked scene the player's graphs instantiate is predicted with it: the client makes it as the graph runs, ahead of the server, so a shot leaves the moment it's fired, and the server's spawn of it, arriving later, binds that one instead of making another. It rolls from its spawn's key, the same on both machines, and runs with the player from then on, put right with it. One the client frees, as its graph's Queue Free does, waits hidden and out of the physics until the server's despawn of it, and comes back if a correction goes back to while it was there. One the client made where the server's tick didn't, as when a press arrived too late, waits the same way and goes once nothing can bring it back. See [Spawning](https://github.com/gamesmiths-guild/forge/blob/main/docs/networking/spawning.md).
-- **What only this machine shows.** A cosmetic scene the player's graphs instantiate stays across a correction: running its tick again finds the instance it made instead of making another, and a Scene node holds it again. One no tick that runs again makes is freed.
+- **What only this machine shows.** A cosmetic scene the player's graphs instantiate stays across a correction: running its tick again finds the instance it made instead of making another, and a Scene node holds it again. So does a node that executes in another tick than it first did. One that the client hears of late, in a run the server started, is made by the correction, and one no tick that runs again makes is freed.
 - **A listen host's own player** runs on the server, and isn't predicted.
 
 ## Effects on a client
@@ -115,7 +116,7 @@ A mirror runs a copy of every graph its server entity's abilities run, as far as
 
 - **Scene nodes** are presentation, so a cosmetic scene shows on every client, made by each machine itself. A networked scene is the server's alone to make: a client's graph makes none, and gets the server's entity instead.
 - **Nodes acting on what presentation made** are presentation in their graph, such as a Move To flying the ember a Scene node spawned. The node's badge in the editor shows its kind in the graph, and says so.
-- **Variables** a graph keeps as values travel as they change, before the states that read them. Object variables stay on each machine, and so do shared variables and activation data: copy what clients need into a graph variable.
+- **Variables** a graph keeps as values travel as they change, before the states that read them. Object variables stay on each machine, and so do shared variables, and no mirror has the activation data: copy what clients need into a graph variable.
 - **Joining late**, a client sees what runs as it is: a lit brazier is lit, and an animation already playing starts part way through.
 - **A death burst** a graph makes as its entity dies still shows: the entity's last events go with its despawn.
 - **Listing them.** An ability's graph travels as the ability's index in the manifest. An ability saved inside another resource can't be listed, and the session warns once when its graph has something clients would show.
@@ -213,7 +214,7 @@ finally
 
 Each physics step, a client sends the server the input frame its tick reads: the held, pressed and released actions, the analog vectors, the aim, and any discrete input events, for the tick its clock named, and how far behind that tick it was showing the entities it mirrors, which the server [tests what its actions hit against](#hits). It sends the last eight ticks every time, so a lost packet costs nothing. The server keeps each client's commands by tick and, as it simulates a tick, hands that tick's command to every entity the client owns that has an input. The session node then raises `InputTaken` with it.
 
-An input event is a discrete choice that isn't an input action, such as a menu pick, raised as a Forge event with the player as source and target, so abilities triggered by its tag activate. List the tags players may raise under **Input Event Tags** on the session, on both ends, and raise one with `RaiseInputEvent`:
+An input event is a discrete choice that isn't an input action, such as a menu pick, raised as a Forge event with the player as source and target, so abilities triggered by its tag activate. Like the rest of the input, it reaches everything the player owns that has an input, such as a pet, each as its own source and target. List the tags players may raise under **Input Event Tags** on the session, on both ends, and raise one with `RaiseInputEvent`:
 
 ```csharp
 session.RaiseInputEvent("input.emote.wave");
@@ -221,7 +222,7 @@ session.RaiseInputEvent("input.emote.wave");
 
 A client sends it with its next tick's input, and its player raises it in that tick's input stage, as the server's copy does, so the predicted ability starts on the same tick on both. A correction that runs the tick again raises it again. The server raises only tags under Input Event Tags, so a client can't trigger an ability meant for a server event. The server, and a game offline, raise one in `LocalPlayer`'s next tick.
 
-A game that decides for itself which events to raise leaves Input Event Tags empty on the server, keeping it on the client for `RaiseInputEvent` to send them, and submits them in `InputTaken`, for the player's next tick to raise, submitting only the ones it allows:
+A game that decides for itself which events to raise leaves Input Event Tags empty on the server, keeping it on the client for `RaiseInputEvent` to send them, and submits the ones it allows in `InputTaken`, for the next tick to raise. Submit them to everything the player owns, as the client raises them on all of it:
 
 ```csharp
 // The tags a client may raise as input events, children included.
@@ -231,7 +232,13 @@ var inputEvents = new TagContainer(
 
 session.InputTaken += (peer, command, delivery) =>
 {
-    command.SubmitEvents(PlayerOf(peer.Id), inputEvents);
+    foreach (ReplicatedEntity owned in session.Session!.Replication!.Entities)
+    {
+        if (owned.Owner == peer.Id && owned.DespawnedAtTick is null)
+        {
+            command.SubmitEvents(owned.Entity, inputEvents);
+        }
+    }
 };
 ```
 

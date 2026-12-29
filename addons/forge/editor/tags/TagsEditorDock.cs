@@ -277,7 +277,7 @@ public partial class TagsEditorDock : EditorDock, ISerializationListener
 
 	private static void AddSourceReference(string path)
 	{
-		if (ResourceLoader.Load(path) is not ForgeTagsSource)
+		if (EditorResources.Load<ForgeTagsSource>(path) is null)
 		{
 			GD.PushError($"'{path}' is not a Forge tag source.");
 			return;

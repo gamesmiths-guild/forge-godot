@@ -45,7 +45,7 @@ public sealed class ReflectAbilityBehaviorImplementation : IAbilityBehavior<Dama
 				continue;
 			}
 
-			_damageEffect ??= new Effect(_effectData, new EffectOwnership(context.Owner, context.Source));
+			_damageEffect ??= new Effect(_effectData, context.Ownership);
 
 			_damageEffect.SetSetByCallerMagnitude(
 				Tag.RequestTag(ForgeManagers.Instance.TagsManager, "set_by_caller.damage"),
