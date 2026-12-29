@@ -7,7 +7,6 @@ using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Core;
-using Gamesmiths.Forge.Godot.Core.Statescript.Nodes;
 using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Resources;
@@ -1641,7 +1640,8 @@ public partial class ForgeNetworkSession : Node
 	}
 
 	// A correction ran the ticks after the one it rolled back to again: what they made that only this machine shows,
-	// that it didn't make again, goes, and what no correction can reach anymore is forgotten.
+	// that it didn't make again, goes for good, as it was never there, and what no correction can reach anymore is
+	// forgotten.
 	private void OnReplayed(long from)
 	{
 		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
@@ -1650,7 +1650,8 @@ public partial class ForgeNetworkSession : Node
 
 			if (kept.Key.Spawn.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
 			{
-				SceneInstantiationUtilities.Free(cosmetic.Instance);
+				cosmetic.Instance.QueueFree();
+				_cosmetics.Remove(kept.Key);
 			}
 
 			cosmetic.Found = false;

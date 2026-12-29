@@ -1354,34 +1354,23 @@ public class ForgeNetworkSessionTests
 			.Should().BeFalse();
 	}
 
-	[TestCase]
+	// A level history lets go of it too, since it was never there.
+	[TestCase(false)]
+	[TestCase(true)]
 	[RequireGodotRuntime]
-	public async Task A_correction_sends_an_entity_only_this_machine_shows_to_the_limbo_of_the_levels_history()
+	public async Task A_correction_frees_what_only_this_machine_shows_that_no_tick_it_runs_again_makes(bool hasHistory)
 	{
 		ForgeNetworkManifest manifest = EffectsManifest();
 		using var pair = new Pair(manifest, manifest, withPlayer: false);
-		pair.ClientBranch.AddChild(new ForgeWorldHistory());
+
+		if (hasHistory)
+		{
+			pair.ClientBranch.AddChild(new ForgeWorldHistory());
+		}
+
 		await pair.Connect();
 		(ForgeEntity served, ForgeEntity player) =
-			await JoinShooter(pair, Cosmetic(isEntity: true), blockedBy: "state.fallen");
-
-		Apply(served, Fallen);
-		await Press("skill_1", () => Bodies(player).Count > 0);
-		Node3D shown = Bodies(player).Single();
-		await Pair.RunUntil(() => !GodotObject.IsInstanceValid(shown) || !shown.Visible, frames: 300);
-
-		GodotObject.IsInstanceValid(shown).Should().BeTrue("the history can still go back to when it was there");
-		shown.IsQueuedForDeletion().Should().BeFalse();
-	}
-
-	[TestCase]
-	[RequireGodotRuntime]
-	public async Task A_correction_frees_what_only_this_machine_shows_that_no_tick_it_runs_again_makes()
-	{
-		ForgeNetworkManifest manifest = EffectsManifest();
-		using var pair = new Pair(manifest, manifest, withPlayer: false);
-		await pair.Connect();
-		(ForgeEntity served, ForgeEntity player) = await JoinShooter(pair, Cosmetic(), blockedBy: "state.fallen");
+			await JoinShooter(pair, Cosmetic(isEntity: hasHistory), blockedBy: "state.fallen");
 		long corrections = pair.Client.Corrections;
 
 		Apply(served, Fallen);
