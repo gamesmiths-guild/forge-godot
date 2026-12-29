@@ -145,19 +145,19 @@ Instead of this:
 
 ```mermaid
 flowchart LR
-    Timer["Loop Timer<br/>every 0.1s"] --> Blocked{"movement.block?"}
-    Blocked -->|True| Stop["Stop walking"]
-    Blocked -->|False| Walk["Walk again"]
+    Timer["Loop Timer<br/>every 0.1s"] --> Low{"Health under 30%?"}
+    Low -->|True| Show["Show the glow"]
+    Low -->|False| Hide["Hide the glow"]
 ```
 
 Do this:
 
 ```mermaid
 flowchart LR
-    Monitor["Condition Monitor<br/>no movement.block"] ==>|TrueSubgraph| Walk["Nav Move To 3D"]
+    Monitor["Condition Monitor<br/>health under 30%"] ==>|TrueSubgraph| Glow["Cue<br/>low health glow"]
 ```
 
-The timer asks the same question again and again, and each answer needs steps of its own. A `Condition Monitor` looks every physics step and owns the result, so the walk starts and stops with it. When only the moment of the change matters, `Tag Listener`, `Attribute Listener` and `Event Listener` report it as it happens.
+The timer asks the same question again and again, and each answer needs steps of its own. A `Condition Monitor` looks every physics step and owns the result, so the glow comes and goes with it. When only the moment of the change matters, `Tag Listener`, `Attribute Listener` and `Event Listener` report it as it happens.
 
 ### Undoing by hand
 

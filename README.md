@@ -62,7 +62,7 @@ Add a `ForgeEntity` to any node to give it attributes, tags, effects and abiliti
 
 ### Multiplayer built in
 
-Add a `ForgeNetworkSession` to the level and turn on `Networked` on its entities. The server simulates everything from the players' input and replicates attributes, tags, effects, cues, graphs and bodies to every client over ENet. Each client predicts its own player, its abilities and what they spawn, and puts them right when the server disagrees, so a dash or a shot answers at once even on a poor link.
+Add a `ForgeNetworkSession` to the level and turn on `Networked` on its entities. The server simulates everything from the players' input and replicates attributes, tags, effects, cues, graphs and bodies to every client over ENet. Each client predicts its own player, its abilities and what they spawn, and puts them right when the server disagrees, so a dash or a shot answers at once even on a poor link. An ability can also run on the server alone, as one in GDScript does unless its script opts in to prediction.
 
 ![The same moment on two players' screens: each is firing at the other](docs/images/networking/two-screens.png)
 

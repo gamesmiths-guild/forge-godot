@@ -244,7 +244,7 @@ session.InputTaken += (peer, command, delivery) =>
 
 ## Packets of your own
 
-Forge leaves one channel to the game, `Protocol.FirstGameChannel`, for traffic it doesn't carry, such as a swarm of simple enemies the game replicates itself. C# sends and receives on it through the core session, `ForgeNetworkSession.Session`, which exists once `Host` or `Join` returns `Ok`:
+Forge leaves one channel to the game, `Protocol.FirstGameChannel`, for traffic it doesn't carry, such as a swarm of simple enemies the game replicates itself. C# sends and receives on it through the core session, `ForgeNetworkSession.Session`, which exists once `Host` or `Join` returns `Ok`. A client waits for `Connected` before it sends, since a packet sent before there's a connection is dropped:
 
 ```csharp
 session.Session.GamePacketReceived += (peer, channel, payload) => swarm.Read(peer, payload.Span);
