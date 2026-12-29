@@ -1,4 +1,5 @@
 @abstract
+@icon("uid://cawt3og3m2gh4")
 class_name ForgeExecutionScript
 extends Resource
 ## A custom execution written in GDScript.

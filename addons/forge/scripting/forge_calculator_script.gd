@@ -1,4 +1,5 @@
 @abstract
+@icon("uid://be2odjc4yw3h6")
 class_name ForgeCalculatorScript
 extends Resource
 ## A custom calculator written in GDScript: it works out a modifier's magnitude.

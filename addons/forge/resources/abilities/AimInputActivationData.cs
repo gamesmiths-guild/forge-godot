@@ -18,6 +18,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Abilities;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://c5yf6eacgopff")]
 public partial class AimInputActivationData : ForgeInputActivationData
 {
 	/// <inheritdoc/>

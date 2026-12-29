@@ -23,6 +23,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// <para>In a release build it shows nothing and takes no key, unless <see cref="KeepInRelease"/> is set.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://bhg1vjwa5is3j")]
 public partial class ForgeNetworkOverlay : CanvasLayer
 {
 	private static readonly (string Name, NetworkConditions Conditions)[] _presets =

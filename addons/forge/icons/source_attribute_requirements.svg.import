@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6yrjb46fluw3"
-path="res://.godot/imported/Statescript.svg-09aa700bcff07f99651a8110f8eff0a6.ctex"
+uid="uid://bh25a80k5qhnm"
+path="res://.godot/imported/source_attribute_requirements.svg-625a8adc6a0642d71dfac479ac9d1811.ctex"
 metadata={
 "has_editor_variant": true,
 "vram_texture": false
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://addons/forge/icons/Statescript.svg"
-dest_files=["res://.godot/imported/Statescript.svg-09aa700bcff07f99651a8110f8eff0a6.ctex"]
+source_file="res://addons/forge/icons/source_attribute_requirements.svg"
+dest_files=["res://.godot/imported/source_attribute_requirements.svg-625a8adc6a0642d71dfac479ac9d1811.ctex"]
 
 [params]
 
@@ -44,4 +44,4 @@ process/size_limit=0
 detect_3d/compress_to=1
 svg/scale=1.0
 editor/scale_with_editor_scale=true
-editor/convert_colors_with_editor_theme=false
+editor/convert_colors_with_editor_theme=true

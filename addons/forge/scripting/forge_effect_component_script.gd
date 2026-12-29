@@ -1,4 +1,5 @@
 @abstract
+@icon("uid://4q871q1cs3m1")
 class_name ForgeEffectComponentScript
 extends Resource
 ## An effect component written in GDScript.

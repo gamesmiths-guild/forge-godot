@@ -27,6 +27,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// (<see cref="ForgeEntity.NetworkOwner"/>): the server hands every other owner's commands to it instead.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://panpx6v2r0ad")]
 public partial class ForgeInputCollector : Node
 {
 	private ForgeEntity? _entity;

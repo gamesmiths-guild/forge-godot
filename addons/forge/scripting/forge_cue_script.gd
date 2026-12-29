@@ -1,4 +1,5 @@
 @abstract
+@icon("uid://cvaor4djqjkv7")
 class_name ForgeCueScript
 extends Resource
 ## A cue handler written in GDScript.

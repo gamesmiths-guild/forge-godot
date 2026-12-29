@@ -80,6 +80,7 @@ public enum NetworkMode
 /// them, so what was set for a test never reaches the players.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://byoolgjh6ajaa")]
 public partial class ForgeNetworkSession : Node
 {
 	/// <summary>

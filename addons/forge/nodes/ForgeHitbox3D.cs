@@ -16,6 +16,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// <see cref="ForgeHitboxes3D"/> on the entity rewinds it for lag compensation, as the entity's body is.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://30jowmhtdu4l")]
 public partial class ForgeHitbox3D : StaticBody3D
 {
 	/// <summary>

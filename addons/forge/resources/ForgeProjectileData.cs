@@ -23,6 +23,7 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://bmndi40xe63vq")]
 public partial class ForgeProjectileData : Resource
 {
 	// Held as long as the data is: by the resource, a flight or a manifest.
