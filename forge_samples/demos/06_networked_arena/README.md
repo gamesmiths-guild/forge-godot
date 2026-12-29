@@ -4,6 +4,8 @@ A first-person deathmatch for up to 20 players, built on Forge's [shots](../../.
 
 WASD moves, the mouse looks, Space jumps, left click fires, and right click fires the shock rifle's ball. 1 to 5 take out a weapon, and the mouse wheel goes through them. Tab shows the scoreboard. Click to capture the mouse, and Esc frees it. **F3** shows the session's numbers, and **F4** makes the link worse, from perfect to good, far and poor.
 
+![The arena from behind a rocket launcher: three players trading rockets, a shock beam and a shock ball](../../../docs/images/samples/networked-arena.png)
+
 ## Running it
 
 The level opens on the same menu as [Demo 05](../05_networked_statescript/README.md), with a field for your name too. Its port is 7778, so a server of each demo can run on one machine:
@@ -32,7 +34,7 @@ To try it on one computer, open **Debug, Customize Run Instances**, enable multi
 | **Rifle** (2) | A burst of three hitscan bullets of 100, 0.09 s apart, every 0.45 s after the last. Each one kicks your view up, so the burst climbs unless you pull it down. They go through a crate. | |
 | **Shotgun** (3) | Eight hitscan pellets of 70 in a 5° cone, weaker past 8 units. They go through a crate. | |
 | **Rocket launcher** (4) | A rocket whose blast deals up to 500 and pushes everyone in 4 units, its shooter included, at a third of the damage, so a rocket at your feet jumps you. | |
-| **Shock rifle** (5) | A hitscan beam, 340 damage, every 0.75 s. It goes through a crate. | A slow shock ball, 250 damage on a hit. Hit a ball with the beam and it bursts, 650 damage and a push across 4 units. |
+| **Shock rifle** (5) | A hitscan beam, 340 damage, every 0.75 s. It goes through a crate. | A slow shock ball, 250 damage on a hit. Hit a ball with the beam and it bursts, 650 damage and a push across 6 units. |
 
 Taking out a weapon takes half a second, its draw: it doesn't fire before then, a trigger held through it fires as it ends, and no other weapon comes out meanwhile, so switching away and back is never quicker than holding the trigger. A dead player keeps the weapon it held.
 

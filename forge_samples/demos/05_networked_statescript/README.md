@@ -6,6 +6,8 @@ It plays as [Demo 03](../03_statescript/README.md) does, with two differences on
 
 Movement is WASD or the arrow keys, and aim is the mouse. Left click shoots, Space dashes, 3 raises and lowers the shield, and E inside the brazier's ring lights it or puts it out. **F3** shows the session's numbers, **F4** makes the link worse, from perfect to good, far and poor, and **F5** prints the tags this machine sent.
 
+![The same moment on the host's screen and a client's: the shot the client just fired is further along on its own](../../../docs/images/samples/networked-statescript.png)
+
 ## Running it
 
 The level opens on a menu, with the server's address, the port, and how many players a hosted game takes, 4 unless you raise it, up to 20:
@@ -26,7 +28,7 @@ A dedicated server runs headless too. `--demo=5` opens this demo without going t
 
 ## What to look for
 
-- **Your own player answers at once.** Your client predicts it: it runs your player ahead of the server from your keys, and checks each tick against what the server sends. Press F4 a few times for 200 ms each way and it still walks, shoots, dashes and shields the moment you press, with the mana spent and the cooldown started on the action bar; the overlay counts the ticks the server confirmed and the ones it corrected. A correction comes from what your client couldn't know: a hit, the fire's burns, the water, a push from an enemy, another player in the way. It eases out on the player's model rather than jumping.
+- **Your own player answers at once.** Your client predicts it: it runs your player ahead of the server from your keys, and checks each tick against what the server sends. Press F4 a few times on both machines for 200 ms each way and it still walks, shoots, dashes and shields the moment you press, with the mana spent and the cooldown started on the action bar; the overlay counts the ticks the server confirmed and the ones it corrected. A correction comes from what your client couldn't know: a hit, the fire's burns, the water, a push from an enemy, another player in the way. It eases out on the player's model rather than jumping.
 - **Dash into another player.** Players collide, the dash too: the sample's dash has no Collision Override. Your client shows the other player a moment behind, so the dash may stop a little short or long of where the server stops it, and the correction eases out.
 - **Your shots leave at once.** Your client makes a shot the moment you click, ahead of the server, and the server's shot, arriving a moment later, takes over the one your client made instead of making another. It flies like the Statescript demo's projectile: through the world, 20 units at 10 a second, until it meets a dummy, an enemy or another player. The hit is the server's: it deals the damage, less the further the shot flew, and frees the shot. Your client frees its own where it sees the hit.
 - **Your hits land as you see them.** The server tests your shot against the world as your client showed it to you, a moment behind: every other entity's body stands where you saw it while your shot flies, so a shot that hit a moving enemy on your screen hits it on the server too. The compensation fades out over the shot's first second of flight, so a slow shot from across the level meets its target nearer where it really is. The flash, the sound and the hit animation play on your screen the moment your shot meets the target, without waiting for the server; the damage number waits for what the server dealt.

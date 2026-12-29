@@ -2,7 +2,7 @@
 
 Subgraphs are the most important concept to understand in Statescript. They establish parent-child lifetime relationships between state nodes, ensuring automatic cleanup when a parent deactivates. If you understand subgraphs, you understand how Statescript manages complexity.
 
-For an overview of the Statescript system, see the [Statescript overview](README.md).
+For an overview of the Statescript system, see the [Statescript overview](README.md). For how to shape a whole graph with subgraphs, see [Designing Graphs](designing-graphs.md).
 
 ## What Is a Subgraph?
 
@@ -14,9 +14,9 @@ Because a state node owns all of its Subgraph ports, when the node deactivates, 
 
 For example, a node that switches between two combat stances could have two custom Subgraph ports. While the node is active, it activates the subgraph for the current stance and disables the other. When the node deactivates, both subgraphs are cleaned up regardless of which one was active.
 
-The dash in the Statescript sample shows a subgraph doing its job. `Play Animation` plays the roll; through its **Subgraph** port it owns a `Collision Override 3D`, which in turn owns the `Move Body 3D` that sweeps the body forward. When the clip finishes, `Play Animation` deactivates, and the move and the collision change go with it. Nothing in the graph has to stop the move or restore the mask.
+The dash in the Statescript sample shows a subgraph doing its job. `Play Animation` plays the roll; through its **Subgraph** port it owns a `Collision Override 3D` and the `Move Body 3D` after it, which sweeps the body forward. When the clip finishes, `Play Animation` deactivates, and the move and the collision change go with it. Nothing in the graph has to stop the move or restore the mask.
 
-![The dash graph: Play Animation owns Collision Override 3D, which owns Move Body 3D](../images/statescript/dash-graph.png)
+![The dash graph: Play Animation's Subgraph port owns Collision Override 3D and the Move Body 3D after it](../images/statescript/dash-graph.png)
 
 ## Subgraph Port vs. OnActivate Port
 
@@ -32,6 +32,8 @@ This means:
 - Nodes connected to `OnActivate` are **independent siblings**. They outlive the port and must manage their own lifetime.
 - Nodes connected to `Subgraph` are **owned by the port**. They are automatically disabled when the parent node deactivates.
 
+The distinction is made where the signal *starts*. A node that deactivates on its own sends it through its Subgraph ports only, but a node that *receives* it forwards it through every one of its output ports, event ports included. So once a node is inside a subgraph, everything after it goes with it, however the links inside are wired, as with the dash's `Move Body 3D`.
+
 ## The Disable-Subgraph Signal
 
 A disable-subgraph signal can be sent in two ways:
@@ -41,7 +43,7 @@ A disable-subgraph signal can be sent in two ways:
 
 Once the signal is sent, it cascades through the subgraph:
 
-1. **Active state nodes** downstream receive the signal: their `BeforeDisable` is called (which fires `OnDeactivate`), their own Subgraph ports propagate the signal further, and then `AfterDisable` completes the cleanup.
+1. **Active state nodes** downstream receive the signal: their `BeforeDisable` is called (which fires `OnDeactivate`), the signal goes on through every one of their output ports, and then `AfterDisable` completes the cleanup.
 2. **Action and condition nodes** that previously executed receive the signal and propagate it further through their output ports, but take no other action (they have no persistent state to clean up).
 3. **Already-inactive state nodes** are safely skipped. The signal only affects nodes that are currently active.
 
@@ -62,14 +64,14 @@ The most common subgraph pattern: a parent timer controls the overall duration, 
 ```mermaid
 flowchart LR
     Entry ==> Timer["Timer 5s"]
-    Timer ==>|Subgraph| Buff["Apply buff effect"]
-    Buff --> Tick["Tick 1s"] --> Heal["Apply periodic heal"]
-    Timer -->|OnDeactivate| End["Remove buff,<br/>play end animation"]
+    Timer ==>|Subgraph| Buff["Effect<br/>holds the buff"]
+    Buff --> Tick["Tick 1s"] --> Pulse["Execute pulse cue"]
+    Timer -->|OnDeactivate| End["Play end animation"]
 ```
 
-When the 5-second timer expires:
-1. `OnDeactivate` fires → buff is removed, end animation plays.
-2. Subgraph signal fires → the inner 1-second tick (and anything downstream) is forcefully stopped.
+The buff is an infinite effect, so the timer alone decides how long it lasts. When the 5-second timer expires:
+1. `OnDeactivate` fires → end animation plays.
+2. Subgraph signal fires → the `Effect` node removes the buff, and the inner 1-second tick (and anything downstream) is forcefully stopped.
 
 ### Pattern 2: Branching Within a Subgraph
 

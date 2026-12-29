@@ -162,7 +162,7 @@ Any concrete node type in a loaded assembly is discovered and categorized automa
 
 `[StatescriptCategory("...")]` adds a **second level inside an archetype**. The archetypes and their colors are untouched — they group by Statescript behavior, which is the right top level — and a node without the attribute, which is every core node, stays directly under its archetype.
 
-The Godot nodes use `Scene`, `Spatial`, `Physics`, `Presentation`, `Input`, `Navigation` and `Interop`. Your own nodes can declare any category name; put it on the node class:
+The Godot nodes use `Scene`, `Spatial`, `Physics`, `Shots`, `Presentation`, `Input`, `Navigation` and `Interop`. Your own nodes can declare any category name; put it on the node class:
 
 ```csharp
 [StatescriptCategory("Vehicles")]

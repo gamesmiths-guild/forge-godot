@@ -9,7 +9,7 @@ Title = "GDScript 3D"
 Tagline = "The Real-Time 3D demo again, with every script written in GDScript."
 Blurb = "The same scene as Real-Time 3D, with every gameplay script in GDScript: the player, the enemies, the projectile, every ability, the damage execution and the cue handlers are GDScript. Abilities extend ForgeAbilityScript, the execution extends ForgeExecutionScript and the cues extend ForgeCueScript.
 
-Movement is WASD or the arrow keys. The player regenerates +1 Health/s and +1 Mana/s."
+Movement is WASD or the arrow keys. The player regenerates +1 Health/s and +5 Mana/s."
 Highlights = Array[String](["Abilities — GDScript resources behind GDScriptAbilityBehavior, with the aim direction as activation data", "Damage — a GDScript custom execution that raises damage events carrying the damage type", "Thorns and burning — abilities triggered by those events, reading the damage type as their payload", "Cues — floating numbers and particles from GDScript cue handlers", "HUD — health bars and the action bar read attributes, cooldowns and costs from GDScript"])
 Scene = ExtResource("2_level")
 Accent = Color(0.278431, 0.552941, 0.737255, 1)

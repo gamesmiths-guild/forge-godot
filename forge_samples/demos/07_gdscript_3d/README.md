@@ -23,7 +23,7 @@ Everything else talks to Forge through a `ForgeEntity` node. Its GDScript-facing
 | Script | What it shows |
 | --- | --- |
 | `character.gd` | `GetAbility` returns a `ForgeAbilityHandle`. `TryActivate(null, direction)` passes the aim direction as activation data, and the projectile and dash read it as `context.Data`. The handle's `IsActive`, `Cancel`, `GetCooldownRemaining`, `GetCooldownDuration` and `GetCost` drive the shield toggle and the action bar. `GetTags` fills the tags label. |
-| `enemy.gd` | Chases the player and activates its attack on them with `TryActivate(player_entity, null)`. Frees itself through `SubscribeAttribute` when Health reaches zero. |
+| `enemy.gd` | Chases the player and activates its attack on them with `TryActivate(_player_entity, null)`. Frees itself through `SubscribeAttribute` when Health reaches zero. |
 | `abilities/projectile_ability.gd`, `dash_ability.gd` | Read the direction from `context.Data`. The dash counts its 0.25 s down in `_on_update` and ends itself. |
 | `abilities/shield_ability.gd` | Keeps the active effect it applied and the two subscriptions it opened, then removes and cancels them in `_on_ended`. |
 | `abilities/reflect_ability.gd` | Triggered by `event.damage.taken`, with the event's payload, the damage type, as `context.Data`. It builds one effect with `CreateEffect`, sets its set-by-caller damage, and applies it to everyone nearby with `ApplyTo`. The distance falloff goes in as context data. |

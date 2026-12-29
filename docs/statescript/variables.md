@@ -164,7 +164,7 @@ flowchart TB
 ## Best Practices
 
 1. **Use shared variables for cross-ability state when attributes and tags are not sufficient**: Use graph variables for internal logic and shared variables for data that multiple abilities need to access and that doesn't map to attributes or tags.
-2. **Use meaningful names**: Variable names should clearly indicate their purpose (e.g., `ComboCount`, `IsCharging`, `DashDirection`).
+2. **Use meaningful names**: Variable names should clearly indicate their purpose (e.g., `DashDirection`, `HitCount`, `SpawnPoint`).
 3. **Keep variable counts small**: Each variable adds to the initialization cost when a graph starts.
 4. **Use comparison resolvers over custom conditions**: Compose boolean expressions from existing resolvers rather than writing custom `ConditionNode` subclasses.
 5. **Initialize shared variables on the entity**: Always define shared variables through `ForgeSharedVariableSet` on the entity, not inside individual graphs.

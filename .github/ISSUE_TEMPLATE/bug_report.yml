@@ -7,7 +7,7 @@ body:
       attributes:
           value: |
               Thanks for reporting a bug.
-              Please note that this project is in early development and APIs may change.
+              If you already have a fix, a pull request is welcome too. See [CONTRIBUTING](https://github.com/gamesmiths-guild/forge-godot/blob/main/CONTRIBUTING.md).
 
     - type: textarea
       id: description
