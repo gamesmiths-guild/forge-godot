@@ -137,10 +137,6 @@ public partial class ForgeEntity : Node, IForgeEntity
 	// The key a graph of an entity a client predicts spawned this one under, which the server registers it with.
 	internal SpawnKey? SpawnKey { get; set; }
 
-	// Set on what only this machine shows for a graph of an entity a client predicts. The session's corrections decide
-	// whether it was ever there, so a world history leaves it out, as it does the predicted entity.
-	internal bool IsCosmetic { get; set; }
-
 	// The session replicating the entity, told when the entity is freed.
 	internal ForgeNetworkSession? Replicator { get; set; }
 

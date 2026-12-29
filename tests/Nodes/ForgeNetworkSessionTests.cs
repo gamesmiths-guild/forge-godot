@@ -1597,6 +1597,73 @@ public class ForgeNetworkSessionTests
 		Bodies(player).Should().ContainSingle();
 	}
 
+	// A graph shows a second scene and moves the first under it, both later for one who has fallen, as the server's has
+	// by the tick of the press.
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_correction_keeps_what_only_this_machine_shows_that_a_graph_moved_under_what_it_frees()
+	{
+		var graph = new ForgeGraph();
+		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic());
+		graph.VariableDefinitions.DefineObjectVariable("holder scene", Cosmetic(isOther: true));
+		graph.VariableDefinitions.DefineObjectVariable<Node?>("instance", null);
+		graph.VariableDefinitions.DefineObjectVariable<Node?>("holder", null);
+		InstantiateScene3DNode show = Instantiate("scene", "instance");
+		InstantiateScene3DNode hold = Instantiate("holder scene", "holder");
+		var move = new ReparentNode();
+		move.BindInput(ReparentNode.NodeInput, "instance");
+		move.BindInput(ReparentNode.NewParentInput, "holder");
+		graph.AddNode(move);
+		graph.AddConnection(new Connection(graph.EntryNode.OutputPorts[EntryNode.OutputPort], show.InputPorts[0]));
+		After(graph, "alone for", show.OutputPorts[ActionNode.OutputPort], hold, 0.05, whenFallen: 60);
+		graph.AddConnection(new Connection(hold.OutputPorts[ActionNode.OutputPort], move.InputPorts[0]));
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(graph);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		Node3D shown = Bodies(player).Single();
+		await Pair.RunUntil(() => shown.GetParent() != player.GetParent(), frames: 60);
+		Node holder = shown.GetParent();
+		holder.HasMeta("other").Should().BeTrue("the graph moved it");
+		Apply(served, Fallen);
+		await Pair.RunUntil(() => !GodotObject.IsInstanceValid(holder), frames: 300);
+
+		GodotObject.IsInstanceValid(holder).Should().BeFalse("the correction doesn't make it");
+		Bodies(player).Should().Equal(shown);
+
+		InstantiateScene3DNode Instantiate(string scene, string output)
+		{
+			var node = new InstantiateScene3DNode(InstantiateParentMode.Entity, passOwnership: false);
+			node.BindInput(InstantiateSceneNodeBase.SceneInput, scene);
+			node.BindOutput(InstantiateSceneNodeBase.InstanceOutput, output);
+			graph.AddNode(node);
+			return node;
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_level_history_leaves_out_every_entity_in_what_only_this_machine_shows()
+	{
+		ForgeNetworkManifest manifest = EffectsManifest();
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		pair.ClientBranch.AddChild(new ForgeWorldHistory());
+		await pair.Connect();
+		(_, ForgeEntity player) = await JoinShooter(pair, Cosmetic(isEntity: true), blockedBy: null);
+
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		Node3D shown = Bodies(player).Single();
+		var part = new Node3D();
+		var added = new ForgeEntity();
+		part.AddChild(added);
+		shown.AddChild(part);
+
+		shown.GetChildren().OfType<ForgeEntity>().Single().WorldHistory.Should().BeNull();
+		added.WorldHistory.Should().BeNull("it was added to the scene later");
+	}
+
 	[TestCase]
 	[RequireGodotRuntime]
 	public async Task A_client_keeps_a_clock_of_its_own_and_the_clock_every_entity_runs_on_counts_its_steps()

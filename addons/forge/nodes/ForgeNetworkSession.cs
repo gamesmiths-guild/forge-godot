@@ -1641,7 +1641,7 @@ public partial class ForgeNetworkSession : Node
 
 	// A correction ran the ticks after the one it rolled back to again: what they made that only this machine shows,
 	// that it didn't make again, goes for good, as it was never there, and what no correction can reach anymore is
-	// forgotten.
+	// forgotten. What it found stays, back under its own parent if a graph moved it under what goes.
 	private void OnReplayed(long from)
 	{
 		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
@@ -1650,10 +1650,23 @@ public partial class ForgeNetworkSession : Node
 
 			if (kept.Key.Spawn.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
 			{
+				foreach (KeyValuePair<CosmeticKey, Cosmetic> other in _cosmetics)
+				{
+					if (other.Value.Found
+						&& !other.Value.IsGone
+						&& cosmetic.Instance.IsAncestorOf(other.Value.Instance))
+					{
+						other.Value.Instance.Reparent(other.Key.Parent);
+					}
+				}
+
 				cosmetic.Instance.QueueFree();
 				_cosmetics.Remove(kept.Key);
 			}
+		}
 
+		foreach (Cosmetic cosmetic in _cosmetics.Values)
+		{
 			cosmetic.Found = false;
 		}
 

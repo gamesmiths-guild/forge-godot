@@ -113,19 +113,6 @@ internal static class SceneInstantiationUtilities
 		}
 	}
 
-	private static void MarkCosmetic(Node node)
-	{
-		if (node is ForgeEntity entity)
-		{
-			entity.IsCosmetic = true;
-		}
-
-		foreach (Node child in node.GetChildren())
-		{
-			MarkCosmetic(child);
-		}
-	}
-
 	private static Node? Instantiate(
 		GraphContext graphContext,
 		int node,
@@ -207,7 +194,7 @@ internal static class SceneInstantiationUtilities
 
 		if (!networked && key is not null)
 		{
-			MarkCosmetic(instance);
+			ForgeWorldHistory.LeaveOut(instance);
 		}
 
 		// Placed before it is added, because AddChild readies the instance: a scene that reads its own transform in
