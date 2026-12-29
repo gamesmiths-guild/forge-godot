@@ -242,6 +242,8 @@ The component owns the body's velocity. [Nav Move To](statescript/nodes/navigati
 
 It captures and restores the body for rollback: position, rotation, velocity and whether the body is on the floor. A restore also refreshes the body's floor, wall and ceiling contacts for the restored place, so the [character readers](statescript/resolvers/spatial-getters.md#the-character-readers) see them right away. What the body's last move reported, such as its real velocity, reads as standing still until it moves again. A restore that puts the body exactly where it already is, as each step of a [replay](#forgeworldhistory) ends with, leaves it alone, so its next move starts from the contacts its last one found. Custom movement can implement the same contract; see [Movement](https://github.com/gamesmiths-guild/forge/blob/main/docs/simulation.md#movement).
 
+On the client that predicts the entity, a custom mover can also implement `ICorrectionReceiver` to ease what shows its body. After each correction the session calls its `EaseCorrection(moved)`, with where the body was shown before from where it is now, in global space: add it to what is left of the one before, show the body that far off, and bring that back to zero over a few frames.
+
 **Usage:**
 
 ```text
