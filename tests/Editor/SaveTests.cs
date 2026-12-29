@@ -73,6 +73,8 @@ internal static partial class SaveTests
 	{
 		StatescriptGraph graph = OpenSavedGraph(context, "user://forge_editor_tests_reload_metadata.tres");
 
+		// Opens the variables panel, which holds no graph while it's closed.
+		context.Dock.TestOnlySelectVariable("Speed");
 		context.Dock.TestOnlyReload();
 
 		graph.GetMetaList().Should().BeEmpty("none of its array variables was expanded");
