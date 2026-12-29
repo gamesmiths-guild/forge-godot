@@ -4,6 +4,8 @@ A small walled arena where every bit of gameplay state lives in Forge, so a `For
 
 Movement is WASD or the arrow keys, left click shoots, Space dashes toward the mouse, Backspace or right click pauses, R replays from the paused moment, P checks prediction, and Esc goes back to the hub.
 
+![Fire spreads through the enemies and kills them, then the timeline is dragged back and they are alive again](../../../docs/images/samples/rewind.gif)
+
 ## Rewinding
 
 Backspace or right click pauses the game and shows the timeline at the bottom of the screen. Drag the needle, or press the arrow keys, to show any of the last five seconds. Nothing is simulated while you scrub: every entity is put back as that physics step left it, an enemy that died since is back, and the one that replaced it is gone.
@@ -22,7 +24,7 @@ The corner readout shows what the history costs: how many entity snapshots it ho
 
 ## Checking prediction
 
-P turns on a check of what a networked client will do with its own player. Every 12 steps, 200 ms at 60 steps a second, the player alone goes back 12 steps and runs them all again within one physics step, against the level as it is now, and each step is checked against the recording. The readout under the help counts the steps that came out differently and shows how the last one did.
+P turns on a check of what a networked client will do with its own player. Every 12 steps, about 190 ms at the project's 64 steps a second, the player alone goes back 12 steps and runs them all again within one physics step, against the level as it is now, and each step is checked against the recording. The readout under the help counts the steps that came out differently and shows how the last one did.
 
 Godot moves a body put back in place only on its next physics step, which is why replaying runs one step per physics step. A client the server corrects puts back only its own body and runs every step since at once, and the check shows that works: walking, dashing, and dashing through an enemy come out as recorded. What comes out differently comes from the rest of the level, which isn't replayed: the fire catching the player from the bonfire or an enemy, which a client learns from the server, and the thousandth of a unit a body pressed against a wall or another body can come out off by, as in a replay. Effects the replayed player would apply to others are refused, as a client's are, and a stretch in which the player shot is skipped, since its projectile would spawn again.
 

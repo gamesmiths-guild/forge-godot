@@ -8,7 +8,7 @@ Movement is WASD or the arrow keys. Aim is the mouse: the abilities that need a 
 
 ## Who is in it
 
-Everyone runs the shared `CharacterAttributes` (Health and Mana at 1000) and `MetaAttributes` (the `IncomingDamage` that `DamageExecution` turns into a Health loss) sets from `shared/scripts/attribute_sets/`, and carries `natural_regen.tres`: +1 Health and +1 Mana a second, forever. Player and enemies alike are tagged `trait.damageable`, `trait.flammable`, `trait.healable` and `trait.wettable`, which is what every area below checks for. Each is a `ForgeEntity` node under its body, with the attribute sets, the regen and a grant-abilities effect as children.
+Everyone runs the shared `CharacterAttributes` (Health and Mana at 1000) and `MetaAttributes` (the `IncomingDamage` that `DamageExecution` turns into a Health loss) sets from `shared/scripts/attribute_sets/`, and carries `natural_regen.tres`: +1 Health and +5 Mana a second, forever. Player and enemies alike are tagged `trait.damageable`, `trait.flammable`, `trait.healable` and `trait.wettable`, which is what every area below checks for. Each is a `ForgeEntity` node under its body, with the attribute sets, the regen and a grant-abilities effect as children.
 
 ## The abilities
 

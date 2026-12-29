@@ -10,9 +10,9 @@ namespace Gamesmiths.Forge.Example;
 
 /// <summary>
 /// While the prediction check action has it on, replays the player the way a client the server corrects will: every
-/// 12 ticks, 200 ms at 60 Hz, the player alone goes back 12 ticks and runs them again within one physics step, against
-/// the world as it is now, and each tick is checked against the recording. The readout counts the ticks that came out
-/// differently and shows how the last one did.
+/// 12 ticks, about 190 ms at 64 Hz, the player alone goes back 12 ticks and runs them again within one physics step,
+/// against the world as it is now, and each tick is checked against the recording. The readout counts the ticks that
+/// came out differently and shows how the last one did.
 /// </summary>
 /// <remarks>
 /// <para>Godot moves a character body put in place only on its next physics step, which is why the world history
