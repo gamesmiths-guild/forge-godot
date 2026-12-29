@@ -98,6 +98,20 @@ internal static class SceneInstantiationUtilities
 			(instance, parent) => Place2D(instance, parent, parentEntity, position, rotation));
 	}
 
+	/// <summary>
+	/// Frees a node a graph is done with. One that is an entity of a world history, or one a client predicts, goes to
+	/// limbo rather than away, so a rollback to while it was there brings it back.
+	/// </summary>
+	/// <param name="node">The node to free.</param>
+	public static void Free(Node node)
+	{
+		if (!ForgeWorldHistory.TryDespawn(node) && !ForgeNetworkSession.TryDespawnPredicted(node))
+		{
+			ForgeNetworkSession.ForgetCosmetic(node);
+			node.QueueFree();
+		}
+	}
+
 	private static Node? Instantiate(
 		GraphContext graphContext,
 		int node,

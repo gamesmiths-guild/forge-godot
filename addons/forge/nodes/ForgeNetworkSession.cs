@@ -917,6 +917,22 @@ public partial class ForgeNetworkSession : Node
 			&& mirror.PredictDespawn(entity);
 	}
 
+	// Forgets an instance a graph frees, so a correction that frees it later or never makes it again. A graph can have
+	// moved it out of its session's branch, so every session looks for it.
+	internal static void ForgetCosmetic(Node instance)
+	{
+		foreach (ForgeNetworkSession session in _active)
+		{
+			foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in session._cosmetics)
+			{
+				if (kept.Value.Instance == instance)
+				{
+					session._cosmetics.Remove(kept.Key);
+				}
+			}
+		}
+	}
+
 	// A networked entity entering the game while hosting gets its id and seed before its setup, so the setup and the
 	// graphs it starts roll as on the client that predicts the entity.
 	internal void OnEntityEntering(ForgeEntity entity)
@@ -1080,8 +1096,8 @@ public partial class ForgeNetworkSession : Node
 
 	// Finds what only this machine shows that the tick a correction runs again made for the spawn, of the same scene
 	// and under the same parent. The node can execute in another tick than the first time, as after a wind-up the
-	// correction makes longer, and then takes one it made in the ticks that run again. False when they make it only
-	// now, and null when what they made is gone already.
+	// correction makes longer, and then takes the one it made nearest to it in the ticks that run again. False when
+	// they make it only now, and null when what they made is gone already.
 	internal bool TryFindCosmetic(SpawnKey spawn, PackedScene scene, Node parent, out Node? instance)
 	{
 		var key = new CosmeticKey(spawn, scene, parent);
@@ -1103,9 +1119,7 @@ public partial class ForgeNetworkSession : Node
 				if (made.Tick > from
 					&& !kept.Value.Found
 					&& kept.Key with { Spawn = made with { Tick = spawn.Tick, Sequence = spawn.Sequence } } == key
-					&& (moved is null
-						|| made.Tick < moved.Value.Spawn.Tick
-						|| (made.Tick == moved.Value.Spawn.Tick && made.Sequence < moved.Value.Spawn.Sequence)))
+					&& (moved is null || Distance(made).CompareTo(Distance(moved.Value.Spawn)) < 0))
 				{
 					moved = kept.Key;
 				}
@@ -1121,6 +1135,11 @@ public partial class ForgeNetworkSession : Node
 		_cosmetics[key] = cosmetic;
 		instance = cosmetic.IsGone ? null : cosmetic.Instance;
 		return true;
+
+		(long Ticks, long Tick, int Sequence) Distance(SpawnKey made)
+		{
+			return (Math.Abs(made.Tick - spawn.Tick), made.Tick, made.Sequence);
+		}
 	}
 
 	internal void KeepCosmetic(SpawnKey spawn, PackedScene scene, Node parent, Node instance)
@@ -1128,18 +1147,6 @@ public partial class ForgeNetworkSession : Node
 		ForgetUnreachableCosmetics();
 		_cosmetics[new CosmeticKey(spawn, scene, parent)] =
 			new Cosmetic(instance) { Found = Session!.Mirror!.CorrectingFrom is not null };
-	}
-
-	// Forgets an instance the node that made it freed, so a correction that says the node runs on makes it again.
-	internal void ForgetCosmetic(Node instance)
-	{
-		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
-		{
-			if (kept.Value.Instance == instance)
-			{
-				_cosmetics.Remove(kept.Key);
-			}
-		}
 	}
 
 	private static Node LimboNode(IForgeEntity entity)
@@ -1642,6 +1649,7 @@ public partial class ForgeNetworkSession : Node
 			if (kept.Key.Spawn.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
 			{
 				cosmetic.Instance.QueueFree();
+				_cosmetics.Remove(kept.Key);
 			}
 
 			cosmetic.Found = false;
@@ -1715,7 +1723,7 @@ public partial class ForgeNetworkSession : Node
 	private readonly record struct CosmeticKey(SpawnKey Spawn, PackedScene Scene, Node Parent);
 
 	// An instance only this machine shows, made by a graph this client predicts, and whether the correction running now
-	// found it again or made it. It's kept once it's gone, so a correction doesn't show it a second time.
+	// found it again or made it. It's kept once it's gone by itself, so a correction doesn't show it a second time.
 	private sealed class Cosmetic(Node instance)
 	{
 		public Node Instance { get; } = instance;

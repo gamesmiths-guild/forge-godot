@@ -28,6 +28,7 @@ using Gamesmiths.Forge.Shots;
 using Gamesmiths.Forge.Statescript;
 using Gamesmiths.Forge.Statescript.Nodes;
 using Gamesmiths.Forge.Statescript.Nodes.State;
+using Gamesmiths.Forge.Statescript.Ports;
 using Gamesmiths.Forge.Statescript.Properties;
 using Gamesmiths.Forge.Tags;
 using GdUnit4;
@@ -1438,11 +1439,73 @@ public class ForgeNetworkSessionTests
 		Bodies(player).Should().OnlyContain(x => x.HasMeta("other"));
 	}
 
-	// The scene lives longer for one who has fallen, as the server's has by the tick of the press. The client hears of
-	// it once it has freed the scene.
+	// The player falls on the server and gets up again, both before the tick of the press, and the client hears of the
+	// first alone and then of the second.
 	[TestCase]
 	[RequireGodotRuntime]
-	public async Task A_correction_makes_again_what_only_this_machine_shows_that_its_node_freed_too_early()
+	public async Task A_correction_makes_again_what_only_this_machine_shows_that_one_before_it_took_away()
+	{
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(fallenWindUp: 0.05, swapsScene: true);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+
+		bool AreOthers()
+		{
+			return Bodies(player).Count > 0 && Bodies(player).TrueForAll(x => x.HasMeta("other"));
+		}
+
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		ActiveEffectHandle fallen = Apply(served, Fallen)!;
+		await Pair.RunUntil(AreOthers, frames: 60);
+		AreOthers().Should().BeTrue();
+		served.EffectsManager.RemoveEffect(fallen);
+		await Pair.RunUntil(() => !AreOthers(), frames: 60);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		Bodies(player).Should().HaveCount(2);
+		Bodies(player).Should().OnlyContain(x => !x.HasMeta("other"));
+	}
+
+	// Two timers run the same node. For one who has fallen the first never ends, and the second ends a little later.
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_correction_keeps_what_only_this_machine_shows_that_the_nearest_tick_made()
+	{
+		var graph = new ForgeGraph();
+		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic());
+		var show = new InstantiateScene3DNode(InstantiateParentMode.Entity, passOwnership: false);
+		show.BindInput(InstantiateSceneNodeBase.SceneInput, "scene");
+		graph.AddNode(show);
+		After(graph, "first", graph.EntryNode.OutputPorts[EntryNode.OutputPort], show, 0.05, whenFallen: 60);
+		After(graph, "second", graph.EntryNode.OutputPorts[EntryNode.OutputPort], show, 0.1, whenFallen: 0.12);
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(graph);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+		long corrections = pair.Client.Corrections;
+
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		Bodies(player).Single().Free();
+		await Pair.RunUntil(() => Bodies(player).Count > 0, frames: 60);
+		List<Node3D> second = Bodies(player);
+		long longer = pair.Client.Clock.Tick + 2;
+		await Pair.RunUntil(() => pair.Client.Clock.Tick >= longer, frames: 60);
+		Apply(served, Fallen);
+		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		second.Should().ContainSingle();
+		pair.Client.Corrections.Should().BeGreaterThan(corrections);
+		Bodies(player).Should().Equal(second);
+	}
+
+	// The scene lives longer for one who has fallen, as the server's has by the tick of the press. The client hears of
+	// it once it has freed the scene, which can have left the session's branch by then.
+	[TestCase(false)]
+	[TestCase(true)]
+	[RequireGodotRuntime]
+	public async Task A_correction_makes_again_what_only_this_machine_shows_that_its_node_freed_too_early(bool leaves)
 	{
 		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(lifetime: 0.05);
 		using var pair = new Pair(manifest, manifest, withPlayer: false);
@@ -1451,13 +1514,59 @@ public class ForgeNetworkSessionTests
 		long corrections = pair.Client.Corrections;
 
 		await Press("skill_1", () => Bodies(player).Count == 2);
-		await Pair.RunUntil(() => Bodies(player).Count == 1, frames: 300);
-		Bodies(player).Should().ContainSingle("its lifetime ended");
+		List<Node3D> shown = Bodies(player);
+
+		if (leaves)
+		{
+			foreach (Node3D scene in shown)
+			{
+				scene.Reparent(Tree.Root);
+			}
+		}
+
+		await Pair.RunUntil(() => !shown.TrueForAll(GodotObject.IsInstanceValid), frames: 300);
+		shown.RemoveAll(x => !GodotObject.IsInstanceValid(x));
+		shown.Should().ContainSingle("the other's lifetime ended");
 		Apply(served, Fallen);
 		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
 		await Pair.RunUntil(() => false, frames: 30);
 
-		Bodies(player).Should().HaveCount(2);
+		Bodies(player).Except(shown).Should().ContainSingle();
+		shown.Single().Free();
+	}
+
+	// A graph frees what it shows later for one who has fallen, as the server's has by the tick of the press. The
+	// client hears of it once it has freed the scene.
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_correction_makes_again_what_only_this_machine_shows_that_its_graph_freed_too_early()
+	{
+		var graph = new ForgeGraph();
+		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic());
+		graph.VariableDefinitions.DefineObjectVariable<Node?>("instance", null);
+		var show = new InstantiateScene3DNode(InstantiateParentMode.Entity, passOwnership: false);
+		show.BindInput(InstantiateSceneNodeBase.SceneInput, "scene");
+		show.BindOutput(InstantiateSceneNodeBase.InstanceOutput, "instance");
+		graph.AddNode(show);
+		graph.AddConnection(new Connection(graph.EntryNode.OutputPorts[EntryNode.OutputPort], show.InputPorts[0]));
+		var free = new QueueFreeNode();
+		free.BindInput(QueueFreeNode.NodeInput, "instance");
+		graph.AddNode(free);
+		After(graph, "shown for", show.OutputPorts[ActionNode.OutputPort], free, 0.05, whenFallen: 60);
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(graph);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+		long corrections = pair.Client.Corrections;
+
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		await Pair.RunUntil(() => Bodies(player).Count == 0, frames: 60);
+		Bodies(player).Should().BeEmpty("the graph freed it");
+		Apply(served, Fallen);
+		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		Bodies(player).Should().ContainSingle();
 	}
 
 	[TestCase]
@@ -1607,6 +1716,12 @@ public class ForgeNetworkSessionTests
 			graph.AddConnection(new Connection(windUp.OutputPorts[TimerNode.OnTimerEndPort], node.InputPorts[0]));
 		}
 
+		return Showing(graph);
+	}
+
+	// An ability both ends know that runs the graph as skill_1 is pressed.
+	private static (ForgeNetworkManifest Manifest, ForgeAbilityData Ability) Showing(ForgeGraph graph)
+	{
 		var ability = new ForgeAbilityData
 		{
 			Name = "Show",
@@ -1617,6 +1732,26 @@ public class ForgeNetworkSessionTests
 		ForgeNetworkManifest manifest = EffectsManifest();
 		manifest.Abilities.Add(ability.ResourcePath);
 		return (manifest, ability);
+	}
+
+	// Runs a node from a port after a time of its own for one who has fallen.
+	private static void After(
+		ForgeGraph graph,
+		string name,
+		OutputPort from,
+		ForgeNode node,
+		double seconds,
+		double whenFallen)
+	{
+		var timer = new TimerNode();
+		timer.BindInput(TimerNode.DurationInput, name);
+		graph.VariableDefinitions.DefineProperty(name, new ConditionalResolver(
+			new TagQueryResolver(Tag.RequestTag(ForgeManagers.Instance.TagsManager, "state.fallen")),
+			new VariantResolver(new Variant128(whenFallen), typeof(double)),
+			new VariantResolver(new Variant128(seconds), typeof(double))));
+		graph.AddNode(timer);
+		graph.AddConnection(new Connection(from, timer.InputPorts[0]));
+		graph.AddConnection(new Connection(timer.OutputPorts[TimerNode.OnTimerEndPort], node.InputPorts[0]));
 	}
 
 	private static void Grant(ForgeEntity entity, ForgeAbilityData ability)
