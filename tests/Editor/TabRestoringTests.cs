@@ -43,5 +43,33 @@ internal static class TabRestoringTests
 		context.Dock.CloseCurrentTab();
 		context.Dock.CloseCurrentTab();
 	}
+
+	/// <summary>
+	/// An assembly reload keeps whether each tab has its variables panel open.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void A_reload_keeps_each_tab_variables_panel(EditorTestContext context)
+	{
+		const string firstPath = "user://forge_editor_tests_reload_first.tres";
+		const string secondPath = "user://forge_editor_tests_reload_second.tres";
+		ResourceSaver.Save(new StatescriptGraph { StatescriptName = "First" }, firstPath);
+		ResourceSaver.Save(new StatescriptGraph { StatescriptName = "Second" }, secondPath);
+
+		foreach (bool firstOpen in (bool[])[true, false])
+		{
+			context.Dock.RestoreFromPaths(
+				[firstPath, secondPath],
+				activeIndex: 1,
+				variablesStates: [firstOpen, true]);
+
+			context.Dock.TestOnlyReload();
+
+			context.Dock.GetVariablesPanelStates()[0].Should().Be(firstOpen);
+		}
+
+		context.Dock.CloseCurrentTab();
+		context.Dock.CloseCurrentTab();
+	}
 }
 #endif

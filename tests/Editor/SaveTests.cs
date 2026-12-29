@@ -69,6 +69,18 @@ internal static partial class SaveTests
 	}
 
 	[EditorTest]
+	public static void A_reload_adds_nothing_to_an_untouched_graph(EditorTestContext context)
+	{
+		StatescriptGraph graph = OpenSavedGraph(context, "user://forge_editor_tests_reload_metadata.tres");
+
+		context.Dock.TestOnlyReload();
+
+		graph.GetMetaList().Should().BeEmpty("none of its array variables was expanded");
+
+		context.Dock.CloseCurrentTab();
+	}
+
+	[EditorTest]
 	public static void Saving_keeps_the_connections_it_loaded(EditorTestContext context)
 	{
 		const string path = "user://forge_editor_tests_connections.tres";

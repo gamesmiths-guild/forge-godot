@@ -131,7 +131,6 @@ internal sealed partial class StatescriptVariablePanel : VBoxContainer, ISeriali
 
 	public void OnBeforeSerialize()
 	{
-		SaveExpandedArrayState();
 		ReleaseUiState();
 	}
 

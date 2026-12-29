@@ -1,7 +1,9 @@
 // Copyright © Gamesmiths Guild.
 
 #if TOOLS
+using System;
 using System.Linq;
+using System.Reflection;
 using Gamesmiths.Forge.Godot.Resources.Statescript;
 using Godot;
 using GodotCollections = Godot.Collections;
@@ -232,11 +234,24 @@ public partial class StatescriptGraphEditorDock
 
 	/// <summary>
 	/// Goes through an assembly reload's steps on the dock: serialize, deserialize, then the tab restore the reload
-	/// defers to the next frame, run at once.
+	/// defers to the next frame, run at once. What the dock serialized comes back only when Godot can store its type,
+	/// which is when the field has a name in <see cref="PropertyName"/>.
 	/// </summary>
 	internal void TestOnlyReload()
 	{
+		_variablePanel!.OnBeforeSerialize();
 		OnBeforeSerialize();
+
+		foreach (FieldInfo field in GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic))
+		{
+			if (field.Name.StartsWith("_serialized", StringComparison.Ordinal)
+				&& typeof(PropertyName).GetField(field.Name) is null)
+			{
+				field.SetValue(this, null);
+			}
+		}
+
+		_variablePanel.OnAfterDeserialize();
 		OnAfterDeserialize();
 		RestoreTabs();
 	}
