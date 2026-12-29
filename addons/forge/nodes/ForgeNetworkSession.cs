@@ -1625,18 +1625,7 @@ public partial class ForgeNetworkSession : Node
 		// An update can correct the entity once per packet, and each eases from where the one before left it.
 		BodyState corrected = mover.CaptureState();
 		_shownBefore[entity] = corrected;
-		NumericsVector3 moved = shown.Position - corrected.Position;
-
-		switch (mover)
-		{
-			case ForgeCharacterMovement3D movement:
-				movement.EaseCorrection(new Vector3(moved.X, moved.Y, moved.Z));
-				break;
-
-			case ForgeCharacterMovement2D movement:
-				movement.EaseCorrection(new Vector2(moved.X, moved.Y));
-				break;
-		}
+		(mover as ICorrectionReceiver)?.EaseCorrection(shown.Position - corrected.Position);
 	}
 
 	// A correction ran the ticks after the one it rolled back to again: what they made that only this machine shows,

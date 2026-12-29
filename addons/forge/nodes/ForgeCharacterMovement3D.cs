@@ -28,7 +28,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// </remarks>
 [Tool]
 [GlobalClass]
-public partial class ForgeCharacterMovement3D : Node, IEntityMover
+public partial class ForgeCharacterMovement3D : Node, IEntityMover, ICorrectionReceiver
 {
 	// The project's gravity rather than the body's, which the physics server only works out as it steps the body, so
 	// a tick simulated again would fall by whatever gravity the latest step found.
@@ -435,6 +435,12 @@ public partial class ForgeCharacterMovement3D : Node, IEntityMover
 		}
 	}
 #endif
+
+	/// <inheritdoc/>
+	void ICorrectionReceiver.EaseCorrection(NumericsVector3 moved)
+	{
+		EaseCorrection(ToGodot(moved));
+	}
 
 	private static NumericsVector3 ToNumerics(Vector3 value)
 	{

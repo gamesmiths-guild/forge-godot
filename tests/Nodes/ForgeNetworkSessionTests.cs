@@ -1675,6 +1675,24 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_correction_tells_a_mover_of_the_games_own_how_far_it_moved_the_body()
+	{
+		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, _ => { });
+		var mover = new EasingMover(player.Mover!);
+		player.Mover = mover;
+
+		served.GetParent<Node3D>().Position += new Vector3(3, 0, -1);
+		await Pair.RunUntil(() => mover.Moved.Count > 0, frames: 300);
+
+		mover.Moved.Should().ContainSingle("the server put the body somewhere else once");
+		mover.Moved[0].X.Should().BeApproximately(-3f, 0.01f, "it was shown where it stood before the correction");
+		mover.Moved[0].Z.Should().BeApproximately(1f, 0.01f);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_client_keeps_a_clock_of_its_own_and_the_clock_every_entity_runs_on_counts_its_steps()
 	{
 		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body));
@@ -2084,6 +2102,32 @@ public class ForgeNetworkSessionTests
 			graphContext.TryGetActivationContext(out AbilityBehaviorContext? context);
 			var owner = (ForgeEntity)context!.Owner;
 			return isBody ? owner.GetParent() : owner;
+		}
+	}
+
+	// Moves as the body's own mover does, and keeps what each correction moved.
+	private sealed class EasingMover(IEntityMover inner) : IEntityMover, ICorrectionReceiver
+	{
+		public List<System.Numerics.Vector3> Moved { get; } = [];
+
+		public void Move(double fixedDeltaTime)
+		{
+			inner.Move(fixedDeltaTime);
+		}
+
+		public BodyState CaptureState()
+		{
+			return inner.CaptureState();
+		}
+
+		public void RestoreState(in BodyState state)
+		{
+			inner.RestoreState(state);
+		}
+
+		public void EaseCorrection(System.Numerics.Vector3 moved)
+		{
+			Moved.Add(moved);
 		}
 	}
 
