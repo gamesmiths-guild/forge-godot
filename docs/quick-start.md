@@ -421,6 +421,7 @@ Try pressing Space twice quickly: the second press does nothing until the 2 seco
 
 - Play the other samples: open `forge_samples/Main.tscn`. The Statescript demo has a dash, projectiles, a shield, enemies and waves, all as graphs. See [Sample Project](installation.md#sample-project).
 - [Statescript](statescript/README.md): the graph model, variables, subgraphs and the full node library.
+- [Designing Graphs](statescript/designing-graphs.md): how to think in Statescript, worth reading before your first larger graph.
 - [Forge Nodes](nodes.md) and [Forge Resources](resources.md): everything you can place in a scene or create in the FileSystem.
 - [GDScript](gdscript.md): use Forge from GDScript, and write abilities, cue handlers and more in it.
 - [Networking](networking.md): host or join a game, with each client predicting its own player.
