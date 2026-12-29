@@ -45,28 +45,58 @@ internal static class TabRestoringTests
 	}
 
 	/// <summary>
-	/// An assembly reload keeps whether each tab has its variables panel open.
+	/// Each tab has its variables panel open or closed on its own, through a restart, an assembly reload and switching
+	/// between tabs.
 	/// </summary>
 	/// <param name="context">The test context.</param>
 	[EditorTest]
-	public static void A_reload_keeps_each_tab_variables_panel(EditorTestContext context)
+	public static void Each_tab_keeps_its_variables_panel(EditorTestContext context)
 	{
-		const string firstPath = "user://forge_editor_tests_reload_first.tres";
-		const string secondPath = "user://forge_editor_tests_reload_second.tres";
-		ResourceSaver.Save(new StatescriptGraph { StatescriptName = "First" }, firstPath);
-		ResourceSaver.Save(new StatescriptGraph { StatescriptName = "Second" }, secondPath);
+		const string openPath = "user://forge_editor_tests_panel_open.tres";
+		const string closedPath = "user://forge_editor_tests_panel_closed.tres";
+		ResourceSaver.Save(new StatescriptGraph { StatescriptName = "Open" }, openPath);
+		ResourceSaver.Save(new StatescriptGraph { StatescriptName = "Closed" }, closedPath);
 
-		foreach (bool firstOpen in (bool[])[true, false])
+		context.Dock.RestoreFromPaths([openPath, closedPath], activeIndex: 1, variablesStates: [true, false]);
+
+		context.Dock.TestOnlyVariablesPanelVisible.Should().BeFalse("it was closed in the active tab");
+
+		context.Dock.TestOnlyReload();
+
+		context.Dock.TestOnlyVariablesPanelVisible.Should().BeFalse("a reload changes nothing");
+
+		context.Dock.OpenGraph(ResourceLoader.Load<StatescriptGraph>(openPath));
+
+		context.Dock.TestOnlyVariablesPanelVisible.Should().BeTrue("it was open in this tab");
+
+		context.Dock.OpenGraph(ResourceLoader.Load<StatescriptGraph>(closedPath));
+
+		context.Dock.TestOnlyVariablesPanelVisible.Should().BeFalse("opening it in one tab opens it in no other");
+
+		context.Dock.CloseCurrentTab();
+		context.Dock.CloseCurrentTab();
+	}
+
+	/// <summary>
+	/// The first graph opens with its variables panel open, and a later one like the tab it's opened from.
+	/// </summary>
+	/// <param name="context">The test context.</param>
+	[EditorTest]
+	public static void A_new_tab_takes_the_variables_panel_of_the_current_one(EditorTestContext context)
+	{
+		while (context.Dock.CurrentGraph is not null)
 		{
-			context.Dock.RestoreFromPaths(
-				[firstPath, secondPath],
-				activeIndex: 1,
-				variablesStates: [firstOpen, true]);
-
-			context.Dock.TestOnlyReload();
-
-			context.Dock.GetVariablesPanelStates()[0].Should().Be(firstOpen);
+			context.Dock.CloseCurrentTab();
 		}
+
+		context.OpenNewGraph();
+
+		context.Dock.TestOnlyVariablesPanelVisible.Should().BeTrue("no other tab is open");
+
+		context.Dock.TestOnlyToggleVariablesPanel();
+		context.OpenNewGraph();
+
+		context.Dock.TestOnlyVariablesPanelVisible.Should().BeFalse("it was closed in the current tab");
 
 		context.Dock.CloseCurrentTab();
 		context.Dock.CloseCurrentTab();

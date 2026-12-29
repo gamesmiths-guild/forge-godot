@@ -39,6 +39,19 @@ public partial class StatescriptGraphEditorDock
 	internal Vector2 TestOnlyScrollOffset => _graphEdit!.ScrollOffset;
 
 	/// <summary>
+	/// Gets a value indicating whether the variables panel is shown.
+	/// </summary>
+	internal bool TestOnlyVariablesPanelVisible => _variablePanel!.Visible;
+
+	/// <summary>
+	/// Presses the Variables button, which opens or closes the variables panel.
+	/// </summary>
+	internal void TestOnlyToggleVariablesPanel()
+	{
+		_variablesToggleButton!.ButtonPressed = !_variablesToggleButton.ButtonPressed;
+	}
+
+	/// <summary>
 	/// Scrolls the graph edit, as panning does.
 	/// </summary>
 	/// <param name="offset">The new scroll offset.</param>
