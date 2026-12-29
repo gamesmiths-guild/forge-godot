@@ -216,8 +216,11 @@ public class MoveBody3DNode(
 		float step = nodeContext.Speed * (float)deltaTime;
 
 		// The last step is the one that would overshoot: taken at exactly the remaining distance, it lands on the
-		// destination rather than past it, and a collision on the way still stops it short.
-		bool finalStep = offset.Length() <= step;
+		// destination rather than past it, and a collision on the way still stops it short. Rounding can leave a move
+		// that met nothing a hair more than a step when its time is up.
+		bool timeIsUp = SteppedTime.HasPassed(nodeContext.ElapsedTime, nodeContext.Duration);
+		bool finalStep = offset.Length() <= step
+			|| (timeIsUp && nodeContext.LastBlocker is null && offset.Length() <= 2 * step);
 		Vector3 motion = finalStep ? offset : offset.Normalized() * step;
 
 		if (!TryMove(body, motion, out GodotNode? blocker))
@@ -242,7 +245,7 @@ public class MoveBody3DNode(
 		// Bounded by the time the move would have taken unobstructed. Under Stop the first collision already ended it,
 		// so this is what ends a Slide that is still going nowhere - and what stops a move whose destination drifted
 		// out of reach from running for the rest of the ability.
-		if (nodeContext.ElapsedTime >= nodeContext.Duration)
+		if (timeIsUp)
 		{
 			ReportBlocked(graphContext, nodeContext.LastBlocker);
 		}

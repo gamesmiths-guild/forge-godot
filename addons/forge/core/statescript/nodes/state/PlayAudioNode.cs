@@ -132,7 +132,7 @@ public class PlayAudioNode(string playerPath = "", bool stopOnDeactivate = true,
 		PlayAudioNodeContext nodeContext = graphContext.GetNodeContext<PlayAudioNodeContext>(NodeID);
 		nodeContext.ElapsedTime += deltaTime;
 
-		if (nodeContext.ElapsedTime >= nodeContext.Duration)
+		if (SteppedTime.HasPassed(nodeContext.ElapsedTime, nodeContext.Duration))
 		{
 			nodeContext.Playback.Finished = true;
 

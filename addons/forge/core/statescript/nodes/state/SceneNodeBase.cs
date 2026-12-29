@@ -238,7 +238,7 @@ public abstract class SceneNodeBase(
 
 		nodeContext.ElapsedTime += deltaTime;
 
-		if (nodeContext.ElapsedTime >= nodeContext.Lifetime)
+		if (SteppedTime.HasPassed(nodeContext.ElapsedTime, nodeContext.Lifetime))
 		{
 			// OnDeactivate does the freeing, so the timed path and the interrupted path clean up identically.
 			DeactivateNodeAndEmitMessage(graphContext, OnLifetimeEndPort);
