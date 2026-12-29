@@ -50,7 +50,7 @@ Attributes represent numeric values that can be modified by effects:
 - Integer values with configurable min/max ranges — see [Attribute Values Are Integers](https://github.com/gamesmiths-guild/forge/blob/main/docs/attributes.md#attribute-values-are-integers) for why, and for the scaled-integer convention for fractional stats.
 - Flat, percentage, and override modifier operations, layered across calculation channels.
 - Support for modifiers that derive their values from other attributes.
-- Custom attribute sets for grouping related attributes, written as C# classes or described in the inspector and generated for you — see [Attribute Set Definitions](attribute-set-definitions.md).
+- Custom attribute sets for grouping related attributes, written as C# classes or described in the inspector with no code — see [Attribute Set Definitions](attribute-set-definitions.md).
 
 ### Effects System
 
@@ -152,11 +152,12 @@ Refer to your IDE's documentation for the specific settings locations. Most mode
 - [Installation](installation.md): Requirements, Asset Store and manual installs, and the samples.
 - [Quick Start Guide](quick-start.md): Build a character, a burning campfire and a Statescript heal in about fifteen minutes.
 - [Gameplay Tags](gameplay-tags.md): Organize tags across sources, use the Tags dock, and repair broken references.
-- [Attribute Set Definitions](attribute-set-definitions.md): Define attribute sets in the inspector and have their C# class generated for you.
+- [Attribute Set Definitions](attribute-set-definitions.md): Define attribute sets in the inspector, and use them as they are or through a generated C# class.
 - [GDScript](gdscript.md): Use Forge from GDScript, and write ability behaviors, custom executions and calculators, effect components and cue handlers in it.
 - [Forge Nodes Documentation](nodes.md): Learn about the Forge nodes provided by the plugin.
 - [Resources Documentation](resources.md): Explore all configurable resource types—effects, abilities, tags, cues, and more.
 - [Networking](networking.md): Host or join a session, networked entities and what a client sees, effects and graphs on a client, regions, the asset manifest, dedicated servers, the conditioner and the F3 overlay.
+- [Shots](shots.md): Hitscans, lightweight projectiles and blasts, with penetration, hitboxes and knockback.
 - [Statescript Documentation](statescript/README.md): Learn how to build ability behaviors visually with Statescript graphs.
 - [Helper Classes](helper-classes.md): Find utility classes to streamline effect application, manager access, and integration patterns.
 - For gameplay programming API and advanced usage, see the [core Forge documentation](https://github.com/gamesmiths-guild/forge/blob/main/docs/README.md).
