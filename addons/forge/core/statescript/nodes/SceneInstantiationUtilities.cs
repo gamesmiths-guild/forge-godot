@@ -137,7 +137,7 @@ internal static class SceneInstantiationUtilities
 			return spawn;
 		}
 
-		if (key is SpawnKey shown && !networked && session!.TryFindCosmetic(shown, out Node? kept))
+		if (key is SpawnKey shown && !networked && session!.TryFindCosmetic(shown, scene, parent, out Node? kept))
 		{
 			return kept;
 		}
@@ -191,7 +191,7 @@ internal static class SceneInstantiationUtilities
 
 		if (!networked && key is SpawnKey cosmetic)
 		{
-			session!.KeepCosmetic(cosmetic, instance);
+			session!.KeepCosmetic(cosmetic, scene, parent, instance);
 		}
 
 		if (passOwnership && instance is IInstantiationReceiver receiver)

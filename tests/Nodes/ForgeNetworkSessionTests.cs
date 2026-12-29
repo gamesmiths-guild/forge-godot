@@ -1401,21 +1401,41 @@ public class ForgeNetworkSessionTests
 	{
 		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing();
 		using var pair = new Pair(manifest, manifest, withPlayer: false);
-		await pair.Connect();
-		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
-		long corrections = pair.Client.Corrections;
 
-		await Press("skill_1", () => Bodies(player).Count > 0);
-		List<Node3D> shown = Bodies(player);
-		long longer = pair.Client.Clock.Tick + 5;
-		await Pair.RunUntil(() => pair.Client.Clock.Tick >= longer, frames: 60);
-		Apply(served, Fallen);
-		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
-		await Pair.RunUntil(() => false, frames: 30);
+		(ForgeEntity player, List<Node3D> shown) = await CorrectShown(pair, ability);
 
 		shown.Should().HaveCount(2);
-		pair.Client.Corrections.Should().BeGreaterThan(corrections);
 		Bodies(player).Should().BeEquivalentTo(shown);
+	}
+
+	// One who has fallen shows the scenes under another parent, after the same wind-up or a longer one.
+	[TestCase(0.05)]
+	[TestCase(0.1)]
+	[RequireGodotRuntime]
+	public async Task A_correction_makes_what_only_this_machine_shows_again_under_another_parent(double windUp)
+	{
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(fallenWindUp: windUp, movesParent: true);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		(ForgeEntity player, List<Node3D> shown) = await CorrectShown(pair, ability);
+
+		shown.Should().HaveCount(2);
+		Bodies(player).Should().BeEmpty("no tick that ran again made them there");
+		player.GetChildren().OfType<Node3D>().Should().HaveCount(2);
+	}
+
+	// One who has fallen shows another scene, after the same wind-up or a longer one.
+	[TestCase(0.05)]
+	[TestCase(0.1)]
+	[RequireGodotRuntime]
+	public async Task A_correction_replaces_what_only_this_machine_shows_with_another_scene(double windUp)
+	{
+		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(fallenWindUp: windUp, swapsScene: true);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		(ForgeEntity player, List<Node3D> shown) = await CorrectShown(pair, ability);
+
+		shown.Should().HaveCount(2);
+		Bodies(player).Should().HaveCount(2);
+		Bodies(player).Should().OnlyContain(x => x.HasMeta("other"));
 	}
 
 	// The scene lives longer for one who has fallen, as the server's has by the tick of the press. The client hears of
@@ -1517,24 +1537,62 @@ public class ForgeNetworkSessionTests
 		return (served, pair.Client.LocalPlayer);
 	}
 
+	// Presses skill_1 on a client whose player has fallen on the server by that tick, and gives what it showed before
+	// it heard so.
+	private static async Task<(ForgeEntity Player, List<Node3D> Shown)> CorrectShown(
+		Pair pair,
+		ForgeAbilityData ability)
+	{
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
+		long corrections = pair.Client.Corrections;
+
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		List<Node3D> shown = Bodies(player);
+		long longer = pair.Client.Clock.Tick + 5;
+		await Pair.RunUntil(() => pair.Client.Clock.Tick >= longer, frames: 60);
+		Apply(served, Fallen);
+		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
+		await Pair.RunUntil(() => false, frames: 30);
+
+		pair.Client.Corrections.Should().BeGreaterThan(corrections);
+		return (player, shown);
+	}
+
 	// An ability both ends know that shows a scene from an action and another for as long as it runs, after a wind-up
-	// that's longer for one who has fallen. The second can have a lifetime, except for one who has fallen.
-	private static (ForgeNetworkManifest Manifest, ForgeAbilityData Ability) Showing(double lifetime = 0)
+	// that's longer for one who has fallen. The second can have a lifetime, except for one who has fallen, and both can
+	// show another scene for one, or show it under another parent.
+	private static (ForgeNetworkManifest Manifest, ForgeAbilityData Ability) Showing(
+		double lifetime = 0,
+		double fallenWindUp = 0.1,
+		bool movesParent = false,
+		bool swapsScene = false)
 	{
 		var graph = new ForgeGraph();
-		graph.VariableDefinitions.DefineObjectVariable("shown", Cosmetic());
-		var action = new InstantiateScene3DNode(InstantiateParentMode.Entity, passOwnership: false);
+		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic());
+		graph.VariableDefinitions.DefineObjectVariable("other scene", Cosmetic(isOther: true));
+		var action = new InstantiateScene3DNode(InstantiateParentMode.Node, passOwnership: false);
 		action.BindInput(InstantiateSceneNodeBase.SceneInput, "shown");
-		var state = new Scene3DNode(InstantiateParentMode.Entity, passOwnership: false);
+		action.BindInput(InstantiateSceneNodeBase.ParentNodeInput, "parent");
+		var state = new Scene3DNode(InstantiateParentMode.Node, passOwnership: false);
 		state.BindInput(SceneNodeBase.SceneInput, "shown");
+		state.BindInput(SceneNodeBase.ParentNodeInput, "parent");
 
 		var windUp = new TimerNode();
 		windUp.BindInput(TimerNode.DurationInput, "wind-up");
 		state.BindInput(SceneNodeBase.LifetimeInput, "lifetime");
 		var hasFallen = new TagQueryResolver(Tag.RequestTag(ForgeManagers.Instance.TagsManager, "state.fallen"));
+		graph.VariableDefinitions.DefineObjectProperty("shown", new ConditionalObjectResolver<PackedScene>(
+			hasFallen,
+			new ObjectVariableResolver<PackedScene>(swapsScene ? "other scene" : "scene"),
+			new ObjectVariableResolver<PackedScene>("scene")));
+		graph.VariableDefinitions.DefineObjectProperty("parent", new ConditionalObjectResolver<Node>(
+			hasFallen,
+			new OwnerNodeResolver(isBody: !movesParent),
+			new OwnerNodeResolver(isBody: true)));
 		graph.VariableDefinitions.DefineProperty("wind-up", new ConditionalResolver(
 			hasFallen,
-			new VariantResolver(new Variant128(0.1), typeof(double)),
+			new VariantResolver(new Variant128(fallenWindUp), typeof(double)),
 			new VariantResolver(new Variant128(0.05), typeof(double))));
 		graph.VariableDefinitions.DefineProperty("lifetime", new ConditionalResolver(
 			hasFallen,
@@ -1642,9 +1700,15 @@ public class ForgeNetworkSessionTests
 	}
 
 	// A scene only this machine shows: a bare node, which nothing networks.
-	private static PackedScene Cosmetic()
+	private static PackedScene Cosmetic(bool isOther = false)
 	{
 		var template = new Node3D { Name = "Shown" };
+
+		if (isOther)
+		{
+			template.SetMeta("other", true);
+		}
+
 		var scene = new PackedScene();
 		scene.Pack(template);
 		template.Free();
@@ -1761,6 +1825,17 @@ public class ForgeNetworkSessionTests
 		}
 
 		return manifest;
+	}
+
+	// The body the graph's owner lives on, or the entity's own node.
+	private sealed class OwnerNodeResolver(bool isBody) : ObjectResolver<Node>
+	{
+		public override Node? Resolve(GraphContext graphContext)
+		{
+			graphContext.TryGetActivationContext(out AbilityBehaviorContext? context);
+			var owner = (ForgeEntity)context!.Owner;
+			return isBody ? owner.GetParent() : owner;
+		}
 	}
 
 	// Moves as the body's own mover does, then runs an action.

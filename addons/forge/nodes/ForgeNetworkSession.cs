@@ -97,7 +97,7 @@ public partial class ForgeNetworkSession : Node
 	private static readonly List<ForgeNetworkSession> _active = [];
 
 	private readonly Dictionary<ForgeEntity, Node> _spawnedRoots = [];
-	private readonly Dictionary<SpawnKey, Cosmetic> _cosmetics = [];
+	private readonly Dictionary<CosmeticKey, Cosmetic> _cosmetics = [];
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
 	private readonly Dictionary<string, Type> _effectContextTypes = [];
@@ -1078,11 +1078,13 @@ public partial class ForgeNetworkSession : Node
 		return true;
 	}
 
-	// Finds what only this machine shows that the tick a correction runs again made under the key. The node can execute
-	// in another tick than the first time, as after a wind-up the correction makes longer, and then takes one it made
-	// in the ticks that run again. False when they execute it only now, and null when what it made is gone already.
-	internal bool TryFindCosmetic(SpawnKey key, out Node? instance)
+	// Finds what only this machine shows that the tick a correction runs again made for the spawn, of the same scene
+	// and under the same parent. The node can execute in another tick than the first time, as after a wind-up the
+	// correction makes longer, and then takes one it made in the ticks that run again. False when they make it only
+	// now, and null when what they made is gone already.
+	internal bool TryFindCosmetic(SpawnKey spawn, PackedScene scene, Node parent, out Node? instance)
 	{
+		var key = new CosmeticKey(spawn, scene, parent);
 		instance = null;
 
 		if (Session?.Mirror?.CorrectingFrom is not long from)
@@ -1092,22 +1094,24 @@ public partial class ForgeNetworkSession : Node
 
 		if (!_cosmetics.Remove(key, out Cosmetic? cosmetic))
 		{
-			SpawnKey? moved = null;
+			CosmeticKey? moved = null;
 
-			foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+			foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
 			{
-				if (kept.Key.Tick > from
+				SpawnKey made = kept.Key.Spawn;
+
+				if (made.Tick > from
 					&& !kept.Value.Found
-					&& kept.Key with { Tick = key.Tick, Sequence = key.Sequence } == key
+					&& kept.Key with { Spawn = made with { Tick = spawn.Tick, Sequence = spawn.Sequence } } == key
 					&& (moved is null
-						|| kept.Key.Tick < moved.Value.Tick
-						|| (kept.Key.Tick == moved.Value.Tick && kept.Key.Sequence < moved.Value.Sequence)))
+						|| made.Tick < moved.Value.Spawn.Tick
+						|| (made.Tick == moved.Value.Spawn.Tick && made.Sequence < moved.Value.Spawn.Sequence)))
 				{
 					moved = kept.Key;
 				}
 			}
 
-			if (moved is not SpawnKey other || !_cosmetics.Remove(other, out cosmetic))
+			if (moved is not CosmeticKey other || !_cosmetics.Remove(other, out cosmetic))
 			{
 				return false;
 			}
@@ -1119,16 +1123,17 @@ public partial class ForgeNetworkSession : Node
 		return true;
 	}
 
-	internal void KeepCosmetic(SpawnKey key, Node instance)
+	internal void KeepCosmetic(SpawnKey spawn, PackedScene scene, Node parent, Node instance)
 	{
 		ForgetUnreachableCosmetics();
-		_cosmetics[key] = new Cosmetic(instance) { Found = Session!.Mirror!.CorrectingFrom is not null };
+		_cosmetics[new CosmeticKey(spawn, scene, parent)] =
+			new Cosmetic(instance) { Found = Session!.Mirror!.CorrectingFrom is not null };
 	}
 
 	// Forgets an instance the node that made it freed, so a correction that says the node runs on makes it again.
 	internal void ForgetCosmetic(Node instance)
 	{
-		foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
 		{
 			if (kept.Value.Instance == instance)
 			{
@@ -1630,11 +1635,11 @@ public partial class ForgeNetworkSession : Node
 	// that it didn't make again, goes, and what no correction can reach anymore is forgotten.
 	private void OnReplayed(long from)
 	{
-		foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
 		{
 			Cosmetic cosmetic = kept.Value;
 
-			if (kept.Key.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
+			if (kept.Key.Spawn.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
 			{
 				cosmetic.Instance.QueueFree();
 			}
@@ -1650,9 +1655,9 @@ public partial class ForgeNetworkSession : Node
 	{
 		long oldest = Clock.Tick - (long)Math.Ceiling(Clock.TicksIn(NetworkSession.MaxInputLead));
 
-		foreach (KeyValuePair<SpawnKey, Cosmetic> kept in _cosmetics)
+		foreach (KeyValuePair<CosmeticKey, Cosmetic> kept in _cosmetics)
 		{
-			if (kept.Key.Tick < oldest)
+			if (kept.Key.Spawn.Tick < oldest)
 			{
 				_cosmetics.Remove(kept.Key);
 			}
@@ -1705,6 +1710,9 @@ public partial class ForgeNetworkSession : Node
 	}
 
 	private readonly record struct LimboState(ProcessModeEnum ProcessMode, bool Visible);
+
+	// What an instance only this machine shows is known by: the spawn that made it, its scene and its parent.
+	private readonly record struct CosmeticKey(SpawnKey Spawn, PackedScene Scene, Node Parent);
 
 	// An instance only this machine shows, made by a graph this client predicts, and whether the correction running now
 	// found it again or made it. It's kept once it's gone, so a correction doesn't show it a second time.
