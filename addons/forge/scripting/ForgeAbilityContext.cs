@@ -11,6 +11,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// The activation a <see cref="Resources.Abilities.GDScriptAbilityBehavior"/> runs for, as GDScript sees it.
 /// </summary>
 [GlobalClass]
+[Icon("uid://dyh7auj2blvkl")]
 public partial class ForgeAbilityContext : RefCounted
 {
 	public GodotObject? Owner => ScriptValues.ToObject(Context.Owner);

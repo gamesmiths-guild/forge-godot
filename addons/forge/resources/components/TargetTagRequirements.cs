@@ -8,6 +8,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://c5r4in3kvher1")]
 public partial class TargetTagRequirements : ForgeEffectComponent
 {
 	[ExportGroup("Application Requirements")]

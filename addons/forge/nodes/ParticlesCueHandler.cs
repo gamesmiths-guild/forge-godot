@@ -20,6 +20,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// that scales emission without reallocating the particle buffer, and the CPU emitters do not have it.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://cmi7lyjrdshgt")]
 public partial class ParticlesCueHandler : ForgeCueHandler
 {
 	/// <summary>

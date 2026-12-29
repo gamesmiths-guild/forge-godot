@@ -9,6 +9,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// The values a cue was played with, as GDScript reads them.
 /// </summary>
 [GlobalClass]
+[Icon("uid://din7fexs0x53h")]
 public partial class ForgeCueParameters : RefCounted
 {
 	public int Magnitude => Parameters.Magnitude;

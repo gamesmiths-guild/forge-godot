@@ -10,6 +10,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://yglmf66hnmvn")]
 public partial class ForgeAttributeRequirement : Resource
 {
 	[ExportGroup("Attribute")]

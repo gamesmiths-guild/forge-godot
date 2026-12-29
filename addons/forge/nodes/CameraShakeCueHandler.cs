@@ -27,6 +27,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// supposed to punctuate.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://bhcia4bxo023f")]
 public partial class CameraShakeCueHandler : ForgeCueHandler
 {
 	private const double MicrosecondsPerSecond = 1000000.0;

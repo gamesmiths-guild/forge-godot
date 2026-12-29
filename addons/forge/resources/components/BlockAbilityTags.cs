@@ -7,6 +7,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://dk5xorgf0kyf6")]
 public partial class BlockAbilityTags : ForgeEffectComponent
 {
 	[Export]

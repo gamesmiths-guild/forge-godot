@@ -27,7 +27,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Abilities;
 /// </remarks>
 [Tool]
 [GlobalClass]
-[Icon("uid://b6yrjb46fluw3")]
+[Icon("uid://cyfxdr6hlko3")]
 public partial class StatescriptAbilityBehavior : ForgeAbilityBehavior
 {
 	private readonly Callable _statescriptChangedCallable;

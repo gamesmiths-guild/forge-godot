@@ -20,6 +20,7 @@ namespace Gamesmiths.Forge.Godot.Nodes;
 /// show, a dedicated one, where other animation doesn't play.</para>
 /// </remarks>
 [GlobalClass]
+[Icon("uid://bauxqwo5ghfki")]
 public partial class ForgeHitboxes3D : Node
 {
 	private static readonly HashSet<AnimationMixer> _poses = [];

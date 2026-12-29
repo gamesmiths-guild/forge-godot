@@ -24,6 +24,7 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://duhyff640m6o")]
 public partial class ForgeNetworkManifest : Resource
 {
 	// A registered effect is found again by equality with its data. A resource freed and loaded again would build data

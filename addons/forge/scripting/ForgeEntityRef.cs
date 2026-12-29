@@ -16,6 +16,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// GDScript gets the same one for the same entity, so two can be compared with <c>==</c>.
 /// </summary>
 [GlobalClass]
+[Icon("uid://cu6ncpuumjo20")]
 public partial class ForgeEntityRef : RefCounted
 {
 	private static readonly ConditionalWeakTable<IForgeEntity, ForgeEntityRef> _refs = [];

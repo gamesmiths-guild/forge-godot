@@ -9,6 +9,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// An effect active on an entity, as GDScript holds it.
 /// </summary>
 [GlobalClass]
+[Icon("uid://cx1t7umbro6sb")]
 public partial class ForgeActiveEffect : RefCounted
 {
 	public bool IsValid => Handle.IsValid;

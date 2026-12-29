@@ -8,6 +8,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://d1f87j4uy7kw")]
 public partial class GrantAbility : ForgeEffectComponent
 {
 	[Export]

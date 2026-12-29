@@ -9,6 +9,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// A GDScript handler subscribed to an entity's events or attribute changes, until it is cancelled.
 /// </summary>
 [GlobalClass]
+[Icon("uid://dpgys4en541ep")]
 public partial class ForgeSubscription : RefCounted
 {
 	private static readonly StringName _fired = "fired";

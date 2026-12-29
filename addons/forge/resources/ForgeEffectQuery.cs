@@ -18,6 +18,7 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://bi0eqehc5oqwd")]
 public partial class ForgeEffectQuery : Resource
 {
 	/// <summary>

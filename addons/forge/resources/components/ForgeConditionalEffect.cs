@@ -10,6 +10,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://dxhjrdliy0b20")]
 public partial class ForgeConditionalEffect : Resource
 {
 	[Export]

@@ -10,6 +10,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// An ability granted to an entity, as GDScript holds it.
 /// </summary>
 [GlobalClass]
+[Icon("uid://l04b8et2244r")]
 public partial class ForgeAbilityHandle : RefCounted
 {
 	public bool IsActive => Handle.IsActive;

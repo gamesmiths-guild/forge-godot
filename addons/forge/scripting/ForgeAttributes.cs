@@ -11,6 +11,7 @@ namespace Gamesmiths.Forge.Godot.Scripting;
 /// <c>"Health"</c>, in any case.
 /// </summary>
 [GlobalClass]
+[Icon("uid://c78cte75gqea0")]
 public partial class ForgeAttributes : RefCounted
 {
 	internal DefinedAttributeSet AttributeSet { get; init; } = null!;

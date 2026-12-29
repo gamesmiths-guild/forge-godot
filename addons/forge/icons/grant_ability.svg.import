@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcx7anhepqfmd"
-path="res://.godot/imported/Component.svg-24c843a11e5d49c1760fb4d44ede1d06.ctex"
+uid="uid://d1f87j4uy7kw"
+path="res://.godot/imported/grant_ability.svg-1efa878b8b8f48605cbd1ad0bebe5850.ctex"
 metadata={
 "has_editor_variant": true,
 "vram_texture": false
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://addons/forge/icons/Component.svg"
-dest_files=["res://.godot/imported/Component.svg-24c843a11e5d49c1760fb4d44ede1d06.ctex"]
+source_file="res://addons/forge/icons/grant_ability.svg"
+dest_files=["res://.godot/imported/grant_ability.svg-1efa878b8b8f48605cbd1ad0bebe5850.ctex"]
 
 [params]
 
@@ -44,4 +44,4 @@ process/size_limit=0
 detect_3d/compress_to=1
 svg/scale=1.0
 editor/scale_with_editor_scale=true
-editor/convert_colors_with_editor_theme=false
+editor/convert_colors_with_editor_theme=true

@@ -8,6 +8,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Components;
 
 [Tool]
 [GlobalClass]
+[Icon("uid://gprol6jde6ul")]
 public partial class StackThreshold : ForgeEffectComponent
 {
 	[Export(PropertyHint.Range, "2,10,1,or_greater")]

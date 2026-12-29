@@ -21,6 +21,7 @@ namespace Gamesmiths.Forge.Godot.Resources.Statescript;
 /// </remarks>
 [Tool]
 [GlobalClass]
+[Icon("uid://8b1i71gcgmxa")]
 public partial class ForgeStatescriptEnum : Resource
 {
 	/// <summary>
