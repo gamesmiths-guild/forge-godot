@@ -1354,7 +1354,7 @@ public class ForgeNetworkSessionTests
 			.Should().BeFalse();
 	}
 
-	// A level history lets go of it too, since it was never there.
+	// A level history doesn't keep it, since it was never there.
 	[TestCase(false)]
 	[TestCase(true)]
 	[RequireGodotRuntime]
@@ -1555,7 +1555,7 @@ public class ForgeNetworkSessionTests
 	}
 
 	// A graph frees what it shows later for one who has fallen, as the server's has by the tick of the press. The
-	// client hears of it once it has freed the scene, or a level history holds it in limbo.
+	// client hears of it once it has freed the scene, which a level history doesn't keep either.
 	[TestCase(false)]
 	[TestCase(true)]
 	[RequireGodotRuntime]
@@ -1587,8 +1587,9 @@ public class ForgeNetworkSessionTests
 		long corrections = pair.Client.Corrections;
 
 		await Press("skill_1", () => Bodies(player).Count > 0);
-		await Pair.RunUntil(() => Bodies(player).Count == 0, frames: 60);
-		Bodies(player).Should().BeEmpty("the graph freed it");
+		Node3D shown = Bodies(player).Single();
+		await Pair.RunUntil(() => !GodotObject.IsInstanceValid(shown), frames: 60);
+		GodotObject.IsInstanceValid(shown).Should().BeFalse("the graph freed it");
 		Apply(served, Fallen);
 		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
 		await Pair.RunUntil(() => false, frames: 30);

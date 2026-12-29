@@ -487,7 +487,7 @@ public partial class ForgeWorldHistory : Node
 		if (entity.WorldHistory is null)
 		{
 			// One a session seeded rolls as on every machine.
-			if (!entity.IsNodeReady() && entity.SpawnSeed is null)
+			if (!entity.IsNodeReady() && entity.SpawnSeed is null && !entity.IsCosmetic)
 			{
 				SeedSpawn(entity);
 			}
@@ -539,6 +539,7 @@ public partial class ForgeWorldHistory : Node
 		if (entity.WorldHistory is not null
 			|| entity.IsPredicted
 			|| entity.IsMirror
+			|| entity.IsCosmetic
 			|| _root?.IsAncestorOf(entity) != true
 			|| LimboNode(entity).IsQueuedForDeletion())
 		{
