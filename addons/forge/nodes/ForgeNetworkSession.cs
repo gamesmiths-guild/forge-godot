@@ -7,6 +7,7 @@ using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Core;
+using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Scripting;
@@ -100,6 +101,8 @@ public partial class ForgeNetworkSession : Node
 	private readonly Dictionary<IForgeEntity, LimboState> _limbo = [];
 	private readonly Dictionary<string, EffectContextCodec> _effectContexts = [];
 	private readonly Dictionary<string, Type> _effectContextTypes = [];
+	private readonly Dictionary<string, ActivationDataCodec> _activationData = [];
+	private readonly Dictionary<string, Type> _activationDataTypes = [];
 	private readonly List<Tag> _queuedInputEvents = [];
 	private readonly ReplicationHost _host;
 	private readonly ClockDilation _dilation = new();
@@ -193,10 +196,10 @@ public partial class ForgeNetworkSession : Node
 	public ForgeNetworkManifest? Manifest { get; set; }
 
 	/// <summary>
-	/// Gets or sets a value indicating whether gets or sets whether the context data GDScript applies effects with
-	/// travels to clients, as C# data does once it's registered with <see cref="RegisterEffectContext"/>. Set it alike
-	/// on both ends. Data of the same types that C# applies travels too. A type C# registers itself keeps its own
-	/// registration.
+	/// Gets or sets a value indicating whether the data GDScript applies effects and activates abilities with travels
+	/// to clients, as C# data does once it's registered with <see cref="RegisterEffectContext"/> or
+	/// <see cref="RegisterActivationData"/>. Set it alike on both ends. Data of the same types from C# travels too. A
+	/// type C# registers itself keeps its own registration.
 	/// </summary>
 	[Export]
 	public bool ReplicateScriptContextData { get; set; }
@@ -513,6 +516,39 @@ public partial class ForgeNetworkSession : Node
 
 		_effectContexts[key] = EffectContextCodec.For(write, read);
 		_effectContextTypes[key] = typeof(TData);
+	}
+
+	/// <summary>
+	/// Says how the data of a type that abilities are activated with travels, so a run the server starts for a player's
+	/// entity reaches that player's client with it. Both ends register the same ones, before hosting or joining. A
+	/// client with other keys is refused, and only the keys are compared. <see cref="AimActivationData"/> and
+	/// <see cref="AimActivationData2D"/> travel without it, unless they're registered here.
+	/// </summary>
+	/// <typeparam name="TData">The type abilities are activated with.</typeparam>
+	/// <param name="key">What it's known by on both ends. Keys starting with <c>forge.</c> are the plugin's
+	/// own.</param>
+	/// <param name="write">Writes the data.</param>
+	/// <param name="read">Reads the data, following the same sequence of calls as <paramref name="write"/>.</param>
+	/// <exception cref="ArgumentException">Thrown when <paramref name="key"/> starts with the plugin's reserved
+	/// prefix.</exception>
+	public void RegisterActivationData<TData>(string key, Action<BitWriter, TData> write, Func<BitReader, TData> read)
+	{
+		if (key.StartsWith("forge.", StringComparison.Ordinal))
+		{
+			throw new ArgumentException(
+				$"Forge: the activation data key '{key}' can't start with 'forge.', which is the plugin's own.",
+				nameof(key));
+		}
+
+		if (Session is not null)
+		{
+			GD.PushWarning(
+				$"Forge: {Name} is in a session already, so the activation data '{key}' only counts from the next " +
+				"one. Register it before hosting or joining.");
+		}
+
+		_activationData[key] = ActivationDataCodec.For(write, read);
+		_activationDataTypes[key] = typeof(TData);
 	}
 
 	/// <summary>
@@ -1264,19 +1300,34 @@ public partial class ForgeNetworkSession : Node
 		}
 
 		Dictionary<string, EffectContextCodec> effectContexts = new(_effectContexts);
+		Dictionary<string, ActivationDataCodec> activationData = new(_activationData);
+
+		foreach ((string key, Type type, ActivationDataCodec codec) in AimDataCodecs.All)
+		{
+			if (!_activationDataTypes.ContainsValue(type))
+			{
+				activationData.Add(key, codec);
+			}
+		}
 
 		if (ReplicateScriptContextData)
 		{
-			foreach ((string key, Type type, EffectContextCodec codec) in ScriptContextCodecs.All)
+			foreach ((string key, Type type, EffectContextCodec context, ActivationDataCodec activation)
+				in ScriptContextCodecs.All)
 			{
 				if (!_effectContextTypes.ContainsValue(type))
 				{
-					effectContexts.Add(key, codec);
+					effectContexts.Add(key, context);
+				}
+
+				if (!_activationDataTypes.ContainsValue(type))
+				{
+					activationData.Add(key, activation);
 				}
 			}
 		}
 
-		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(effectContexts);
+		return (manifest ?? new ForgeNetworkManifest()).BuildRegistry(effectContexts, activationData);
 	}
 
 	private int SceneIndexOf(Node? root)

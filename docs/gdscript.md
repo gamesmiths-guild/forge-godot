@@ -427,6 +427,8 @@ A scripted ability isn't copied to mirrors the way a [Statescript graph](network
 
 **Effect context data.** The context data an effect was applied with stays on the server unless it's [registered](networking.md#effects-on-a-client), which is all a GDScript execution needs. For clients' copies of the effects to hold it too, turn on **Replicate Script Context Data** on the `ForgeNetworkSession`, on both ends. It covers what `ApplyTo` applies: the simple types it applies as C# types, and anything else in a `Variant`, which travels as Godot serializes it, without objects. Data of those types that C# applies travels too, so check that none of it is meant for the server alone. A type C# registers with `RegisterEffectContext` keeps that registration.
 
+**Activation data.** The same option covers the data a script activates an ability with, through `TryActivate` or the payload of a `RaiseEvent` that triggers it. When the server starts a run that way for a player's entity, the player's client takes the run in with its data if the ability is [predicted](#prediction-and-rewind). With the option off, it starts there with none. A type C# registers with [`RegisterActivationData`](networking.md#its-own-player) keeps that registration.
+
 **Input events.** A discrete choice that isn't an input action, such as a menu pick or an emote, triggers abilities as an [input event](networking.md#what-a-client-sends). List the tags players may raise under **Input Event Tags** on the `ForgeNetworkSession`, on both ends, then raise one from a script:
 
 ```gdscript

@@ -14,6 +14,7 @@ using Gamesmiths.Forge.Godot.Core.Shots;
 using Gamesmiths.Forge.Godot.Core.Statescript.Nodes;
 using Gamesmiths.Forge.Godot.Core.Statescript.Nodes.Action;
 using Gamesmiths.Forge.Godot.Core.Statescript.Nodes.State;
+using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
@@ -932,6 +933,48 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task Activation_data_reaches_the_player_s_client_by_the_codec_both_ends_registered()
+	{
+		object? received = await DataOfARunTheServerStarts(
+			x => x.TryActivate(7, out _),
+			x => x.RegisterActivationData(
+				"count",
+				static (writer, value) => writer.WriteVarInt(value),
+				static reader => (int)reader.ReadVarInt()));
+
+		received.Should().Be(7);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task The_aim_an_ability_is_activated_with_reaches_the_player_s_client()
+	{
+		var aim = new AimActivationData(new Vector3(1, 2, 3), Vector3.Forward, new Vector3(4, 5, 6));
+		var aim2D = new AimActivationData2D(new Vector2(1, 2), Vector2.Up, new Vector2(3, 4));
+
+		(await DataOfARunTheServerStarts(x => x.TryActivate(aim, out _))).Should().Be(aim);
+		(await DataOfARunTheServerStarts(x => x.TryActivate(aim2D, out _))).Should().Be(aim2D);
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task Activation_data_from_gdscript_reaches_the_player_s_client_when_both_ends_replicate_it()
+	{
+		object? amount = await DataOfARunTheServerStarts(
+			x => new ForgeAbilityHandle { Handle = x }.TryActivate(null, 2.5),
+			x => x.ReplicateScriptContextData = true);
+		object? data = await DataOfARunTheServerStarts(
+			x => new ForgeAbilityHandle { Handle = x }.TryActivate(
+				null,
+				new global::Godot.Collections.Dictionary { ["kind"] = "fire" }),
+			x => x.ReplicateScriptContextData = true);
+
+		amount.Should().Be(2.5f);
+		((Variant)data!).AsGodotDictionary()["kind"].AsString().Should().Be("fire");
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task An_input_event_a_client_raises_reaches_its_player_on_both_ends_when_it_s_allowed()
 	{
 		using var pair = new Pair(SceneManifest(Body), SceneManifest(Body), withPlayer: false);
@@ -1638,6 +1681,29 @@ public class ForgeNetworkSessionTests
 	private static ForgeEntity? Mirrored(Pair pair, ForgeEntity entity)
 	{
 		return pair.Client.Session?.Mirror?.Find(entity.NetworkId) as ForgeEntity;
+	}
+
+	// What a run the server starts for the client's player is activated with on the client.
+	private static async Task<object?> DataOfARunTheServerStarts(
+		Action<AbilityHandle> activate,
+		Action<ForgeNetworkSession>? setUp = null)
+	{
+		var behavior = new RecordingDataBehavior();
+		var ability = new ForgeAbilityData { Name = "Recorded", AbilityBehavior = behavior };
+		ability.TakeOverPath("res://tests/recorded_for_the_test.tres");
+		ForgeNetworkManifest manifest = SceneManifest(Body);
+		manifest.Abilities.Add(ability.ResourcePath);
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		setUp?.Invoke(pair.Server);
+		setUp?.Invoke(pair.Client);
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, static _ => { });
+
+		activate(served.Abilities.GrantAbilityPermanently(ability.GetAbilityData(), 1, LevelComparison.None, served));
+		await Pair.RunUntil(() => behavior.Received.ContainsKey(player), frames: 300);
+
+		behavior.Received.Should().ContainKeys(served, player);
+		return behavior.Received[player];
 	}
 
 	private static string[] EffectNames(ForgeEntity entity)
