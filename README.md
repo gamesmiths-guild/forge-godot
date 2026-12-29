@@ -121,7 +121,7 @@ The samples use their own tag source. Add it once from the **Tags** dock with **
 
 ## Project status
 
-Forge for Godot is **feature complete**: everything planned for it is in, multiplayer and GDScript included. Version 1.0 comes once it has proved stable in a game project, and until then the API may still change between releases.
+Forge for Godot brings Forge's systems to the editor, multiplayer and GDScript included, and it keeps growing. Version 1.0 comes once it has proved stable in a game project, and until then the API may still change between releases.
 
 **Available:** attributes, effects, tags, abilities, events, cues, Statescript with its editor and Godot node library, the GDScript API, attribute set definitions, effect areas, casts and projectiles, the cue handler library, the tags editor, input actions, world rewind and replays, and networking with replication, prediction, predicted spawns, lag compensation, shots and hitboxes.
 

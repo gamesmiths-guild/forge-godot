@@ -6,7 +6,7 @@ Pull requests are welcome, from typo fixes to bug fixes and features.
 
 - **A bug:** [open an issue](https://github.com/gamesmiths-guild/forge-godot/issues/new/choose), or send the fix right away if it's small.
 - **A vulnerability:** report it privately, as [SECURITY.md](SECURITY.md) explains.
-- **A feature, or a change in how something works:** start a [discussion](https://github.com/gamesmiths-guild/forge-godot/discussions) first. Every feature planned for the plugin is in, so a new one needs a good reason, and it's better to agree on it before you write it.
+- **A feature, or a change in how something works:** start a [discussion](https://github.com/gamesmiths-guild/forge-godot/discussions) first. It's better to agree on it before you write it.
 - **How attributes, effects, abilities, tags, Statescript or networking behave:** that's the [core library](https://github.com/gamesmiths-guild/forge), which has its own [contributing guide](https://github.com/gamesmiths-guild/forge/blob/main/CONTRIBUTING.md). This repository holds what brings it to Godot: nodes, resources, editors, the GDScript API and samples.
 
 ## Setting up

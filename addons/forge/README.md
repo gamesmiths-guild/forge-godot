@@ -22,7 +22,7 @@ This plugin enables you to:
 - **Effects System**: Comprehensive effect application and management, including stacking, periodic, instant, and infinite effects.
 - **Attributes System**: Attribute management, supporting sets, modifiers, and configuration.
 - **Tags System**: Full hierarchical tag system with Godot editor integration.
-- **Abilities System**: Feature-complete ability system, supporting grant/removal, custom behaviors, triggers, cooldowns, and costs.
+- **Abilities System**: Ability system, supporting grant/removal, custom behaviors, triggers, cooldowns, and costs.
 - **Events System**: Gameplay event bus supporting event-driven logic, subscriptions, and triggers.
 - **Cues System**: Visual/audio feedback layer; decouples presentation from game logic.
 - **Statescript**: Visual state-based scripting system for implementing ability behaviors with a built-in graph editor.
