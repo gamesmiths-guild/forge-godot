@@ -1356,6 +1356,26 @@ public class ForgeNetworkSessionTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_correction_sends_an_entity_only_this_machine_shows_to_the_limbo_of_the_levels_history()
+	{
+		ForgeNetworkManifest manifest = EffectsManifest();
+		using var pair = new Pair(manifest, manifest, withPlayer: false);
+		pair.ClientBranch.AddChild(new ForgeWorldHistory());
+		await pair.Connect();
+		(ForgeEntity served, ForgeEntity player) =
+			await JoinShooter(pair, Cosmetic(isEntity: true), blockedBy: "state.fallen");
+
+		Apply(served, Fallen);
+		await Press("skill_1", () => Bodies(player).Count > 0);
+		Node3D shown = Bodies(player).Single();
+		await Pair.RunUntil(() => !GodotObject.IsInstanceValid(shown) || !shown.Visible, frames: 300);
+
+		GodotObject.IsInstanceValid(shown).Should().BeTrue("the history can still go back to when it was there");
+		shown.IsQueuedForDeletion().Should().BeFalse();
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_correction_frees_what_only_this_machine_shows_that_no_tick_it_runs_again_makes()
 	{
 		ForgeNetworkManifest manifest = EffectsManifest();
@@ -1467,18 +1487,23 @@ public class ForgeNetworkSessionTests
 		Bodies(player).Should().OnlyContain(x => !x.HasMeta("other"));
 	}
 
-	// Two timers run the same node. For one who has fallen the first never ends, and the second ends a little later.
-	[TestCase]
+	// Two timers run the same node. For one who has fallen one never ends, and the other ends a little later: the
+	// second, with the first's scene gone, or the first, nearer to the tick the second ended in, which is still to run.
+	[TestCase(60, 0.12, false)]
+	[TestCase(0.08, 60, true)]
 	[RequireGodotRuntime]
-	public async Task A_correction_keeps_what_only_this_machine_shows_that_the_nearest_tick_made()
+	public async Task A_correction_keeps_what_only_this_machine_shows_that_the_nearest_tick_run_again_made(
+		double firstWhenFallen,
+		double secondWhenFallen,
+		bool keepsFirst)
 	{
 		var graph = new ForgeGraph();
 		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic());
 		var show = new InstantiateScene3DNode(InstantiateParentMode.Entity, passOwnership: false);
 		show.BindInput(InstantiateSceneNodeBase.SceneInput, "scene");
 		graph.AddNode(show);
-		After(graph, "first", graph.EntryNode.OutputPorts[EntryNode.OutputPort], show, 0.05, whenFallen: 60);
-		After(graph, "second", graph.EntryNode.OutputPorts[EntryNode.OutputPort], show, 0.1, whenFallen: 0.12);
+		After(graph, "first", graph.EntryNode.OutputPorts[EntryNode.OutputPort], show, 0.05, firstWhenFallen);
+		After(graph, "second", graph.EntryNode.OutputPorts[EntryNode.OutputPort], show, 0.1, secondWhenFallen);
 		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(graph);
 		using var pair = new Pair(manifest, manifest, withPlayer: false);
 		await pair.Connect();
@@ -1486,18 +1511,23 @@ public class ForgeNetworkSessionTests
 		long corrections = pair.Client.Corrections;
 
 		await Press("skill_1", () => Bodies(player).Count > 0);
-		Bodies(player).Single().Free();
-		await Pair.RunUntil(() => Bodies(player).Count > 0, frames: 60);
-		List<Node3D> second = Bodies(player);
+		Node3D first = Bodies(player).Single();
+		await Pair.RunUntil(() => Bodies(player).Count > 1, frames: 60);
+		Node3D second = Bodies(player).Except([first]).Single();
+
+		if (!keepsFirst)
+		{
+			first.Free();
+		}
+
 		long longer = pair.Client.Clock.Tick + 2;
 		await Pair.RunUntil(() => pair.Client.Clock.Tick >= longer, frames: 60);
 		Apply(served, Fallen);
 		await Pair.RunUntil(() => pair.Client.Corrections > corrections, frames: 300);
 		await Pair.RunUntil(() => false, frames: 30);
 
-		second.Should().ContainSingle();
 		pair.Client.Corrections.Should().BeGreaterThan(corrections);
-		Bodies(player).Should().Equal(second);
+		Bodies(player).Should().Equal(keepsFirst ? first : second);
 	}
 
 	// The scene lives longer for one who has fallen, as the server's has by the tick of the press. The client hears of
@@ -1536,13 +1566,15 @@ public class ForgeNetworkSessionTests
 	}
 
 	// A graph frees what it shows later for one who has fallen, as the server's has by the tick of the press. The
-	// client hears of it once it has freed the scene.
-	[TestCase]
+	// client hears of it once it has freed the scene, or a level history holds it in limbo.
+	[TestCase(false)]
+	[TestCase(true)]
 	[RequireGodotRuntime]
-	public async Task A_correction_makes_again_what_only_this_machine_shows_that_its_graph_freed_too_early()
+	public async Task A_correction_makes_again_what_only_this_machine_shows_that_its_graph_freed_too_early(
+		bool hasHistory)
 	{
 		var graph = new ForgeGraph();
-		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic());
+		graph.VariableDefinitions.DefineObjectVariable("scene", Cosmetic(isEntity: hasHistory));
 		graph.VariableDefinitions.DefineObjectVariable<Node?>("instance", null);
 		var show = new InstantiateScene3DNode(InstantiateParentMode.Entity, passOwnership: false);
 		show.BindInput(InstantiateSceneNodeBase.SceneInput, "scene");
@@ -1555,6 +1587,12 @@ public class ForgeNetworkSessionTests
 		After(graph, "shown for", show.OutputPorts[ActionNode.OutputPort], free, 0.05, whenFallen: 60);
 		(ForgeNetworkManifest manifest, ForgeAbilityData ability) = Showing(graph);
 		using var pair = new Pair(manifest, manifest, withPlayer: false);
+
+		if (hasHistory)
+		{
+			pair.ClientBranch.AddChild(new ForgeWorldHistory());
+		}
+
 		await pair.Connect();
 		(ForgeEntity served, ForgeEntity player) = await JoinPlayer(pair, x => Grant(x, ability));
 		long corrections = pair.Client.Corrections;
@@ -1835,9 +1873,16 @@ public class ForgeNetworkSessionTests
 	}
 
 	// A scene only this machine shows: a bare node, which nothing networks.
-	private static PackedScene Cosmetic(bool isOther = false)
+	private static PackedScene Cosmetic(bool isOther = false, bool isEntity = false)
 	{
 		var template = new Node3D { Name = "Shown" };
+
+		if (isEntity)
+		{
+			var entity = new ForgeEntity { Name = "Forge Entity" };
+			template.AddChild(entity);
+			entity.Owner = template;
+		}
 
 		if (isOther)
 		{
@@ -1850,10 +1895,13 @@ public class ForgeNetworkSessionTests
 		return scene;
 	}
 
-	// The instances the player's ability made under its body.
+	// The instances the player's ability made under its body, but for the ones in limbo.
 	private static List<Node3D> Bodies(ForgeEntity player)
 	{
-		return [.. player.GetParent().GetChildren().OfType<Node3D>().Where(x => x is not CollisionShape3D)];
+		return
+		[
+			.. player.GetParent().GetChildren().OfType<Node3D>().Where(x => x is not CollisionShape3D && x.Visible),
+		];
 	}
 
 	// Presses the action as a key would, through an input event the collector latches the press from.

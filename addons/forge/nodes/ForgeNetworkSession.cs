@@ -7,6 +7,7 @@ using Gamesmiths.Forge.Abilities;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects;
 using Gamesmiths.Forge.Godot.Core;
+using Gamesmiths.Forge.Godot.Core.Statescript.Nodes;
 using Gamesmiths.Forge.Godot.Core.Statescript.Providers;
 using Gamesmiths.Forge.Godot.Networking;
 using Gamesmiths.Forge.Godot.Resources;
@@ -1096,8 +1097,9 @@ public partial class ForgeNetworkSession : Node
 
 	// Finds what only this machine shows that the tick a correction runs again made for the spawn, of the same scene
 	// and under the same parent. The node can execute in another tick than the first time, as after a wind-up the
-	// correction makes longer, and then takes the one it made nearest to it in the ticks that run again. False when
-	// they make it only now, and null when what they made is gone already.
+	// correction makes longer, and then takes the nearest one of a tick that ran again without making it. A tick still
+	// to run may make its own again, so one of those comes last. False when they make it only now, and null when what
+	// they made is gone already.
 	internal bool TryFindCosmetic(SpawnKey spawn, PackedScene scene, Node parent, out Node? instance)
 	{
 		var key = new CosmeticKey(spawn, scene, parent);
@@ -1136,9 +1138,9 @@ public partial class ForgeNetworkSession : Node
 		instance = cosmetic.IsGone ? null : cosmetic.Instance;
 		return true;
 
-		(long Ticks, long Tick, int Sequence) Distance(SpawnKey made)
+		(bool IsStillToRun, long Ticks, int Sequence) Distance(SpawnKey made)
 		{
-			return (Math.Abs(made.Tick - spawn.Tick), made.Tick, made.Sequence);
+			return (made.Tick > spawn.Tick, Math.Abs(made.Tick - spawn.Tick), made.Sequence);
 		}
 	}
 
@@ -1648,8 +1650,7 @@ public partial class ForgeNetworkSession : Node
 
 			if (kept.Key.Spawn.Tick > from && !cosmetic.Found && !cosmetic.IsGone)
 			{
-				cosmetic.Instance.QueueFree();
-				_cosmetics.Remove(kept.Key);
+				SceneInstantiationUtilities.Free(cosmetic.Instance);
 			}
 
 			cosmetic.Found = false;

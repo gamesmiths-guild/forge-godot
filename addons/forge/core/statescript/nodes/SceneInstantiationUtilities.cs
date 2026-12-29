@@ -105,9 +105,10 @@ internal static class SceneInstantiationUtilities
 	/// <param name="node">The node to free.</param>
 	public static void Free(Node node)
 	{
+		ForgeNetworkSession.ForgetCosmetic(node);
+
 		if (!ForgeWorldHistory.TryDespawn(node) && !ForgeNetworkSession.TryDespawnPredicted(node))
 		{
-			ForgeNetworkSession.ForgetCosmetic(node);
 			node.QueueFree();
 		}
 	}
