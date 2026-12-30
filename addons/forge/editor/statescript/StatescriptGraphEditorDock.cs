@@ -51,14 +51,14 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	private EditorFileSystem? _fileSystem;
 	private Callable _filesystemChangedCallable;
 
+	// A reload brings these back only when Godot can store their type, which it can't for a bool[].
 	private string[]? _serializedTabPaths;
 	private int _serializedActiveTab = -1;
-	private bool[]? _serializedVariablesStates;
+	private GodotCollections.Array<bool>? _serializedVariablesStates;
 	private string?[]? _serializedSelectedVariables;
 	private Vector2[]? _serializedScrollOffsets;
 	private float[]? _serializedZooms;
-	private bool[]? _serializedUnsavedStates;
-	private bool _persistedVariablesPanelVisible = true;
+	private GodotCollections.Array<bool>? _serializedUnsavedStates;
 	private bool _sharedVariableHighlightSubscribed;
 	private bool _uiSignalsConnected;
 	private bool _pendingRestoreTabs;
@@ -148,9 +148,8 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 	{
 		_serializedTabPaths = GetOpenResourcePaths();
 		_serializedActiveTab = GetActiveTabIndex();
-		_serializedVariablesStates = GetVariablesPanelStates();
+		_serializedVariablesStates = [.. GetVariablesPanelStates()];
 		_serializedSelectedVariables = GetSelectedVariableStates();
-		_persistedVariablesPanelVisible = _variablePanel?.Visible ?? _persistedVariablesPanelVisible;
 
 		SyncVisualNodePositionsToGraph();
 		SyncConnectionsToCurrentGraph();
@@ -242,7 +241,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		var tab = new GraphTab(graph)
 		{
-			VariablesPanelOpen = _variablePanel?.Visible ?? false,
+			VariablesPanelOpen = _openTabs.Count == 0 || _variablePanel?.Visible == true,
 		};
 
 		TrackChanges(tab);
@@ -463,7 +462,6 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		if (restoredActiveIndex >= 0)
 		{
-			_openTabs[restoredActiveIndex].VariablesPanelOpen = _persistedVariablesPanelVisible;
 			SetCurrentTabWithoutLoading(restoredActiveIndex);
 			LoadGraphIntoEditor(_openTabs[restoredActiveIndex].GraphResource);
 			ApplyVariablesPanelState(restoredActiveIndex);
@@ -726,11 +724,11 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		string[] paths = _serializedTabPaths;
 		int activeTab = _serializedActiveTab;
-		bool[]? varStates = _serializedVariablesStates;
+		GodotCollections.Array<bool>? varStates = _serializedVariablesStates;
 		string?[]? selectedVariables = _serializedSelectedVariables;
 		Vector2[]? scrollOffsets = _serializedScrollOffsets;
 		float[]? zooms = _serializedZooms;
-		bool[]? unsavedStates = _serializedUnsavedStates;
+		GodotCollections.Array<bool>? unsavedStates = _serializedUnsavedStates;
 
 		_serializedTabPaths = null;
 		_serializedActiveTab = -1;
@@ -779,7 +777,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 			var tab = new GraphTab(graph);
 			TrackChanges(tab);
 
-			if (varStates is not null && i < varStates.Length)
+			if (varStates is not null && i < varStates.Count)
 			{
 				tab.VariablesPanelOpen = varStates[i];
 			}
@@ -791,7 +789,7 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 			// The graphs survive the reload in memory, edits included. Without a saved state a tab counts as unsaved,
 			// so no edit is lost; with one, a graph that was only looked at is not rewritten in the editor's format.
-			tab.Unsaved = unsavedStates is null || i >= unsavedStates.Length || unsavedStates[i];
+			tab.Unsaved = unsavedStates is null || i >= unsavedStates.Count || unsavedStates[i];
 
 			if (i == activeTab)
 			{
@@ -806,7 +804,6 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		if (restoredActiveTab >= 0)
 		{
-			_openTabs[restoredActiveTab].VariablesPanelOpen = _persistedVariablesPanelVisible;
 			SetCurrentTabWithoutLoading(restoredActiveTab);
 			LoadGraphIntoEditor(_openTabs[restoredActiveTab].GraphResource);
 			ApplyVariablesPanelState(restoredActiveTab);
@@ -1509,7 +1506,6 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 		if (current >= 0 && current < _openTabs.Count)
 		{
 			_openTabs[current].VariablesPanelOpen = pressed;
-			_persistedVariablesPanelVisible = pressed;
 
 			if (!pressed)
 			{
@@ -1750,12 +1746,6 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		bool shouldShow = _openTabs[tabIndex].VariablesPanelOpen;
 
-		if ((_tabBar?.CurrentTab ?? -1) == tabIndex)
-		{
-			shouldShow = _persistedVariablesPanelVisible;
-			_openTabs[tabIndex].VariablesPanelOpen = shouldShow;
-		}
-
 		_variablePanel.Visible = shouldShow;
 		_variablesToggleButton.SetPressedNoSignal(shouldShow);
 
@@ -1785,7 +1775,6 @@ public partial class StatescriptGraphEditorDock : EditorDock, ISerializationList
 
 		_openTabs[current].VariablesPanelOpen = _variablePanel.Visible;
 		_openTabs[current].SelectedVariableName = _variablePanel.GetSelectedVariableName();
-		_persistedVariablesPanelVisible = _variablePanel.Visible;
 	}
 
 	private GraphTab[] GetPersistedTabs()
