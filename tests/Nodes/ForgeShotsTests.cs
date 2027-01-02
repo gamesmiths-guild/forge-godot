@@ -10,6 +10,7 @@ using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Core.Shots;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
+using Gamesmiths.Forge.Godot.Tests.Helpers;
 using Gamesmiths.Forge.Shots;
 using GdUnit4;
 using Godot;
@@ -578,6 +579,68 @@ public class ForgeShotsTests
 			push.X.Should().BePositive("away from the blast");
 			pushed.Pushes.Should().Equal(new NumericsVector3(push.X, push.Y, 0));
 			mirrored.Pushes.Should().BeEmpty("the server's push arrives with the body");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_blast_pushes_an_entity_that_is_its_own_body()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity3D(world, Vector3.Zero);
+			var pushed = new PushedMover();
+			var target = new TestEntity3D { Mover = pushed, Position = new Vector3(2, 0, 0) };
+			var collider = new StaticBody3D { CollisionLayer = WorldLayer };
+			collider.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Vector3.One } });
+			target.AddChild(collider);
+			world.AddChild(target);
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			ForgeSplashData blast = Splash(radius: 5);
+			blast.Effects = [];
+			blast.Knockback = 12;
+			ForgeShots3D.Splash(shooter, Vector3.Zero, blast);
+
+			pushed.Pushes.Should().ContainSingle().Which.X.Should().BePositive("away from the blast");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task In_2D_a_blast_pushes_an_entity_that_is_its_own_body()
+	{
+		var world = new Node2D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity2D(world, Vector2.Zero);
+			var pushed = new PushedMover();
+			var target = new TestEntity2D { Mover = pushed, Position = new Vector2(50, 0) };
+			var collider = new StaticBody2D { CollisionLayer = WorldLayer };
+			collider.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(20, 20) } });
+			target.AddChild(collider);
+			world.AddChild(target);
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			ForgeSplashData blast = Splash(radius: 100);
+			blast.Effects = [];
+			blast.Knockback = 200;
+			ForgeShots2D.Splash(shooter, Vector2.Zero, blast);
+
+			pushed.Pushes.Should().ContainSingle().Which.X.Should().BePositive("away from the blast");
 		}
 		finally
 		{

@@ -28,4 +28,6 @@ internal sealed partial class TestEntity3D : Node3D, IForgeEntity
 	public EventManager Events => null!;
 
 	public Variables SharedVariables => null!;
+
+	public IEntityMover? Mover { get; init; }
 }

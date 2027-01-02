@@ -257,7 +257,9 @@ public static class ForgeShots2D
 
 				ShotCommon.Apply(data.Effects, entity, instigator, effectScale);
 
-				if (data.Knockback > 0 && entity is ForgeEntity { IsMirror: false, Mover: IKnockbackReceiver receiver })
+				if (data.Knockback > 0
+					&& entity.Mover is IKnockbackReceiver receiver
+					&& entity is not ForgeEntity { IsMirror: true })
 				{
 					receiver.Knockback(new NumericsVector3(push.X, push.Y, 0f));
 				}
