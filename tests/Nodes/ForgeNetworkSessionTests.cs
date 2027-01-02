@@ -46,6 +46,7 @@ namespace Gamesmiths.Forge.Godot.Tests.Nodes;
 /// on both ends.
 /// </summary>
 [TestSuite]
+[RequireGodotRuntime]
 public class ForgeNetworkSessionTests
 {
 	private const string Burning = "res://forge_samples/demos/04_rewind/effects/burning.tres";
@@ -69,9 +70,22 @@ public class ForgeNetworkSessionTests
 	// process frame can hold, since ENet only moves packets between process frames.
 	private const long Lead = 12;
 
+	// Godot aborts when its cache hands out a resource whose C# wrapper was collected but not yet finalized
+	// (godotengine/godot#83762). These tests load the same few files over and over, so they stay alive for the run.
+	private static readonly List<Resource> _held = [];
+
 	private static Window Root => ((SceneTree)Engine.GetMainLoop()).Root;
 
 	private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
+
+	[Before]
+	public void Detach_this_machine_s_devices_and_hold_what_the_tests_load()
+	{
+		TestInput.DetachDevices();
+
+		string[] paths = [Burning, Fallen, OwnerOnlyCooldown, ServerOnlyGrants, Body, Ball, HideAbility];
+		_held.AddRange(paths.Select(path => ResourceLoader.Load(path)));
+	}
 
 	[TestCase]
 	[RequireGodotRuntime]

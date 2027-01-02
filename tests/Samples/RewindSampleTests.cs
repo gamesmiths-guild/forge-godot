@@ -10,6 +10,7 @@ using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Example;
 using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Nodes;
+using Gamesmiths.Forge.Godot.Tests.Helpers;
 using Gamesmiths.Forge.Tags;
 using GdUnit4;
 using Godot;
@@ -36,6 +37,12 @@ public class RewindSampleTests
 	private static Window Root => ((SceneTree)Engine.GetMainLoop()).Root;
 
 	private static double Step => 1.0 / Engine.PhysicsTicksPerSecond;
+
+	[Before]
+	public void Detach_this_machine_s_devices()
+	{
+		TestInput.DetachDevices();
+	}
 
 	[TestCase(Timeout = 120000)]
 	[RequireGodotRuntime]

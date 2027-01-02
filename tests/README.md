@@ -64,4 +64,6 @@ Editor context is **not** available under `[RequireGodotRuntime]`: `EditorInterf
 
 Same as the core Forge suite: `// Copyright © Gamesmiths Guild.` header, tabs, file-scoped namespaces, `<Subject>Tests` class names, `Snake_case_method_names`, and FluentAssertions rather than gdUnit4's own assertions.
 
+A suite that plays a scene with a `ForgeInputCollector` calls `TestInput.DetachDevices()` in `[Before]`. Otherwise a gamepad someone is using on the machine walks the test's player.
+
 Suites that assert a property across a whole family of types use `[DataPoint]` over a reflection-driven source, so adding a resolver or node automatically adds its test cases.

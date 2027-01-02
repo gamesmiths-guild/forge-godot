@@ -12,6 +12,7 @@ using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Godot.Resources.Abilities;
+using Gamesmiths.Forge.Godot.Tests.Helpers;
 using Gamesmiths.Forge.Tags;
 using GdUnit4;
 using Godot;
@@ -56,6 +57,12 @@ public class ArenaSampleTests
 	private static Window Root => ((SceneTree)Engine.GetMainLoop()).Root;
 
 	private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
+
+	[Before]
+	public void Detach_this_machine_s_devices()
+	{
+		TestInput.DetachDevices();
+	}
 
 	[TestCase]
 	[RequireGodotRuntime]
