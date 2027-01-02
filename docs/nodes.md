@@ -244,6 +244,8 @@ It captures and restores the body for rollback: position, rotation, velocity and
 
 On the client that predicts the entity, a custom mover can also implement `ICorrectionReceiver` to ease what shows its body. After each correction the session calls its `EaseCorrection(moved)`, with where the body was shown before from where it is now, in global space: add it to what is left of the one before, show the body that far off, and bring that back to zero over a few frames.
 
+For blasts to push the body, a custom mover can also implement `IKnockbackReceiver`. A [blast](shots.md#blasts-and-knockback) calls its `Knockback(impulse)` with the velocity to add, in global space: add it to the velocity the mover captures, so it rolls back with the tick. A client's mirror is never pushed, since the server's push arrives with the body.
+
 **Usage:**
 
 ```text

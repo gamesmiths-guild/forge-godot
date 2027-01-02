@@ -11,9 +11,9 @@ namespace Gamesmiths.Forge.Godot.Resources;
 /// <remarks>
 /// <para>Each entity's scale is <see cref="Falloff"/> sampled at its distance over <see cref="Radius"/>, or falls
 /// linearly to <see cref="EdgeScale"/> without a curve. The effects get it as float context data, which a custom
-/// calculator or execution reads to scale its magnitude. The push goes to an entity whose body is moved by a
-/// <see cref="Nodes.ForgeCharacterMovement3D"/> or <see cref="Nodes.ForgeCharacterMovement2D"/>, away from the center.
-/// </para>
+/// calculator or execution reads to scale its magnitude. The push goes away from the center, to an entity whose body a
+/// <see cref="Nodes.ForgeCharacterMovement3D"/>, a <see cref="Nodes.ForgeCharacterMovement2D"/> or a custom
+/// <see cref="Core.IKnockbackReceiver"/> moves.</para>
 /// <para>On the server, a client's blast meets the other entities where that client was shown them, as its shots do.
 /// </para>
 /// </remarks>

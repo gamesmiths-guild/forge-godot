@@ -6,12 +6,14 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Gamesmiths.Forge.Core;
 using Gamesmiths.Forge.Effects.Duration;
+using Gamesmiths.Forge.Godot.Core;
 using Gamesmiths.Forge.Godot.Core.Shots;
 using Gamesmiths.Forge.Godot.Nodes;
 using Gamesmiths.Forge.Godot.Resources;
 using Gamesmiths.Forge.Shots;
 using GdUnit4;
 using Godot;
+using NumericsVector3 = System.Numerics.Vector3;
 
 namespace Gamesmiths.Forge.Godot.Tests.Nodes;
 
@@ -253,11 +255,11 @@ public class ForgeShotsTests
 			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
 
 			shooter.Random.BeginTick(7);
-			var first = new System.Numerics.Vector3[8];
+			var first = new NumericsVector3[8];
 			ForgeShots3D.Spread(shooter, Vector3.Forward, 5, first);
 
 			shooter.Random.BeginTick(7);
-			var second = new System.Numerics.Vector3[8];
+			var second = new NumericsVector3[8];
 			ForgeShots3D.Spread(shooter, Vector3.Forward, 5, second);
 
 			second.Should().Equal(first);
@@ -341,7 +343,7 @@ public class ForgeShotsTests
 			Live().Should().Be(1, "the visual shown again takes the first one's place");
 
 			// A flight that hit a wall in the tick it left is shown only after it ended.
-			shooter.Shots.End(flight.Id, FlightEnd.Impact, new System.Numerics.Vector3(0, 1, -0.1f)).Should().BeTrue();
+			shooter.Shots.End(flight.Id, FlightEnd.Impact, new NumericsVector3(0, 1, -0.1f)).Should().BeTrue();
 			shooter.Shots.TryGet(flight.Id, out ProjectileFlight ended).Should().BeTrue();
 
 			for (int i = 0; i < 3; i++)
@@ -464,7 +466,7 @@ public class ForgeShotsTests
 			ball.Shootable = true;
 			ball.Radius = 0.5f;
 
-			long tick = Core.ForgeManagers.Instance.Clock.Tick;
+			long tick = ForgeManagers.Instance.Clock.Tick;
 			EntitySimulation.BeginTick(stranger, tick - 5);
 			ForgeShots3D.Launch(stranger, ball, new Vector3(0, 1, -3), Vector3.Right);
 
@@ -515,6 +517,76 @@ public class ForgeShotsTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_blast_pushes_a_body_a_custom_mover_moves_and_leaves_a_mirror_to_the_server()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity3D(world, Vector3.Zero);
+			ForgeEntity target = AddEntity3D(world, new Vector3(2, 0, 0));
+			ForgeEntity mirror = AddEntity3D(world, new Vector3(-2, 0, 0));
+			var pushed = new PushedMover();
+			var mirrored = new PushedMover();
+			target.Mover = pushed;
+			mirror.Mover = mirrored;
+			mirror.IsMirror = true;
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			ForgeSplashData blast = Splash(radius: 5);
+			blast.Knockback = 12;
+			var hits = new List<SplashHit3D>();
+			ForgeShots3D.Splash(shooter, new Vector3(0, 1, 0), blast, hits);
+
+			Vector3 push = hits.Single(x => x.Entity == target).Knockback;
+			push.X.Should().BePositive("away from the blast");
+			pushed.Pushes.Should().Equal(new NumericsVector3(push.X, push.Y, push.Z));
+			mirrored.Pushes.Should().BeEmpty("the server's push arrives with the body");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task In_2D_a_blast_pushes_a_body_a_custom_mover_moves_and_leaves_a_mirror_to_the_server()
+	{
+		var world = new Node2D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity2D(world, Vector2.Zero);
+			ForgeEntity target = AddEntity2D(world, new Vector2(50, 0));
+			ForgeEntity mirror = AddEntity2D(world, new Vector2(-50, 0));
+			var pushed = new PushedMover();
+			var mirrored = new PushedMover();
+			target.Mover = pushed;
+			mirror.Mover = mirrored;
+			mirror.IsMirror = true;
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			ForgeSplashData blast = Splash(radius: 100);
+			blast.Knockback = 200;
+			var hits = new List<SplashHit2D>();
+			ForgeShots2D.Splash(shooter, Vector2.Zero, blast, hits);
+
+			Vector2 push = hits.Single(x => x.Entity == target).Knockback;
+			push.X.Should().BePositive("away from the blast");
+			pushed.Pushes.Should().Equal(new NumericsVector3(push.X, push.Y, 0));
+			mirrored.Pushes.Should().BeEmpty("the server's push arrives with the body");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_shot_that_hits_projectiles_ends_one_where_its_shooter_saw_it_and_blasts()
 	{
 		var world = new Node3D();
@@ -532,7 +604,7 @@ public class ForgeShotsTests
 			ball.StruckSplash = Splash(radius: 3);
 
 			// The entity's own tick, apart from the clock's, as a replay runs it.
-			long tick = Core.ForgeManagers.Instance.Clock.Tick + 500;
+			long tick = ForgeManagers.Instance.Clock.Tick + 500;
 			EntitySimulation.BeginTick(shooter, tick - 20);
 			ProjectileFlight flight = ForgeShots3D.Launch(shooter, ball, new Vector3(0, 1, 0), Vector3.Forward);
 
@@ -695,5 +767,31 @@ public class ForgeShotsTests
 	private static ForgeEffectData Hit()
 	{
 		return new ForgeEffectData { Name = "Hit", DurationType = DurationType.Infinite };
+	}
+
+	// A game's own movement, which notes the pushes it takes.
+	private sealed class PushedMover : IEntityMover, IKnockbackReceiver
+	{
+		public List<NumericsVector3> Pushes { get; } = [];
+
+		public void Move(double fixedDeltaTime)
+		{
+			// It stays where the test put it.
+		}
+
+		public BodyState CaptureState()
+		{
+			return default;
+		}
+
+		public void RestoreState(in BodyState state)
+		{
+			// It has nothing to put back.
+		}
+
+		public void Knockback(NumericsVector3 impulse)
+		{
+			Pushes.Add(impulse);
+		}
 	}
 }

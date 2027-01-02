@@ -257,9 +257,9 @@ public static class ForgeShots3D
 
 				ShotCommon.Apply(data.Effects, entity, instigator, effectScale);
 
-				if (data.Knockback > 0 && entity is ForgeEntity { Mover: ForgeCharacterMovement3D movement })
+				if (data.Knockback > 0 && entity is ForgeEntity { IsMirror: false, Mover: IKnockbackReceiver receiver })
 				{
-					movement.Knockback(push);
+					receiver.Knockback(new NumericsVector3(push.X, push.Y, push.Z));
 				}
 
 				hits?.Add(new SplashHit3D(entity, position, distance, effectScale, push));

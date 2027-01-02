@@ -13,8 +13,8 @@ namespace Gamesmiths.Forge.Godot.Core.Shots;
 /// <param name="Distance">How far its body's center was from the blast's.</param>
 /// <param name="Strength">The share of the blast's strength it got, which its effects get as float context data.
 /// </param>
-/// <param name="Knockback">The push the blast gave it, which its body takes as velocity if it has a character
-/// movement.</param>
+/// <param name="Knockback">The push the blast gave it, which its body takes as velocity if its mover is an
+/// <see cref="IKnockbackReceiver"/>, as the character movements are.</param>
 public readonly record struct SplashHit2D(
 	IForgeEntity Entity,
 	Vector2 Position,

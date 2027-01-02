@@ -55,7 +55,7 @@ public sealed class Rifle(ForgeHitscanData beam) : RollbackBehavior<RifleContext
 | `Launch` | Launches a lightweight projectile in the entity's current tick. |
 | `Splash` | Blasts from a point. |
 
-A `ShotHit3D` or `ShotHit2D` says where the shot hit, the collider and the entity, the [hitbox](#hitboxes) if it was one, the share of strength it had left times a hitbox's `Strength Scale` and the shot's [falloff](#falloff) (`Strength`), and the projectile if it hit one in flight. A `SplashHit3D` or `SplashHit2D` says how far the entity was, the strength it got and the push it gave it, which a body without a character movement doesn't take.
+A `ShotHit3D` or `ShotHit2D` says where the shot hit, the collider and the entity, the [hitbox](#hitboxes) if it was one, the share of strength it had left times a hitbox's `Strength Scale` and the shot's [falloff](#falloff) (`Strength`), and the projectile if it hit one in flight. A `SplashHit3D` or `SplashHit2D` says how far the entity was, the strength it got and the push it gave it, which only a body whose mover takes knockback gets.
 
 ## Showing a shot from code
 
@@ -109,7 +109,7 @@ Player (CharacterBody3D)
 
 ## Blasts and knockback
 
-A blast's push goes to an entity whose body a [`ForgeCharacterMovement3D` or 2D](nodes.md#forgecharactermovement2d--forgecharactermovement3d) moves, as a velocity added away from the center with a little lift. It's part of the body, so it rolls back with it: the shooter's own push, as a rocket jump's, is predicted with the rest of its player, and another player's arrives with the server's correction. With `Affects Instigator` on, the shooter takes `Instigator Scale` of the effects too. With `Blocked By Walls` on, a wall between the center and an entity shields it.
+A blast's push goes to an entity whose body a [`ForgeCharacterMovement3D` or 2D](nodes.md#forgecharactermovement2d--forgecharactermovement3d) moves, as a velocity added away from the center with a little lift. A custom mover takes it by implementing `IKnockbackReceiver`; without that, the blast only applies its effects. It's part of the body, so it rolls back with it: the shooter's own push, as a rocket jump's, is predicted with the rest of its player, and another player's arrives with the server's correction. With `Affects Instigator` on, the shooter takes `Instigator Scale` of the effects too. With `Blocked By Walls` on, a wall between the center and an entity shields it.
 
 For a rocket jump, give the movement a `Jump Speed` and turn on `Keep Air Speed`, so the push carries the body in the air rather than being slowed down there.
 
