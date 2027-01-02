@@ -73,6 +73,12 @@ public class ForgeNetworkSessionTests
 
 	private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
 
+	[Before]
+	public void Detach_this_machine_s_devices()
+	{
+		TestInput.DetachDevices();
+	}
+
 	[TestCase]
 	[RequireGodotRuntime]
 	public async Task A_client_joins_a_host_and_its_input_reaches_the_server()
