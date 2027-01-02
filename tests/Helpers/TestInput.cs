@@ -19,6 +19,7 @@ internal static class TestInput
 	{
 		foreach (StringName action in InputMap.GetActions())
 		{
+			Input.ActionRelease(action);
 			InputMap.ActionEraseEvents(action);
 		}
 	}
