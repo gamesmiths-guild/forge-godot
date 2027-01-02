@@ -531,6 +531,84 @@ public class ForgeShotsTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_projectile_that_falls_back_through_its_muzzle_doesn_t_hit_what_it_pierced_again()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity3D(world, new Vector3(20, 0, 0));
+			AddBox3D(world, Vector3.Zero, 4, CrateLayer);
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			ForgeProjectileData lob = Projectile(speed: 1);
+			lob.Gravity = new Vector3(0, -2, 0);
+			lob.CollisionMask = CrateLayer;
+			lob.PierceMask = CrateLayer;
+			lob.MaxPierces = 1;
+
+			EntitySimulation.BeginTick(shooter, 100);
+			ForgeShots3D.Launch(shooter, lob, new Vector3(0, 0.5f, 0), Vector3.Up);
+
+			for (long tick = 101; tick <= 170; tick++)
+			{
+				EntitySimulation.Tick(shooter, tick, Step);
+			}
+
+			ProjectileFlight flight = shooter.Shots.Flights.Single();
+			flight.PositionAt(1).Should().Be(flight.Origin, "it's back at its muzzle after a second");
+			flight.Pierces.Should().Be(1);
+			flight.IsFlying.Should().BeTrue("it had already pierced the crate it's in");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task In_2D_a_projectile_that_falls_back_through_its_muzzle_doesn_t_hit_what_it_pierced_again()
+	{
+		var world = new Node2D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity2D(world, new Vector2(500, 0));
+			var crate = new StaticBody2D { CollisionLayer = CrateLayer };
+			crate.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 50 } });
+			world.AddChild(crate);
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			ForgeProjectileData lob = Projectile(speed: 16);
+			lob.Gravity = new Vector3(0, 32, 0);
+			lob.CollisionMask = CrateLayer;
+			lob.PierceMask = CrateLayer;
+			lob.MaxPierces = 1;
+
+			EntitySimulation.BeginTick(shooter, 100);
+			ForgeShots2D.Launch(shooter, lob, Vector2.Zero, Vector2.Up);
+
+			for (long tick = 101; tick <= 170; tick++)
+			{
+				EntitySimulation.Tick(shooter, tick, Step);
+			}
+
+			ProjectileFlight flight = shooter.Shots.Flights.Single();
+			flight.PositionAt(1).Should().Be(flight.Origin, "it's back at its muzzle after a second");
+			flight.Pierces.Should().Be(1);
+			flight.IsFlying.Should().BeTrue("it had already pierced the crate it's in");
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_sphere_s_sweep_goes_on_from_its_center_past_what_it_pierced()
 	{
 		var world = new Node3D();

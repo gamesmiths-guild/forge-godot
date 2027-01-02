@@ -54,7 +54,7 @@ internal sealed class ShotHost2D(ForgeEntity entity) : IShotHost
 				motion,
 				reach,
 				data.Radius,
-				start == flight.Origin,
+				start == flight.Origin && flight.Pierces == 0,
 				data.CollisionMask,
 				data.Penetration,
 				ref pierces,
