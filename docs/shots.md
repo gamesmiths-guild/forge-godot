@@ -71,7 +71,7 @@ The Networked Arena sample in `forge_samples/demos/06_networked_arena/` fires ev
 
 ## Going through things
 
-A ray, and a projectile, stops at the first collider in its collision mask it may not go through. Two settings let it through:
+A ray, and a projectile, stops at the first collider in its collision mask it may not go through. That includes one it starts in, or that a projectile with a radius already touches as it's launched: it hits it where it starts, with a normal of zero. Two settings let it through:
 
 - **Pierce Mask.** It goes through colliders on these layers, keeping `Pierce Scale` of its strength each time, up to `Max Pierces` (negative for no limit). A cloth banner, a player a railgun goes through.
 - **Power.** A collider with a [`ForgeShotSurface`](resources.md#forgeshotsurface) as its `forge_shot_surface` metadata costs the shot its `Resistance` times the thickness the shot crosses, measured from where it goes in to where it comes out, all at once as it goes in: one thicker than its power crosses stops it, however slowly it flies. A shot with `Power` above zero goes through while it has power left, and keeps the share left as its share of strength. A wooden crate with a low resistance lets a rifle through at reduced strength; a concrete wall with none set, or a high one, stops it.

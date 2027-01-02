@@ -11,7 +11,8 @@ namespace Gamesmiths.Forge.Godot.Core.Shots;
 /// Something a 2D shot hit.
 /// </summary>
 /// <param name="Position">Where it hit.</param>
-/// <param name="Normal">The normal of the surface it hit, or zero for a projectile.</param>
+/// <param name="Normal">The normal of the surface it hit, or zero for a projectile and for what the shot started in or
+/// touching.</param>
 /// <param name="Distance">How far along the shot it hit.</param>
 /// <param name="Collider">The collider it hit, or <see langword="null"/> for a projectile.</param>
 /// <param name="Entity">The entity it hit, or <see langword="null"/> for a collider with none.</param>
