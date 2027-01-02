@@ -38,7 +38,7 @@ If your change needs one in the core, send that one first: pull requests here bu
 
 - **Tests.** A fix comes with a test that fails without it, and a feature with tests of what it does.
 - **Docs.** `docs/` describes what the plugin does now, so update the pages your change affects, and the README of any sample you touch.
-- **No warnings at all.** The build runs the Menees, Roslynator, Sonar and StyleCop analyzers, and `dotnet format` adds .NET's own style rules, all set in `.editorconfig`. Neither reports anything now, so whatever you see comes from your change, and CI fails on it. Turn a rule off only where it's wrong, with a `#pragma` around those lines and a comment that says why.
+- **No warnings at all.** The build runs the Menees, Roslynator, Sonar and StyleCop analyzers, and `dotnet format` adds .NET's own style rules, all set in `.editorconfig`. Neither reports anything now, so whatever you see comes from your change, and CI fails on it. In Debug, Sonar takes the project for test code and skips many of its rules, so CI also runs `dotnet build -c ExportRelease -warnaserror`. Turn a rule off only where it's wrong, with a `#pragma` around those lines and a comment that says why.
 - **Lines of up to 120 columns**, counting a tab as four. In C#, the build warns about longer ones, and so does your editor. In GDScript, a test finds them.
 - **An icon** for a new node or resource: an SVG in `addons/forge/icons` in the style of the others, set with `[Icon]` or `@icon`.
 - **The files Godot writes.** Commit the `.uid` beside each new script, and the `.import` beside each new asset.

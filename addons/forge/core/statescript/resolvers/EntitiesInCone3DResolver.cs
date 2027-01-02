@@ -100,7 +100,6 @@ internal sealed class EntitiesInCone3DResolver(
 
 		// Filtered by hand rather than through Where, so a query bound to a per-tick condition allocates neither an
 		// iterator nor a closure over the three operands the test reads.
-#pragma warning disable S3267 // Loops should be simplified using the "Where" LINQ method
 		foreach (IForgeEntity entity in _found)
 		{
 			if (IsInCone(entity, origin, axis, cosHalfAngle))
@@ -108,7 +107,6 @@ internal sealed class EntitiesInCone3DResolver(
 				_inCone.Add(entity);
 			}
 		}
-#pragma warning restore S3267 // Loops should be simplified using the "Where" LINQ method
 
 		Color color = _inCone.Count > 0
 			? PhysicsDebugDraw3D.OverlapFoundColor

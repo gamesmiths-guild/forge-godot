@@ -59,6 +59,11 @@ jobs:
       - name: Verify formatting
         run: dotnet format Gamesmiths.Forge.Godot.sln --verify-no-changes --no-restore
 
+      # Sonar takes a Debug build for test code, because it references FluentAssertions, and skips many of its rules.
+      # This one has to restore again, or it would keep Debug's packages.
+      - name: Build without the test packages
+        run: dotnet build -c ExportRelease -warnaserror
+
   smoke:
     name: Godot boot
     runs-on: ubuntu-latest
