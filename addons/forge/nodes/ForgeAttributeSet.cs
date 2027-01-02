@@ -116,38 +116,30 @@ public partial class ForgeAttributeSet : Node
 				string name = prop.Name;
 				if (InitialAttributeValues.TryGetValue(name, out AttributeValues? value))
 				{
+					var attribute = (EntityAttribute)prop.GetValue(instance)!;
+
 					// The bounds go first, so the class's own don't clamp the value, and whichever goes first must
 					// not cross the other as it still is.
-					bool maxFirst = value.Min > ((EntityAttribute)prop.GetValue(instance)!).Max;
+					bool maxFirst = value.Min > attribute.Max;
 
 					if (maxFirst)
 					{
-						SetAttributeValue("SetAttributeMaxValue", instance, prop, value.Max);
+						DefinedAttributeSet.SetMaxValue(attribute, value.Max);
 					}
 
-					SetAttributeValue("SetAttributeMinValue", instance, prop, value.Min);
+					DefinedAttributeSet.SetMinValue(attribute, value.Min);
 
 					if (!maxFirst)
 					{
-						SetAttributeValue("SetAttributeMaxValue", instance, prop, value.Max);
+						DefinedAttributeSet.SetMaxValue(attribute, value.Max);
 					}
 
-					SetAttributeValue("SetAttributeBaseValue", instance, prop, value.Default);
+					DefinedAttributeSet.SetBaseValue(attribute, value.Default);
 				}
 			}
 		}
 
 		return instance;
-	}
-
-	private static void SetAttributeValue(string methodName, AttributeSet instance, PropertyInfo prop, int value)
-	{
-		// Do not attempt this in production environments without adult supervision.
-		MethodInfo? method = typeof(AttributeSet).GetMethod(
-			methodName,
-			BindingFlags.Static | BindingFlags.NonPublic);
-
-		method?.Invoke(null, [(EntityAttribute?)prop.GetValue(instance), value]);
 	}
 
 	private DefinedAttributeSet? BuildFromDefinition(ForgeAttributeSetDefinition definition)
