@@ -54,6 +54,7 @@ internal sealed class ShotHost3D(ForgeEntity entity) : IShotHost
 				motion,
 				reach,
 				data.Radius,
+				start == flight.Origin,
 				data.CollisionMask,
 				data.Penetration,
 				ref pierces,

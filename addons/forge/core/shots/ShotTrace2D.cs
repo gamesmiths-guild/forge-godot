@@ -33,13 +33,14 @@ internal static class ShotTrace2D
 	// Traces from a start along a motion, adding each hit in order, and gives where the shot stopped, if it did: on a
 	// collider it may not go through, out of strength, or on a projectile. A collider it goes through is excluded from
 	// the rest of the trace. The reach is how far the shot can go on from the start at most, past the motion for a
-	// projectile, as far as a collider it goes into can be crossed.
+	// projectile, as far as a collider it goes into can be crossed. One just fired also hits what it starts in.
 	public static bool Trace(
 		World2D world,
 		Vector2 start,
 		Vector2 motion,
 		float reach,
 		float radius,
+		bool justFired,
 		uint mask,
 		in ShotPenetration penetration,
 		ref int pierces,
@@ -70,6 +71,7 @@ internal static class ShotTrace2D
 				direction,
 				length - travelled,
 				radius,
+				justFired,
 				mask,
 				exclusions,
 				out RaycastResult2D result);
@@ -254,14 +256,15 @@ internal static class ShotTrace2D
 		return false;
 	}
 
-	// A ray, or a circle swept from where it stands: what it already touches is left alone, as a projectile flying on
-	// from inside what it went through needs.
+	// A ray, or a circle swept from where it stands. What it already touches is hit there if the shot was just fired,
+	// and left alone otherwise, as a projectile flying on from inside what it went through needs.
 	private static bool Cast(
 		World2D world,
 		Vector2 from,
 		Vector2 direction,
 		float length,
 		float radius,
+		bool justFired,
 		uint mask,
 		GodotRidArray exclusions,
 		out RaycastResult2D result)
@@ -275,7 +278,7 @@ internal static class ShotTrace2D
 				length,
 				mask,
 				collideWithAreas: false,
-				hitFromInside: false,
+				hitFromInside: justFired,
 				exclusions,
 				out result);
 		}
@@ -293,12 +296,19 @@ internal static class ShotTrace2D
 		{
 			Shape = circle,
 			Transform = new Transform2D(0, from),
-			Motion = motion,
 			CollisionMask = mask,
 			Exclude = exclusions,
 		};
 
 		LagCompensationProxies.Refresh();
+
+		if (justFired && world.DirectSpaceState.GetRestInfoInto(query, _restResult))
+		{
+			result = Contact(from, Vector2.Zero, 0);
+			return true;
+		}
+
+		query.Motion = motion;
 
 		if (!world.DirectSpaceState.CastMotionInto(query, _motionResult) || _motionResult.UnsafeFraction >= 1)
 		{
@@ -327,15 +337,20 @@ internal static class ShotTrace2D
 			return false;
 		}
 
+		result = Contact(_restResult.Point, _restResult.Normal, length * fraction);
+		return true;
+	}
+
+	private static RaycastResult2D Contact(Vector2 point, Vector2 normal, float distance)
+	{
 		var node = GodotObject.InstanceFromId(_restResult.ColliderId) as Node2D;
-		result = new RaycastResult2D(
-			_restResult.Point,
-			_restResult.Normal,
+
+		return new RaycastResult2D(
+			point,
+			normal,
 			node,
 			ForgeEntityBridge.TryGetEntityInHierarchy(node, out IForgeEntity? entity) ? entity : null,
-			length * fraction,
+			distance,
 			_restResult.ColliderRid);
-
-		return true;
 	}
 }

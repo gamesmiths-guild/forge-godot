@@ -330,6 +330,7 @@ public static class ForgeShots3D
 			direction.Normalized() * range,
 			range,
 			0,
+			justFired: true,
 			mask,
 			penetration,
 			ref pierces,

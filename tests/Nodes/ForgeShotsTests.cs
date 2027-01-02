@@ -408,6 +408,129 @@ public class ForgeShotsTests
 
 	[TestCase]
 	[RequireGodotRuntime]
+	public async Task A_shot_hits_the_entity_it_starts_in_or_touching()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity3D(world, Vector3.Zero);
+			ForgeEntity target = AddEntity3D(world, new Vector3(0, 0, -0.5f));
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			var inside = new Vector3(0, 1, -0.8f);
+			var hits = new List<ShotHit3D>();
+			ForgeShots3D.Hitscan(shooter, inside, Vector3.Forward, Hitscan(), hits);
+
+			hits.Should().ContainSingle().Which.Entity.Should().BeSameAs(target);
+			hits[0].Distance.Should().Be(0);
+
+			ForgeProjectileData ball = Projectile(speed: 5);
+			ForgeProjectileData point = Projectile(speed: 5);
+			point.Radius = 0;
+
+			EntitySimulation.BeginTick(shooter, 100);
+			ForgeShots3D.Launch(shooter, ball, inside, Vector3.Forward);
+			ForgeShots3D.Launch(shooter, point, inside, Vector3.Forward);
+			ForgeShots3D.Launch(shooter, ball, new Vector3(0, 1, 0.1f), Vector3.Forward);
+			EntitySimulation.Tick(shooter, 101, Step);
+
+			shooter.Shots.Flights.Should().HaveCount(3).And.OnlyContain(x => x.End == FlightEnd.Impact);
+			shooter.Shots.Flights[0].EndPoint.Should().Be(shooter.Shots.Flights[0].Origin);
+			target.EffectsManager.GetActiveEffects().Should().HaveCount(4, "the hitscan and each projectile hit it");
+			shooter.EffectsManager.GetActiveEffects().Should().BeEmpty();
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task In_2D_a_shot_hits_the_entity_it_starts_in_or_touching()
+	{
+		var world = new Node2D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity2D(world, Vector2.Zero);
+			ForgeEntity target = AddEntity2D(world, new Vector2(10, 0));
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			var inside = new Vector2(16, 0);
+			var hits = new List<ShotHit2D>();
+			ForgeShots2D.Hitscan(shooter, inside, Vector2.Right, Hitscan(range: 500), hits);
+
+			hits.Should().ContainSingle().Which.Entity.Should().BeSameAs(target);
+			hits[0].Distance.Should().Be(0);
+
+			ForgeProjectileData ball = Projectile(speed: 60);
+			ball.Radius = 2;
+			ForgeProjectileData point = Projectile(speed: 60);
+			point.Radius = 0;
+
+			EntitySimulation.BeginTick(shooter, 100);
+			ForgeShots2D.Launch(shooter, ball, inside, Vector2.Right);
+			ForgeShots2D.Launch(shooter, point, inside, Vector2.Right);
+			ForgeShots2D.Launch(shooter, ball, new Vector2(-1, 0), Vector2.Right);
+			EntitySimulation.Tick(shooter, 101, Step);
+
+			shooter.Shots.Flights.Should().HaveCount(3).And.OnlyContain(x => x.End == FlightEnd.Impact);
+			shooter.Shots.Flights[0].EndPoint.Should().Be(shooter.Shots.Flights[0].Origin);
+			target.EffectsManager.GetActiveEffects().Should().HaveCount(4, "the hitscan and each projectile hit it");
+			shooter.EffectsManager.GetActiveEffects().Should().BeEmpty();
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
+	public async Task A_projectile_launched_in_what_it_pierces_goes_through_it_once()
+	{
+		var world = new Node3D();
+		Root.AddChild(world);
+
+		try
+		{
+			ForgeEntity shooter = AddEntity3D(world, Vector3.Zero);
+			ForgeEntity target = AddEntity3D(world, new Vector3(0, 0, -5));
+			AddBox3D(world, new Vector3(0, 1, -1), 2, CrateLayer);
+			await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			ForgeProjectileData bolt = Projectile(speed: 5);
+			bolt.CollisionMask = WorldLayer | CrateLayer;
+			bolt.PierceMask = CrateLayer;
+			bolt.MaxPierces = 1;
+			bolt.PierceScale = 0.5f;
+
+			EntitySimulation.BeginTick(shooter, 100);
+			ForgeShots3D.Launch(shooter, bolt, new Vector3(0, 1, -0.8f), Vector3.Forward);
+
+			for (long tick = 101; tick <= 160; tick++)
+			{
+				EntitySimulation.Tick(shooter, tick, Step);
+			}
+
+			ProjectileFlight flight = shooter.Shots.Flights.Single();
+			flight.End.Should().Be(FlightEnd.Impact);
+			flight.Pierces.Should().Be(1, "it went through the crate once, over many ticks");
+			flight.EndPoint.Z.Should().BeApproximately(-4.5f, 0.05f, "it flew on to the target");
+			target.EffectsManager.GetActiveEffects().Should().ContainSingle();
+		}
+		finally
+		{
+			world.Free();
+		}
+	}
+
+	[TestCase]
+	[RequireGodotRuntime]
 	public async Task A_sphere_s_sweep_goes_on_from_its_center_past_what_it_pierced()
 	{
 		var world = new Node3D();
@@ -428,6 +551,7 @@ public class ForgeShotsTests
 				new Vector3(0, 0, -5),
 				5,
 				1,
+				true,
 				WorldLayer | CrateLayer,
 				new ShotPenetration(CrateLayer, -1, 1, 0),
 				ref pierces,
